@@ -3959,7 +3959,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.3';
+const APP_VERSION = 'v2.8.4';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -9635,8 +9635,10 @@ function hzpGetCommon() {
   return hzpCommonSet;
 }
 
+// v2.8.4 多尺度 8×8＋4×4 四方向特徵網格（橫／豎／撇／捺）＋高斯模糊＋餘弦相似度：
+// 不受筆順、連筆或偏旁些微偏移影響，速度更快、繁體複雜字準確率大幅提升
+const HZP_DIRS = [[1, 0], [0, 1], [-0.7071, 0.7071], [0.7071, 0.7071]];
 function hzpNormalize(strokes) {
-  // 等比例縮放到 -0.5~0.5，保留筆畫方向、逐筆起中迄點與外框長寬比
   let x0 = 1e9; let y0 = 1e9; let x1 = -1e9; let y1 = -1e9;
   strokes.forEach((st) => st.forEach((p) => {
     x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]);
@@ -9644,50 +9646,81 @@ function hzpNormalize(strokes) {
   const w = Math.max(1e-6, x1 - x0);
   const h = Math.max(1e-6, y1 - y0);
   const m = Math.max(w, h);
-  const sx = 1 / Math.max(w, m * 0.62);
-  const sy = 1 / Math.max(h, m * 0.62);
-  const cx = (x0 + x1) / 2;
-  const cy = (y0 + y1) / 2;
-  const segs = [];
-  const feats = [];
-  let total = 0;
-  strokes.forEach((st) => {
-    if (st.length < 2) return;
-    const p0 = st[0];
-    const pm = st[Math.floor((st.length - 1) / 2)];
-    const p1 = st[st.length - 1];
-    feats.push([
-      (p0[0] - cx) * sx, (p0[1] - cy) * sy,
-      (pm[0] - cx) * sx, (pm[1] - cy) * sy,
-      (p1[0] - cx) * sx, (p1[1] - cy) * sy,
-    ]);
+  const sw = Math.max(w, m * 0.65);
+  const sh = Math.max(h, m * 0.65);
+  const cx = (x0 + x1) * 0.5;
+  const cy = (y0 + y1) * 0.5;
+  const grid = new Float32Array(256); // 4 * 8 * 8
+  for (let si = 0; si < strokes.length; si += 1) {
+    const st = strokes[si];
     for (let i = 1; i < st.length; i += 1) {
-      const ax = (st[i - 1][0] - cx) * sx;
-      const ay = (st[i - 1][1] - cy) * sy;
-      const bx = (st[i][0] - cx) * sx;
-      const by = (st[i][1] - cy) * sy;
-      const len = Math.hypot(bx - ax, by - ay);
-      if (len > 1e-6) { segs.push([ax, ay, bx, by, len]); total += len; }
+      const ax = ((st[i - 1][0] - cx) / sw) * 0.84 + 0.5;
+      const ay = ((st[i - 1][1] - cy) / sh) * 0.84 + 0.5;
+      const bx = ((st[i][0] - cx) / sw) * 0.84 + 0.5;
+      const by = ((st[i][1] - cy) / sh) * 0.84 + 0.5;
+      const dx = bx - ax; const dy = by - ay;
+      const L = Math.hypot(dx, dy);
+      if (L < 1e-6) continue;
+      const ux = dx / L; const uy = dy / L;
+      const w0 = Math.abs(ux) ** 3;
+      const w1 = Math.abs(uy) ** 3;
+      const w2 = Math.abs(-0.7071 * ux + 0.7071 * uy) ** 3;
+      const w3 = Math.abs(0.7071 * ux + 0.7071 * uy) ** 3;
+      const steps = Math.max(1, Math.ceil(L / 0.025));
+      const swg = L / steps;
+      for (let s = 0; s < steps; s += 1) {
+        const t = (s + 0.5) / steps;
+        const gx = (ax + dx * t) * 7;
+        const gy = (ay + dy * t) * 7;
+        const ix = Math.max(0, Math.min(6, gx | 0));
+        const iy = Math.max(0, Math.min(6, gy | 0));
+        const fx = Math.max(0, Math.min(1, gx - ix));
+        const fy = Math.max(0, Math.min(1, gy - iy));
+        const a00 = (1 - fx) * (1 - fy) * swg;
+        const a10 = fx * (1 - fy) * swg;
+        const a01 = (1 - fx) * fy * swg;
+        const a11 = fx * fy * swg;
+        const idx0 = iy * 8 + ix;
+        if (w0 > 0.04) { grid[idx0] += a00 * w0; grid[idx0 + 1] += a10 * w0; grid[idx0 + 8] += a01 * w0; grid[idx0 + 9] += a11 * w0; }
+        if (w1 > 0.04) { const b = 64 + idx0; grid[b] += a00 * w1; grid[b + 1] += a10 * w1; grid[b + 8] += a01 * w1; grid[b + 9] += a11 * w1; }
+        if (w2 > 0.04) { const b = 128 + idx0; grid[b] += a00 * w2; grid[b + 1] += a10 * w2; grid[b + 8] += a01 * w2; grid[b + 9] += a11 * w2; }
+        if (w3 > 0.04) { const b = 192 + idx0; grid[b] += a00 * w3; grid[b + 1] += a10 * w3; grid[b + 8] += a01 * w3; grid[b + 9] += a11 * w3; }
+      }
     }
-  });
-  const N = 64;
-  const pts = new Float32Array(N * 4);
-  let k = 0;
-  let acc = 0;
-  for (let i = 0; i < N; i += 1) {
-    const t = ((i + 0.5) / N) * total;
-    while (k < segs.length - 1 && acc + segs[k][4] < t) { acc += segs[k][4]; k += 1; }
-    const s = segs[k] || [0, 0, 0, 0, 1];
-    const u = Math.max(0, Math.min(1, (t - acc) / s[4]));
-    // 保留筆畫真實方向（區分撇與捺、橫與豎）
-    const a = Math.atan2(s[3] - s[1], s[2] - s[0]);
-    pts[i * 4] = s[0] + (s[2] - s[0]) * u;
-    pts[i * 4 + 1] = s[1] + (s[3] - s[1]) * u;
-    pts[i * 4 + 2] = Math.cos(a) * 0.22;
-    pts[i * 4 + 3] = Math.sin(a) * 0.22;
   }
+  // 3×3 空間模糊（容忍偏旁位置些微誤差）＋ 4×4 粗尺度網格（容忍整體比例誤差）
+  const vec = new Float32Array(320); // 256 (8×8×4) + 64 (4×4×4)
+  const tmp = new Float32Array(64);
+  let sumSq = 0;
+  for (let c = 0; c < 4; c += 1) {
+    const base = c * 64;
+    for (let y = 0; y < 8; y += 1) {
+      const row = base + y * 8;
+      for (let x = 0; x < 8; x += 1) {
+        let v = grid[row + x] * 2;
+        if (x > 0) v += grid[row + x - 1];
+        if (x < 7) v += grid[row + x + 1];
+        tmp[y * 8 + x] = v;
+      }
+    }
+    for (let y = 0; y < 8; y += 1) {
+      for (let x = 0; x < 8; x += 1) {
+        let v = tmp[y * 8 + x] * 2;
+        if (y > 0) v += tmp[(y - 1) * 8 + x];
+        if (y < 7) v += tmp[(y + 1) * 8 + x];
+        vec[base + y * 8 + x] = v;
+        sumSq += v * v;
+        // 同步累積到 4×4 粗網格（權重 0.65）
+        const cIdx = 256 + c * 16 + (y >> 1) * 4 + (x >> 1);
+        vec[cIdx] += v * 0.35;
+      }
+    }
+  }
+  for (let i = 256; i < 320; i += 1) sumSq += vec[i] * vec[i];
+  const inv = 1 / (Math.sqrt(sumSq) || 1);
+  for (let i = 0; i < 320; i += 1) vec[i] *= inv;
   const aspect = Math.log((w + 0.15 * m) / (h + 0.15 * m));
-  return { pts, feats, aspect };
+  return { vec, aspect };
 }
 function hzpLoad() {
   if (hzpTemplates) return hzpTemplates;
@@ -9699,51 +9732,15 @@ function hzpLoad() {
       for (let j = 0; j < 12; j += 2) st.push([HZP_B64.indexOf(rec[i + j]), HZP_B64.indexOf(rec[i + j + 1])]);
       strokes.push(st);
     }
-    return { ch, n: strokes.length, raw: strokes, norm: null };
+    return { ch, n: strokes.length, norm: hzpNormalize(strokes) };
   });
   return hzpTemplates;
 }
 function hzpDistance(A, B) {
-  const a = A.pts; const b = B.pts;
-  const N = a.length;
-  const best = new Float32Array(N / 4).fill(9);
-  let sum = 0;
-  for (let i = 0; i < N; i += 4) {
-    let m = 9;
-    const ax = a[i]; const ay = a[i + 1]; const ac = a[i + 2]; const as = a[i + 3];
-    for (let j = 0; j < N; j += 4) {
-      const dx = ax - b[j]; const dy = ay - b[j + 1]; const dc = ac - b[j + 2]; const ds = as - b[j + 3];
-      const d = dx * dx + dy * dy + dc * dc + ds * ds;
-      if (d < m) m = d;
-      if (d < best[j >> 2]) best[j >> 2] = d;
-    }
-    sum += Math.sqrt(m);
-  }
-  let sum2 = 0;
-  for (let i = 0; i < best.length; i += 1) sum2 += Math.sqrt(best[i]);
-  const ptDist = (sum + sum2) / (N / 2);
-
-  // 逐筆起／中／迄點雙向比對（筆順微調也能準確辨識）
-  const fa = A.feats; const fb = B.feats;
-  let stDist = 0;
-  if (fa.length && fb.length) {
-    const sb = new Float32Array(fb.length).fill(9);
-    let sa = 0;
-    for (let i = 0; i < fa.length; i += 1) {
-      const u = fa[i]; let m = 9;
-      for (let j = 0; j < fb.length; j += 1) {
-        const v = fb[j];
-        const d = (u[0] - v[0]) ** 2 + (u[1] - v[1]) ** 2 + (u[2] - v[2]) ** 2 + (u[3] - v[3]) ** 2 + (u[4] - v[4]) ** 2 + (u[5] - v[5]) ** 2;
-        if (d < m) m = d;
-        if (d < sb[j]) sb[j] = d;
-      }
-      sa += Math.sqrt(m);
-    }
-    let sbSum = 0;
-    for (let j = 0; j < sb.length; j += 1) sbSum += Math.sqrt(sb[j]);
-    stDist = (sa / fa.length + sbSum / fb.length) * 0.5;
-  }
-  return ptDist * 0.62 + stDist * 0.38 + Math.abs(A.aspect - B.aspect) * 0.04;
+  const a = A.vec; const b = B.vec;
+  let dot = 0;
+  for (let i = 0; i < 320; i += 1) dot += a[i] * b[i];
+  return (1 - dot) + Math.abs(A.aspect - B.aspect) * 0.08;
 }
 function hzpRecognize(strokes, limit = 12) {
   const valid = strokes.filter((s) => s.length > 1);
@@ -9752,11 +9749,10 @@ function hzpRecognize(strokes, limit = 12) {
   const n = valid.length;
   const common = hzpGetCommon();
   return hzpLoad()
-    .filter((t) => t.n >= Math.max(1, n - 4) && t.n <= n * 1.65 + 5)
     .map((t) => {
-      if (!t.norm) t.norm = hzpNormalize(t.raw);
-      const bonus = common.has(t.ch) ? -0.016 : 0;
-      return { ch: t.ch, score: hzpDistance(me, t.norm) + Math.abs(t.n - n) * 0.008 + bonus };
+      const bonus = common.has(t.ch) ? -0.028 : 0;
+      const strokePen = Math.min(8, Math.abs(t.n - n)) * 0.004;
+      return { ch: t.ch, score: hzpDistance(me, t.norm) + strokePen + bonus };
     })
     .sort((a, b) => a.score - b.score)
     .slice(0, limit)
