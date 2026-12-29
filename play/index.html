@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.3</title>
+  <title>《勇者傳說》— v2.8.5</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -3959,7 +3959,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.4';
+const APP_VERSION = 'v2.8.5';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -10382,7 +10382,7 @@ function rigDye(img, rg, v) {
   rigDyed[key] = o; return o;
 }
 /* === v2.3.0 上下走路的序列幀 ===
-   檔案：art/walk/walk_down_<主角>.png（正面往下）、art/walk/walk_up_<主角>.png（背面往上）
+   檔案：../art/walk/walk_down_<主角>.png（正面往下）、../art/walk/walk_up_<主角>.png（背面往上）
    規格：透明背景，橫排 4 或 8 格，每格 400×480；人物左右置中，頭頂 y=60、腳底 y=460（身高 400）
    放進去就會自動使用；張數由圖片寬度算出來。沒有檔案時，垂直走路也用左右走路的動畫。 */
 const WALK_CELL = { w: 400, h: 480, cx: 200, top: 60 };
@@ -10768,7 +10768,7 @@ function atkSheetDraw(ctx, x, y, opts, H, battle) {
   const im = atkSheetImg(cfg.img);
   if (!im) return false;
   let acc = 0; const items = mode.seq.map(([idx, dur]) => { const a = acc; acc += dur; return [idx, a, dur]; });
-  const end = acc; const hop = 0.24;
+  const end = acc; const hop = opts.atkSheet?.hop ?? 0.24;
   let idx = 0; let px = cfg.x[0]; let py = 0; let cur = null;
   if (t < 0) {
     idx = 0; px = cfg.x[0]; py = Math.sin(performance.now() / 420) * -1.2;
@@ -10793,14 +10793,17 @@ function atkSheetDraw(ctx, x, y, opts, H, battle) {
     }
   }
   const s = H / cfg.height;
-  const wx = x + px * s;
+  const flipQ = opts.turn ? Math.cos(opts.turn * Math.PI) : 1;
+  const flipS = opts.turn ? (Math.abs(flipQ) < 0.3 ? (flipQ < 0 ? -0.3 : 0.3) : flipQ) : 1;
+  const dir = flipS < 0 ? -1 : 1;
+  const wx = x + px * s * flipS;
   const wy = y - (opts.air || 0) + py * s;
   h3dShadow(ctx, wx, y, H / 72);
   rigAura(ctx, wx, y, H, v, performance.now());
   rigRingOrbit(ctx, wx, y, H, v, performance.now(), false);
   ctx.save();
   ctx.translate(wx, wy);
-  if (opts.turn) { const q = Math.cos(opts.turn * Math.PI); ctx.scale(Math.abs(q) < 0.3 ? (q < 0 ? -0.3 : 0.3) : q, 1); }
+  if (opts.turn) ctx.scale(flipS, 1);
   ctx.imageSmoothingQuality = 'high';
   const [cw, ch] = cfg.cell; const [fx, fy] = cfg.foot;
   ctx.drawImage(im, idx * cw, 0, cw, ch, -fx * s, -fy * s, cw * s, ch * s);
@@ -10818,7 +10821,7 @@ function atkSheetDraw(ctx, x, y, opts, H, battle) {
         const a = pts[m]; const b = pts[m + 1];
         return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
       };
-      ctx.save(); ctx.translate(x, y - (opts.air || 0)); ctx.scale(s, s); ctx.globalAlpha *= al;
+      ctx.save(); ctx.translate(x, y - (opts.air || 0)); ctx.scale(s * flipS, s); ctx.globalAlpha *= al;
       const N = 22; const A = []; const B = [];
       for (let j = 0; j <= N; j += 1) {
         const w = j / N; const [a, b, c] = at(u0 + (u1 - u0) * w); const r0 = 118 - 76 * w;
@@ -10835,7 +10838,7 @@ function atkSheetDraw(ctx, x, y, opts, H, battle) {
     }
   }
   if (ds > 0 && ds < 0.45 && !(opts.air > 20)) {
-    const u = ds / 0.45; const gx = x + 190 * s;
+    const u = ds / 0.45; const gx = x + 190 * s * dir;
     ctx.save(); ctx.fillStyle = '#b9a88a';
     for (let j = 0; j < 9; j += 1) {
       const side = j % 2 ? 1 : -1; const dist = (14 + j * 7) * Math.sqrt(u) * 1.4 * s;
@@ -11077,7 +11080,7 @@ function rigWeapon(ctx, v, hand, arm, act, rg, side) {
   ctx.drawImage(img, -w * gx, -h * gy, w, h);
   ctx.restore();
 }
-// === v2.1.0 穿在身上的裝備：每套一張拼圖（art/wear_主題.js），穿到才載入 ===
+// === v2.1.0 穿在身上的裝備：每套一張拼圖（../art/wear_主題.js），穿到才載入 ===
 /* 五位主角的身體尺寸（全身高 400）：f 正面、s 側面
    f: 臉中心x偏移, 臉寬, 眉y, 脖子y, 腰寬；s: 臉前緣x, 身體中心x, 身體寬 */
 // 把一件零件畫到 (dx, dy)；ax、ay 是零件上的對齊點，sx、sy 是縮放
@@ -21602,7 +21605,7 @@ function playTransition(floor, mid, pick, meet) {
   requestAnimationFrame(step);
 }
 /* ==== 遊戲調整 ====
-   最高權限（art/config.js 的 admin: true）可以改；一般玩家一律用 config.tune，只能改音量和減少閃光。 */
+   最高權限（config.js 的 admin: true）可以改；一般玩家一律用 config.tune，只能改音量和減少閃光。 */
 const CFG = (typeof window !== 'undefined' && window.HL_CONFIG) || {}; const IS_ADMIN = CFG.admin === true;
 const TUNE = { speed: 100 };
 const TUNE_FACTORY = { speed: 100, count: 20, mobQ: 2, midQ: 3, bossQ: 5, atk: 15, calm: false, off: '' };
@@ -21989,9 +21992,28 @@ function skHero(B, type, i, t) {
   if (MO_MOVE[type]) moTrail(B, type, i, t);
   const p = skPoseAt(type, i, t); const x = B.x; const H = 270; const q = skPoseAt(type, i, Math.max(0, t - 0.05)); const v = Math.hypot(p.x - q.x, p.y - q.y) / 0.05;
   const P = skPlan(type, i);
-  const atkSheet = type === 'longsword' && t >= P.t1 ? { mode: 'heavy', t: t - P.t1 - (P.F.hits[0] - 0.85) } : null;
+  let hx = p.x; let hy = p.y; let ha = p.a; let hturn = p.turn; let atkSheet = null;
+  if (type === 'longsword' && t >= P.t1 && ATK_SHEET[B.env?.heroId]?.[type]) {
+    const f = t - P.t1;
+    if (i === 1) {
+      hx = B.mix(HOME, 660, B.io(B.cl(f / 0.35))); hy = 632; ha = 0; hturn = 0;
+      atkSheet = { mode: 'heavy', t: f - (P.F.hits[0] - 0.07 - 0.85) };
+    } else if (i === 2) {
+      if (f >= 0.14) {
+        hx = HOME; hy = 632; ha = 0; hturn = 0;
+        atkSheet = { mode: 'heavy', t: f - (P.F.hits[0] - 0.85), hop: 0.18 };
+      }
+    } else if (i === 3) {
+      const h0 = P.F.hits[0];
+      hx = HOME; hy = 632; ha = 0; hturn = 0;
+      atkSheet = { mode: 'heavy', t: f < h0 ? f * (0.85 / h0) : 0.85 + (f - h0) };
+    } else if (i === 4) {
+      hx = HOME; hy = 632; ha = 0; hturn = 0;
+      atkSheet = { mode: 'heavy', t: f - (P.F.hits[0] - 0.85) };
+    }
+  }
   if (v > 900 && !atkSheet) [[0.075, 0.16], [0.04, 0.3]].forEach(([d, al]) => { const g = skPoseAt(type, i, Math.max(0, t - d)); x.save(); x.globalAlpha *= al; B.hero(g.x, g.y, H, { pose: g.pose, air: g.a, turn: g.turn }); x.restore(); });
-  x.save(); x.globalAlpha *= p.al; B.hero(p.x, p.y, H, { pose: p.pose, air: p.a, turn: p.turn, atkSheet }); x.restore();
+  x.save(); x.globalAlpha *= p.al; B.hero(hx, hy, H, { pose: p.pose, air: ha, turn: hturn, atkSheet }); x.restore();
 }
 /* ==== v2.4.0 招式配樂 ====
    一段招式的聲音有三層，整段不會有空檔：
@@ -22102,7 +22124,7 @@ function dfPair(B, front) {
 /* 播放一段演出。opts: { type, i, heroId, visuals, mon:{spriteKind,shiny,h}, floor, assets, calm, onEnd } */
 function skEnv(o) {
   const g = w6Of(o.visuals);
-  return { calm: o.calm, img: h3dImage, weapon: () => h3dImage(g?.type === o.type ? g.img : `w6_${o.type}_2`),
+  return { heroId: o.heroId, calm: o.calm, img: h3dImage, weapon: () => h3dImage(g?.type === o.type ? g.img : `w6_${o.type}_2`),
     bg: (x) => { const b = h3dImage(`bbg_${o.floor || 1}f`); if (b) { const k = Math.max(1500 / b.width, 850 / b.height); x.drawImage(b, 672 - (b.width * k) / 2, 756 - b.height * k + 40, b.width * k, b.height * k); } else { x.fillStyle = '#5b7f4a'; x.fillRect(-300, -200, 2000, 1200); } },
     hero: (x, X, Y, h, a = {}) => {
       const v = g?.type === o.type ? o.visuals : { ...o.visuals, weaponId: `w6_${o.type}_fine` }; const acting = a.el !== undefined; x.save(); x.translate(X, Y); if (a.flip) x.scale(-1, 1);
@@ -22181,10 +22203,11 @@ function openSkills({ store, assets, stats, heroId, onClose, onChange }) {
   draw(); setTimeout(() => { if (back.isConnected) draw(); }, 700); setTimeout(() => { if (back.isConnected && !Object.keys(skThumbs).length) draw(); }, 2200);
 }
 if (typeof window !== 'undefined') window.__SK__ = { gameAudio, BGM: () => BGM, bgmWant: () => bgmWant(), skCues, basicCues, skBeat, skKeys, skPoseAt, SK_MOVE, checkMoves, TR, TR_SND, MEET_SND, VIEW_SND, playTransition, playSkill, SK_SCENE, SK_TREE, SK_RULE, skBrush, skEnv, skFrame, skFull, skPlan, skData, skPoints, skSpent };
+if (typeof window !== 'undefined') window.__SK_PREVIEW__ = { skBrush, skFull, skFrame, skPlan, skEnv, skArt, SK_SCENE, SK_FIN, SK_TREE, SK_W, SK_H, h3dImage, atkSheetImg, ATK_SHEET };
 
 
 /* ==== v2.4.1 背景音樂 ====
-   每首是 art/bgm_<名稱>.js（循環起點 a、終點 b，前奏只播一次）。走到那個場景才下載。
+   每首是 ../art/bgm_<名稱>.js（循環起點 a、終點 b，前奏只播一次）。走到那個場景才下載。
    不用在各個畫面呼叫：每 0.25 秒看目前在哪裡、在做什麼，自己決定播哪首、多大聲。
    新增一首：放檔案、在 BGM_HAS 加名稱、在 bgmWant 加條件。 */
  const VOL_KEY = 'hero_legend_volume';
