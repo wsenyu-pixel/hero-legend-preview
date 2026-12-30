@@ -1083,19 +1083,173 @@
         }
       }
 
+      function drawGiantCrescentVFX(c, waveImg, hx, hy, optKey, t, hitT) {
+        // Phase A (0.84..1.06s): Panel 3 — tall, slender, razor-sharp vertical crescent slash arc right in front of the sword
+        if (t >= 0.84 && t <= 1.06) {
+          const u = clamp((t - 0.84) / 0.22);
+          const al = Math.sin(u * Math.PI) * 0.95;
+          if (al > 0.02) {
+            const cx = hx + (optKey === 'opt3' ? 78 : 54);
+            const cy = hy - 148;
+            const rx = mix(105, 148, easeOut3(u));
+            const ry = mix(175, 225, easeOut3(u));
+            c.save();
+            c.globalAlpha = al;
+            c.shadowColor = 'rgba(56, 189, 248, 0.75)';
+            c.shadowBlur = 14;
+            c.beginPath();
+            c.moveTo(cx - rx * 0.15, cy - ry);
+            c.bezierCurveTo(cx + rx * 1.15, cy - ry * 0.72, cx + rx * 1.18, cy + ry * 0.72, cx - rx * 0.48, cy + ry * 0.96);
+            c.bezierCurveTo(cx + rx * 0.72, cy + ry * 0.56, cx + rx * 0.70, cy - ry * 0.56, cx - rx * 0.15, cy - ry);
+            c.closePath();
+            const g1 = c.createLinearGradient(cx - rx * 0.3, cy - ry, cx + rx, cy + ry);
+            g1.addColorStop(0, 'rgba(125, 211, 252, 0.78)');
+            g1.addColorStop(0.5, 'rgba(224, 242, 254, 0.96)');
+            g1.addColorStop(1, 'rgba(56, 189, 248, 0.82)');
+            c.fillStyle = g1;
+            c.fill();
+            c.shadowBlur = 0;
+            c.beginPath();
+            c.moveTo(cx - rx * 0.05, cy - ry * 0.92);
+            c.bezierCurveTo(cx + rx * 0.96, cy - ry * 0.62, cx + rx * 0.98, cy + ry * 0.62, cx - rx * 0.34, cy + ry * 0.86);
+            c.bezierCurveTo(cx + rx * 0.80, cy + ry * 0.52, cx + rx * 0.78, cy - ry * 0.52, cx - rx * 0.05, cy - ry * 0.92);
+            c.closePath();
+            c.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            c.fill();
+            c.restore();
+          }
+        }
+
+        // Phase B (1.02..hitT+0.68s): Panel 4 — MASSIVE standing vertical crescent sweeping forward along the ground
+        // with lush painterly Gemini ink-wash cloud tail and sharp white impact spikes!
+        if (t >= 1.02) {
+          const flightDur = Math.max(0.42, hitT - 1.02);
+          const k = (t - 1.02) / flightDur;
+          const fadeIn = clamp((t - 1.02) / 0.07);
+          const fadeOut = 1 - clamp((t - hitT - 0.14) / 0.54);
+          const masterAl = fadeIn * fadeOut;
+          if (masterAl <= 0.01) return;
+
+          const startX = hx + (optKey === 'opt3' ? 140 : 120);
+          const endX = MON_CENTER_X - 18;
+          const prog = easeOut3(clamp(k, 0, 1));
+          const slide = clamp((t - hitT) / 0.65) * 95;
+          const tipX = mix(startX, endX, prog) + slide;
+          const grow = mix(0.62, 1.0, easeOut3(clamp(k / 0.38)));
+
+          const botY = hy + 12;
+          const topY = botY - 525 * grow;
+          const midY = (topY + botY) * 0.5;
+          const halfH = (botY - topY) * 0.5;
+          const arcDepth = 205 * grow;
+          const tailStartX = hx + 24;
+
+          c.save();
+          c.globalAlpha = masterAl;
+
+          // 1. Lush painterly ground-hugging ink-wash cloud tail from hero's feet sweeping up into the giant crescent
+          if (waveImg && waveImg.naturalWidth) {
+            const tailLen = Math.max(200, tipX - tailStartX + 60);
+            // Lower ground-sweeping cloud ribbon
+            c.save();
+            c.globalCompositeOperation = 'source-over';
+            c.globalAlpha = masterAl * 0.92;
+            c.translate(tailStartX + tailLen * 0.44, botY - 68 * grow);
+            c.rotate(-0.18);
+            c.drawImage(waveImg, -tailLen * 0.58, -110 * grow, tailLen * 1.15, 220 * grow);
+            c.restore();
+
+            // Mid rising cloud swirl climbing into the crescent spine
+            c.save();
+            c.globalCompositeOperation = 'source-over';
+            c.globalAlpha = masterAl * 0.85;
+            c.translate(tipX - arcDepth * 0.38, midY + 58 * grow);
+            c.rotate(-0.58);
+            c.drawImage(waveImg, -215 * grow, -125 * grow, 410 * grow, 240 * grow);
+            c.restore();
+
+            // Upper faint mist wisp echoing the crescent curve
+            c.save();
+            c.globalCompositeOperation = 'source-over';
+            c.globalAlpha = masterAl * 0.52;
+            c.translate(tipX - arcDepth * 0.25, midY - 45 * grow);
+            c.rotate(-1.05);
+            c.drawImage(waveImg, -170 * grow, -90 * grow, 330 * grow, 175 * grow);
+            c.restore();
+          }
+
+          // 2. The MASSIVE standing vertical crescent moon blade (soft painterly glow, crisp silhouette on bright sky)
+          c.save();
+          c.shadowColor = 'rgba(56, 189, 248, 0.72)';
+          c.shadowBlur = 18;
+          c.beginPath();
+          c.moveTo(tipX - arcDepth * 0.82, topY);
+          c.bezierCurveTo(tipX + arcDepth * 0.42, topY + halfH * 0.34, tipX + arcDepth * 0.46, botY - halfH * 0.34, tipX - arcDepth * 0.68, botY + 8);
+          c.bezierCurveTo(tipX + arcDepth * 0.02, botY - halfH * 0.40, tipX + arcDepth * 0.00, topY + halfH * 0.40, tipX - arcDepth * 0.82, topY);
+          c.closePath();
+          const cg = c.createLinearGradient(tipX - arcDepth * 0.7, topY, tipX + arcDepth * 0.3, botY);
+          cg.addColorStop(0, 'rgba(125, 211, 252, 0.80)');
+          cg.addColorStop(0.35, 'rgba(186, 230, 253, 0.94)');
+          cg.addColorStop(0.7, 'rgba(224, 242, 254, 0.96)');
+          cg.addColorStop(1, 'rgba(56, 189, 248, 0.78)');
+          c.fillStyle = cg;
+          c.fill();
+          c.restore();
+
+          // Razor-sharp inner white crescent core
+          c.beginPath();
+          c.moveTo(tipX - arcDepth * 0.70, topY + 14 * grow);
+          c.bezierCurveTo(tipX + arcDepth * 0.30, topY + halfH * 0.38, tipX + arcDepth * 0.33, botY - halfH * 0.38, tipX - arcDepth * 0.56, botY - 4);
+          c.bezierCurveTo(tipX + arcDepth * 0.12, botY - halfH * 0.42, tipX + arcDepth * 0.10, topY + halfH * 0.42, tipX - arcDepth * 0.70, topY + 14 * grow);
+          c.closePath();
+          c.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          c.fill();
+
+          // 3. Sharp radial white-cyan impact slash spikes bursting off the front edge on contact (Panel 4 signature look!)
+          if (t >= hitT - 0.12) {
+            const spK = clamp((t - (hitT - 0.12)) / 0.16) * (1 - clamp((t - hitT - 0.18) / 0.42));
+            if (spK > 0.02) {
+              const ix = tipX + arcDepth * 0.14;
+              const iy = midY + 42 * grow;
+              const spikes = [
+                [-0.85, 118], [-0.45, 160], [-0.12, 134], [0.18, 168], [0.52, 128], [0.92, 108], [2.45, 95], [2.85, 112],
+              ];
+              c.save();
+              c.globalAlpha = masterAl * spK;
+              c.shadowColor = 'rgba(125, 211, 252, 0.85)';
+              c.shadowBlur = 10;
+              spikes.forEach(([ang, len]) => {
+                const L = len * grow * (0.65 + 0.35 * spK);
+                const perp = ang + Math.PI * 0.5;
+                const baseW = 9 * grow;
+                c.beginPath();
+                c.moveTo(ix + Math.cos(perp) * baseW, iy + Math.sin(perp) * baseW);
+                c.lineTo(ix + Math.cos(ang) * L, iy + Math.sin(ang) * L);
+                c.lineTo(ix - Math.cos(perp) * baseW, iy - Math.sin(perp) * baseW);
+                c.closePath();
+                c.fillStyle = 'rgba(255, 255, 255, 0.96)';
+                c.fill();
+              });
+              c.restore();
+            }
+          }
+
+          c.restore();
+        }
+      }
+
       function drawNewPart1(B, P, opt, t) {
         const { S } = P;
         const optKey = state.selectedOpt;
         const curOpt = OPTIONS[optKey] || OPTIONS.opt1;
-        const hitT = curOpt.hitT || 1.70;
+        const hitT = curOpt.hitT || 1.65;
 
-        // Subtle, snappy camera zoom (1.22 -> 1.0 over 0.00..0.65s) — no jarring pause
-        const z1 = 1 - easeInOut(t / 0.65);
-        const z = 1 + 0.22 * z1;
-        const cx = mix(672, 430, z1);
+        // Subtle, snappy camera zoom (1.16 -> 1.0 over 0.00..0.55s)
+        const z1 = 1 - easeInOut(t / 0.55);
+        const z = 1 + 0.16 * z1;
+        const cx = mix(672, 460, z1);
         const cy = mix(378, 495, z1);
 
-        // Single giant impact timing
         const hit = t >= hitT ? t - hitT : 9;
 
         ctx.save();
@@ -1108,7 +1262,7 @@
           ctx.translate(Math.sin(t * 95) * amp, Math.cos(t * 81) * amp * 0.7);
         }
 
-        // 1. Stage 1 background + pale moon sky atmosphere (no old magic circle!)
+        // 1. Stage 1 background + pale daytime moon
         B.env.bg(ctx);
         B.t = Math.max(0, t * 0.8);
         S.back?.(B, S);
@@ -1120,24 +1274,6 @@
         const pose = getOpenerFrameInfo(optKey, t);
         const shadowScale = (HERO_H / 72) * Math.max(0.55, 1 - pose.air / 340);
         drawGroundShadow(ctx, pose.hx, pose.hy, shadowScale);
-
-        // Subtle blade & boot wind-mist during ready/wind-up (0.00..0.95s)
-        if (t < 0.98) {
-          const build = easeInOut(t / 0.55) * (1 - clamp((t - 0.82) / 0.16));
-          if (build > 0.02) {
-            const bladeX = pose.hx + (optKey === 'opt1' ? 35 : 22);
-            const bladeY = pose.hy - 110;
-            B.glow(bladeX, bladeY, 68 * build, '#7dd3fc', 0.42 * build);
-            B.glow(bladeX, bladeY, 30 * build, '#ffffff', 0.35 * build);
-            if (t >= 0.42) {
-              const bootK = clamp((t - 0.42) / 0.42) * (1 - clamp((t - 0.84) / 0.14));
-              B.cloud(pose.hx - (optKey === 'opt3' ? 45 : 10), pose.hy - 8, 0.32 * bootK + 0.12, '#e0f2fe', 0.55 * bootK);
-              if (optKey === 'opt3') {
-                B.cloud(pose.hx - 85, pose.hy - 14, 0.28 * bootK + 0.10, '#bae6fd', 0.45 * bootK);
-              }
-            }
-          }
-        }
 
         const sheetSlot = assets[optKey];
         if (sheetSlot && sheetSlot.ok && sheetSlot.img) {
@@ -1152,98 +1288,41 @@
           B.hero(pose.hx, pose.hy, HERO_H, { air: pose.air });
         }
 
-        // Crisp sword-tip burst flare right at slash peak (0.85..1.18s)
-        if (t >= 0.84 && t <= 1.20) {
-          const fk = 1 - Math.abs((t - 0.96) / 0.18);
-          if (fk > 0) {
-            const flashX = pose.hx + (optKey === 'opt3' ? 115 : 88);
-            const flashY = pose.hy - 148;
-            B.glow(flashX, flashY, 135 * fk, '#7dd3fc', 0.72 * fk);
-            B.glow(flashX, flashY, 58 * fk, '#ffffff', 0.82 * fk);
+        // Crisp sleek cyan sword-blade aura in F0/F1 (matching Panels 1 & 2 of Alvan's reference image)
+        if (t < 0.90) {
+          const build = easeInOut(t / 0.45) * (1 - clamp((t - 0.78) / 0.12));
+          if (build > 0.02) {
+            const x1 = pose.hx + (pose.frame === 0 ? 18 : 8);
+            const y1 = pose.hy - (pose.frame === 0 ? 115 : 102);
+            const x2 = pose.hx + (pose.frame === 0 ? 118 : 112);
+            const y2 = pose.hy - (pose.frame === 0 ? 52 : 42);
+            ctx.save();
+            ctx.globalAlpha = 0.85 * build;
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineWidth = pose.frame === 1 ? 10 : 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.quadraticCurveTo((x1 + x2) * 0.5 + 10, (y1 + y2) * 0.5 - 12, x2, y2);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = pose.frame === 1 ? 4 : 2.5;
+            ctx.stroke();
+            ctx.restore();
           }
         }
 
-        // 4. Plan B: ONE SINGLE GIANT luminous cloud-moon crescent wave synced to the slash!
-        const waveSlot = assets.wave;
-        if (t >= WAVE_LAUNCH_T) {
-          const flightDur = hitT - WAVE_LAUNCH_T;
-          const k = (t - WAVE_LAUNCH_T) / flightDur;
-          const fadeOut = 1 - clamp((t - hitT) / 0.48);
-          if (fadeOut > 0.01) {
-            const startX = optKey === 'opt3' ? 520 : 425;
-            const startY = optKey === 'opt3' ? 500 : 490;
-            const arcLift = optKey === 'opt3' ? -48 : -165;
+        // 4. Giant standing vertical cloud-moon crescent + ground-hugging ink-wash cloud tail + impact spikes!
+        const waveImg = assets.wave.ok ? assets.wave.img : null;
+        drawGiantCrescentVFX(ctx, waveImg, pose.hx, pose.hy, optKey, t, hitT);
 
-            const at = (u) => {
-              const q = clamp(u, 0, 1.35);
-              const lp = Math.sin(Math.min(1, q) * Math.PI);
-              return [
-                mix(startX, MON_CENTER_X, Math.pow(Math.min(1, q), 0.78)) + Math.max(0, q - 1) * 260,
-                mix(startY, MON_CENTER_Y, Math.min(1, q)) + lp * arcLift,
-              ];
-            };
-
-            // Wide luminous ribbon + drifting cloud wisps along the single giant arc
-            const pts = [];
-            for (let j = 0; j <= 18; j += 1) {
-              const zPt = k - 0.36 + j * 0.02;
-              if (zPt >= 0) pts.push(at(zPt));
-            }
-            if (pts.length >= 2) {
-              B.trail(pts, 56, '#7dd3fc', fadeOut * 0.68);
-              for (let j = 0; j < pts.length; j += 4) {
-                B.cloud(pts[j][0], pts[j][1] + 18, 0.30, '#e0f2fe', fadeOut * 0.38);
-              }
-            }
-
-            const p = at(k);
-            const q = at(k + 0.025);
-            const angle = Math.atan2(q[1] - p[1], q[0] - p[0]) || 0;
-            // Grow smoothly from sword tip (0.52x) to massive full giant crescent (1.18x)
-            const grow = mix(0.52, 1.18, easeOut3(clamp(k / 0.32)));
-            const postStretch = 1 + clamp((t - hitT) / 0.48) * 0.22;
-
-            if (waveSlot.ok && waveSlot.img) {
-              const waveW = 470 * grow * postStretch;
-              const waveH = waveW * (waveSlot.img.naturalHeight / waveSlot.img.naturalWidth) * 1.12;
-
-              ctx.save();
-              ctx.translate(p[0], p[1]);
-              ctx.rotate(angle);
-              ctx.imageSmoothingQuality = 'high';
-
-              ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = clamp(fadeOut * 0.96);
-              ctx.drawImage(waveSlot.img, -waveW * 0.58, -waveH * 0.5, waveW, waveH);
-
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = clamp(fadeOut * 0.80);
-              ctx.drawImage(waveSlot.img, -waveW * 0.58, -waveH * 0.5, waveW, waveH);
-              ctx.restore();
-            } else {
-              B.moon(p[0], p[1], 145 * grow, angle, '#7dd3fc', fadeOut);
-            }
-          }
-        }
-
-        // 5. Big single impact burst when the giant cloud-moon crescent hits the monster
+        // 5. Monster impact sparks (no giant whiteout glow so crescent spikes stay crystal clear!)
         if (t >= hitT) {
-          const ik = clamp((t - hitT) / 0.65);
-          B.sparks(MON_CENTER_X, MON_CENTER_Y, 28, 300, ik, '#7dd3fc', 0.12, 10);
-          const flash = 1 - clamp((t - hitT) / 0.24);
-          if (flash > 0.01) {
-            B.glow(MON_CENTER_X, MON_CENTER_Y, 240, '#7dd3fc', flash * 0.96);
-            B.glow(MON_CENTER_X, MON_CENTER_Y, 120, '#ffffff', flash * 0.90);
-          }
-          const rk = clamp((t - hitT) / 0.42);
+          const ik = clamp((t - hitT) / 0.58);
+          B.sparks(MON_CENTER_X, MON_CENTER_Y, 22, 270, ik, '#7dd3fc', 0.12, 9);
+          const rk = clamp((t - hitT) / 0.38);
           if (rk > 0 && rk < 1) {
-            B.ring(MON_CENTER_X, MON_CENTER_Y, 45 + 220 * easeOut3(rk), '#bae6fd', 13 * (1 - rk) + 2, (1 - rk) * 0.88);
-          }
-          const ck = clamp((t - hitT) / 0.72);
-          if (ck > 0 && ck < 1) {
-            const cal = (1 - ck) * 0.62;
-            B.cloud(MON_CENTER_X - 40 - ck * 70, MON_CENTER_Y - 25 - ck * 30, 0.44 + ck * 0.15, '#e0f2fe', cal);
-            B.cloud(MON_CENTER_X + 55 + ck * 65, MON_CENTER_Y + 35 + ck * 20, 0.40 + ck * 0.14, '#bae6fd', cal);
+            B.ring(MON_CENTER_X, MON_CENTER_Y, 40 + 185 * easeOut3(rk), '#bae6fd', 9 * (1 - rk) + 1.5, (1 - rk) * 0.72);
           }
         }
 
