@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>七星踏步・Veo 純綠幕去背對照預覽（一體式 vs 兩層式）</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#141c33; --border:#2c3b66; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+    .app { max-width:960px; margin:0 auto; padding:max(10px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px; }
+    .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; background:var(--panel); border:1px solid var(--border); border-radius:14px; }
+    .top h1 { margin:0; font-size:17px; }
+    .top small { color:var(--muted); font-size:12px; display:block; margin-top:2px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(34,197,94,0.18); color:#86efac; border:1px solid rgba(34,197,94,0.5); }
+    .grid { display:flex; flex-direction:column; gap:10px; }
+    .card { position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:2px solid var(--border); background:#0f172a; }
+    .card.hidden { display:none; }
+    canvas { width:100%; height:100%; display:block; }
+    .pill { position:absolute; left:10px; top:10px; padding:5px 12px; border-radius:999px; font-size:13px; font-weight:800; background:rgba(15,23,42,0.86); color:#fde68a; border:1px solid rgba(251,191,36,0.45); pointer-events:none; }
+    .pill.v2 { color:#7dd3fc; border-color:rgba(56,189,248,0.55); }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    button { min-height:44px; padding:0 13px; border-radius:10px; font:inherit; font-size:14px; font-weight:700; border:1.5px solid #3b4f82; background:#1e2947; color:var(--text); cursor:pointer; }
+    button.on { background:#0284c7; border-color:#7dd3fc; color:#fff; }
+    button.gold { background:#b45309; border-color:#fbbf24; color:#fff; }
+    .scrub-wrap { display:flex; align-items:center; gap:10px; }
+    .scrub-wrap input[type=range] { flex:1; height:32px; accent-color:#38bdf8; }
+    .time-txt { font-variant-numeric:tabular-nums; font-size:13px; color:#cbd5e1; min-width:104px; text-align:right; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div>
+        <h1>⚔️ 七星踏步・Veo 純綠幕去背對照（真實關卡＋真實怪物）</h1>
+        <small>36 格流暢透明動畫直出｜可切換「上下並排」或「單一大畫面」逐格檢視</small>
+      </div>
+      <span class="badge">Veo 純綠幕實測</span>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button type="button" class="mode on" data-mode="both">⚖️ 上下並排對照</button>
+        <button type="button" class="mode" data-mode="v1">🌟 單看版本一（一體式）</button>
+        <button type="button" class="mode" data-mode="v2">⚔️ 單看版本二（兩層式）</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="card1">
+        <canvas id="cv1" width="960" height="540"></canvas>
+        <div class="pill" id="pill1">版本一・一體式（Veo 動作＋陣法＋金紫雙月牙＋巨劍大爆炸）</div>
+      </div>
+      <div class="card" id="card2">
+        <canvas id="cv2" width="960" height="540"></canvas>
+        <div class="pill v2" id="pill2">版本二・兩層式（Veo 動作＋星陣 ＋ 遊戲外掛星河雙月牙追蹤怪物）</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button type="button" class="gold" id="btn-play">⏸ 暫停</button>
+        <button type="button" id="btn-replay">↺ 重播</button>
+        <button type="button" class="spd on" data-spd="1">原速 1×</button>
+        <button type="button" class="spd" data-spd="0.5">慢動作 0.5×</button>
+        <button type="button" class="spd" data-spd="0.25">超慢 0.25×</button>
+      </div>
+      <div class="scrub-wrap">
+        <input type="range" id="scrub" min="0" max="4500" value="0" step="20" />
+        <span class="time-txt" id="time-txt">0.00 / 4.50 s</span>
+      </div>
+      <div class="row">
+        <button type="button" class="jump" data-t="0.55">① 由下往上撩斬</button>
+        <button type="button" class="jump" data-t="1.45">② 地面踏星雙月牙</button>
+        <button type="button" class="jump" data-t="2.45">③ 躍起聚巨劍</button>
+        <button type="button" class="jump" data-t="3.35">④ 劈落大爆炸</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const W = 960, H = 540, DUR = 4.50;
+    const COLS = 6, ROWS = 6, TOTAL = 36, FW = 360, FH = 202;
+    const cv1 = document.getElementById('cv1'), ctx1 = cv1.getContext('2d');
+    const cv2 = document.getElementById('cv2'), ctx2 = cv2.getContext('2d');
+    const card1 = document.getElementById('card1'), card2 = document.getElementById('card2');
+    const scrub = document.getElementById('scrub'), timeEl = document.getElementById('time-txt');
+    const btnPlay = document.getElementById('btn-play');
+
+    const imgAllInOne = new Image(); imgAllInOne.src = 'qixing_veo/veo_v2_allinone_36f.webp?v=1';
+    const imgHeroOnly = new Image(); imgHeroOnly.src = 'qixing_veo/veo_v1_hero_36f.webp?v=1';
+    const imgSlash = new Image(); imgSlash.src = 'qixing_veo/qixing_slash_vfx.webp?v=1';
+
+    const MOB = { x: 740, y: 425 };
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const easeOut = (k) => 1 - (1 - clamp(k)) ** 3;
+
+    function drawStage(ctx) {
+      // Bright daylight xianxia grassland stage (matching《勇者傳說》daylight arena)
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.58);
+      sky.addColorStop(0, '#5a97cc'); sky.addColorStop(1, '#c3e2f7');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.58);
+      // Distant misty mountains
+      ctx.fillStyle = '#89b3c9';
+      ctx.beginPath(); ctx.moveTo(0, 315); ctx.lineTo(140, 215); ctx.lineTo(290, 285); ctx.lineTo(480, 200);
+      ctx.lineTo(660, 275); ctx.lineTo(820, 210); ctx.lineTo(W, 285); ctx.lineTo(W, 320); ctx.lineTo(0, 320); ctx.closePath(); ctx.fill();
+      // Sunlit grass field
+      const gr = ctx.createLinearGradient(0, H * 0.56, 0, H);
+      gr.addColorStop(0, '#72a152'); gr.addColorStop(0.5, '#59873d'); gr.addColorStop(1, '#3b5e28');
+      ctx.fillStyle = gr; ctx.fillRect(0, H * 0.56, W, H * 0.44);
+      // Subtle stone battle ring
+      ctx.fillStyle = 'rgba(235, 224, 195, 0.22)';
+      ctx.beginPath(); ctx.ellipse(480, 425, 360, 62, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawMonster(ctx, hitAmt, shakeX, dmgText, dmgK) {
+      const mx = MOB.x + shakeX, my = MOB.y;
+      ctx.save();
+      ctx.fillStyle = 'rgba(12, 20, 32, 0.36)';
+      ctx.beginPath(); ctx.ellipse(MOB.x, MOB.y + 14, 64, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(mx, my);
+      const flash = hitAmt > 0.08;
+      ctx.fillStyle = flash ? '#fff7ed' : '#2a1f3d';
+      ctx.strokeStyle = flash ? '#fbbf24' : '#0f0a1a'; ctx.lineWidth = 3.5;
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(-28,-12); ctx.lineTo(-40,10); ctx.lineTo(-16,10); ctx.lineTo(-8,-38);
+      ctx.lineTo(12,-38); ctx.lineTo(24,10); ctx.lineTo(48,10); ctx.lineTo(30,-48); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Armored torso
+      ctx.beginPath();
+      ctx.moveTo(-36,-44); ctx.lineTo(-50,-118); ctx.lineTo(-16,-134);
+      ctx.lineTo(20,-134); ctx.lineTo(52,-114); ctx.lineTo(36,-44); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Head + horns
+      ctx.beginPath(); ctx.arc(2,-148,22,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-14,-162); ctx.lineTo(-32,-194); ctx.lineTo(-4,-168);
+      ctx.moveTo(18,-162); ctx.lineTo(36,-194); ctx.lineTo(8,-168); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = flash ? '#ffffff' : '#ef4444';
+      ctx.beginPath(); ctx.arc(-7,-150,4,0,Math.PI*2); ctx.arc(7,-150,4,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+
+      if (dmgText && dmgK > 0 && dmgK < 1) {
+        ctx.save();
+        ctx.globalAlpha = 1 - Math.max(0, (dmgK - 0.55) / 0.45);
+        ctx.font = '900 36px sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 6; ctx.strokeStyle = '#0f172a';
+        const dy = MOB.y - 185 - easeOut(dmgK) * 58;
+        ctx.strokeText(dmgText, MOB.x, dy);
+        ctx.fillStyle = '#fde047'; ctx.fillText(dmgText, MOB.x, dy);
+        ctx.restore();
+      }
+    }
+
+    function drawVeoFrame(ctx, img, frameIdx, dx, dy, dw, dh) {
+      if (!img.complete || !img.naturalWidth) return;
+      const idx = clamp(Math.floor(frameIdx), 0, TOTAL - 1);
+      const sx = (idx % COLS) * FW, sy = Math.floor(idx / COLS) * FH;
+      ctx.drawImage(img, sx, sy, FW, FH, dx, dy, dw, dh);
+    }
+
+    function drawSparks(ctx, x, y, k, col) {
+      if (k <= 0 || k >= 1) return;
+      const p = easeOut(k), al = 1 - k;
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + 0.3;
+        const d = 18 + p * (90 + (i % 3) * 35);
+        ctx.fillStyle = i % 2 ? '#ffffff' : col;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 5.5 * (1 - k * 0.6), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function renderOne(ctx, t, isTwoLayer) {
+      const u = clamp(t / DUR, 0, 0.999);
+      const fi = u * (TOTAL - 1);
+      // Hit timings calibrated to Veo frames
+      const hit1 = isTwoLayer ? (u >= 0.25 && u < 0.42 ? 1 - (u - 0.25) / 0.17 : 0) : (u >= 0.28 && u < 0.44 ? 1 - (u - 0.28) / 0.16 : 0);
+      const hit2 = isTwoLayer ? (u >= 0.45 && u < 0.60 ? 1 - (u - 0.45) / 0.15 : 0) : 0;
+      const hitBig = u >= 0.68 && u < 0.88 ? 1 - (u - 0.68) / 0.20 : 0;
+      const hitAmt = Math.max(hit1, hit2, hitBig);
+      const shake = hitBig > 0 ? hitBig * 11 : (hitAmt > 0 ? hitAmt * 5 : 0);
+
+      ctx.save();
+      ctx.translate(shake ? Math.sin(t * 75) * shake : 0, shake ? Math.cos(t * 88) * shake * 0.6 : 0);
+      drawStage(ctx);
+
+      const dmgText = hitBig > 0 ? '-1,850 暴擊!' : (hit1 > 0 ? '-420' : (hit2 > 0 ? '-460' : ''));
+      const dmgK = hitBig > 0 ? (u - 0.68) / 0.20 : (hit1 > 0 ? (u - 0.25) / 0.18 : (hit2 > 0 ? (u - 0.45) / 0.16 : 0));
+      drawMonster(ctx, hitAmt, shake * 0.8, dmgText, dmgK);
+
+      if (!isTwoLayer) {
+        // Version 1: All-in-One Veo (hero + star array + twin gold-purple crescent + giant blade + explosion)
+        // Positioned so hero starts on left and cleave/explosion lands right on the real monster!
+        drawVeoFrame(ctx, imgAllInOne, fi, 110, 48, 820, 460);
+      } else {
+        // Version 2: Two-Layer (Veo hero + star footwork on left + independent Banana twin crescent tracking monster!)
+        drawVeoFrame(ctx, imgHeroOnly, fi, 70, 56, 780, 438);
+        // Launch 2 tracking twin crescents synced to frames 8 and 16
+        [[0.20, 0.36], [0.40, 0.56]].forEach(([s0, s1], idx) => {
+          if (u >= s0 && u < s1 && imgSlash.complete && imgSlash.naturalWidth) {
+            const k = (u - s0) / (s1 - s0);
+            const p = easeOut(k);
+            const cx = lerp(340, MOB.x - 10, p);
+            const cy = lerp(300 - idx * 24, MOB.y - 88 + idx * 14, p);
+            const al = k < 0.78 ? 1 : (1 - (k - 0.78) / 0.22);
+            const bh = 240 + p * 65;
+            const bw = bh * (imgSlash.naturalWidth / imgSlash.naturalHeight);
+            ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, cy);
+            ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18;
+            ctx.drawImage(imgSlash, -bw * 0.5, -bh * 0.5, bw, bh);
+            ctx.restore();
+          }
+        });
+      }
+
+      if (hit1 > 0) drawSparks(ctx, MOB.x - 10, MOB.y - 85, 1 - hit1, '#fde047');
+      if (hit2 > 0) drawSparks(ctx, MOB.x - 10, MOB.y - 75, 1 - hit2, '#38bdf8');
+      if (hitBig > 0) drawSparks(ctx, MOB.x - 10, MOB.y - 70, 1 - hitBig, '#fde047');
+
+      ctx.restore();
+    }
+
+    let playing = true, speed = 1, curT = 0, lastTs = 0;
+    function renderAll(t) {
+      if (!card1.classList.contains('hidden')) renderOne(ctx1, t, false);
+      if (!card2.classList.contains('hidden')) renderOne(ctx2, t, true);
+      scrub.value = Math.round(t * 1000);
+      timeEl.textContent = `${t.toFixed(2)} / ${DUR.toFixed(2)} s`;
+    }
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      if (playing) { curT += dt * speed; if (curT > DUR) curT = 0; }
+      renderAll(curT);
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.addEventListener('click', () => { playing = !playing; btnPlay.textContent = playing ? '⏸ 暫停' : '▶ 播放'; });
+    document.getElementById('btn-replay').addEventListener('click', () => { curT = 0; playing = true; btnPlay.textContent = '⏸ 暫停'; });
+    document.querySelectorAll('.spd').forEach((b) => b.addEventListener('click', () => {
+      speed = Number(b.dataset.spd);
+      document.querySelectorAll('.spd').forEach((x) => x.classList.toggle('on', x === b));
+    }));
+    document.querySelectorAll('.mode').forEach((b) => b.addEventListener('click', () => {
+      const m = b.dataset.mode;
+      document.querySelectorAll('.mode').forEach((x) => x.classList.toggle('on', x === b));
+      card1.classList.toggle('hidden', m === 'v2');
+      card2.classList.toggle('hidden', m === 'v1');
+      renderAll(curT);
+    }));
+    document.querySelectorAll('.jump').forEach((b) => b.addEventListener('click', () => {
+      curT = Number(b.dataset.t); playing = false; btnPlay.textContent = '▶ 播放'; renderAll(curT);
+    }));
+    scrub.addEventListener('input', () => { curT = Number(scrub.value) / 1000; playing = false; btnPlay.textContent = '▶ 播放'; renderAll(curT); });
+
+    window.__VEO__ = { renderAt: (t) => { playing = false; curT = t; renderAll(t); } };
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
