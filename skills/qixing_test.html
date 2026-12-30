@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>七星踏步・組合 2B 動畫預覽（iPad mini 低解析）</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #141c33;
+      --border: #2c3b66;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .app {
+      max-width: 960px; margin: 0 auto;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    }
+    .top h1 { margin: 0; font-size: 17px; }
+    .top small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .stage-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 14px; overflow: hidden; border: 2px solid var(--border); background: #0f172a;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .phase-pill {
+      position: absolute; left: 10px; top: 10px;
+      padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.82); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45);
+      pointer-events: none;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button {
+      min-height: 44px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700;
+      border: 1.5px solid #3b4f82; background: #1e2947; color: var(--text); cursor: pointer;
+    }
+    button.on { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    button.gold { background: #b45309; border-color: #fbbf24; color: #fff; }
+    .scrub-wrap { display: flex; align-items: center; gap: 10px; }
+    .scrub-wrap input[type=range] { flex: 1; height: 32px; accent-color: #38bdf8; }
+    .time-txt { font-variant-numeric: tabular-nums; font-size: 13px; color: #cbd5e1; min-width: 92px; text-align: right; }
+    .tips { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div>
+        <h1>⚔️ 長劍第三式「七星踏步」— 組合 2B 動畫預覽</h1>
+        <small>踏雲登斗・凌空七星墜（0.35s 起躍 → 6 階踏星連斬 → 第七星巨型星辰劍影斜劈落地）</small>
+      </div>
+      <span class="badge">低解析測試版・尚未移入遊戲</span>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="cv" width="960" height="540"></canvas>
+      <div class="phase-pill" id="phase">① 踏初星起躍</div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button type="button" class="gold" id="btn-play">⏸ 暫停</button>
+        <button type="button" id="btn-replay">↺ 重播</button>
+        <button type="button" class="spd on" data-spd="1">原速 1×</button>
+        <button type="button" class="spd" data-spd="0.5">慢一半 0.5×</button>
+        <button type="button" class="spd" data-spd="0.25">慢四倍 0.25×</button>
+      </div>
+      <div class="scrub-wrap">
+        <input type="range" id="scrub" min="0" max="3600" value="0" step="10" />
+        <span class="time-txt" id="time-txt">0.00 / 3.60 s</span>
+      </div>
+      <div class="row">
+        <button type="button" class="jump" data-t="0.20">① 起躍 0.20s</button>
+        <button type="button" class="jump" data-t="1.18">② 踏星連斬 1.18s</button>
+        <button type="button" class="jump" data-t="2.28">③ 七星聚劍 2.28s</button>
+        <button type="button" class="jump" data-t="2.76">④ 凌空劈落 2.76s</button>
+      </div>
+      <p class="tips">
+        檢查重點：① 開頭 0.35 秒起躍是否俐落不拖戲？ ② 前 6 階踏星升空時，每揮 1 劍是否正好出 1 道弦月劍氣？ ③ 第七星高舉聚出「藍金巨型星辰劍影」與俯衝斜劈落地是否霸氣清晰、不發白？
+      </p>
+    </div>
+  </div>
+
+  <script src="../art/pack03.js"></script>
+  <script>
+  (() => {
+    const W = 960, H = 540, DUR = 3.60;
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const phaseEl = document.getElementById('phase');
+    const scrub = document.getElementById('scrub');
+    const timeEl = document.getElementById('time-txt');
+    const btnPlay = document.getElementById('btn-play');
+
+    // Load assets
+    const bgImg = new Image();
+    if (window.EDU_QUEST_ASSETS && window.EDU_QUEST_ASSETS.bbg_1f) {
+      bgImg.src = window.EDU_QUEST_ASSETS.bbg_1f;
+    }
+    const sheetImg = new Image();
+    sheetImg.src = 'qixing_test/qixing_2b_sheet4.webp?v=1';
+    const swordImg = new Image();
+    swordImg.src = 'qixing_test/qixing_starsword.webp?v=1';
+
+    // Big Dipper 7 ascending star positions (x, y) leading up above the monster at (755, 425)
+    const STARS = [
+      { x: 235, y: 448, t: 0.05 }, // Star 1 (ground launch)
+      { x: 315, y: 404, t: 0.38 }, // Star 2
+      { x: 392, y: 360, t: 0.68 }, // Star 3
+      { x: 465, y: 314, t: 0.98 }, // Star 4
+      { x: 525, y: 266, t: 1.28 }, // Star 5
+      { x: 575, y: 218, t: 1.58 }, // Star 6
+      { x: 605, y: 162, t: 1.92 }, // Star 7 (peak!)
+    ];
+    const MOB = { x: 765, y: 432 };
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const easeOut = (k) => 1 - (1 - clamp(k)) ** 3;
+    const easeIn = (k) => clamp(k) ** 2.4;
+
+    function drawBg() {
+      if (bgImg.complete && bgImg.naturalWidth) {
+        ctx.drawImage(bgImg, 0, 0, W, H);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#9bd0f5'); g.addColorStop(0.58, '#d8eefc');
+        g.addColorStop(0.59, '#79a85a'); g.addColorStop(1, '#4c7738');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      // Subtle top/bottom vignette only during peak & strike to boost contrast without darkening sky
+      ctx.fillStyle = 'rgba(10, 18, 35, 0.08)';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawEnemy(hitAmt, shakeX, shakeY) {
+      const mx = MOB.x + shakeX, my = MOB.y + shakeY;
+      ctx.save();
+      // Ground shadow
+      ctx.fillStyle = 'rgba(12, 20, 32, 0.35)';
+      ctx.beginPath(); ctx.ellipse(MOB.x, MOB.y + 12, 58, 16, 0, 0, Math.PI * 2); ctx.fill();
+      // Stylized armored shadow demon silhouette (matches storyboard visual weight)
+      ctx.translate(mx, my);
+      const flash = hitAmt > 0.05;
+      ctx.fillStyle = flash ? '#473668' : '#252136';
+      ctx.strokeStyle = flash ? '#93c5fd' : '#0f0d18';
+      ctx.lineWidth = 3;
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(-24, -10); ctx.lineTo(-34, 8); ctx.lineTo(-14, 8); ctx.lineTo(-6, -34);
+      ctx.lineTo(10, -34); ctx.lineTo(22, 8); ctx.lineTo(42, 8); ctx.lineTo(26, -42);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Torso & armored shoulders
+      ctx.beginPath();
+      ctx.moveTo(-30, -40); ctx.lineTo(-42, -104); ctx.lineTo(-14, -118);
+      ctx.lineTo(18, -118); ctx.lineTo(44, -102); ctx.lineTo(30, -40);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Horns & head
+      ctx.beginPath();
+      ctx.arc(2, -132, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-12, -145); ctx.lineTo(-26, -172); ctx.lineTo(-4, -150);
+      ctx.moveTo(16, -145); ctx.lineTo(30, -172); ctx.lineTo(8, -150);
+      ctx.fill(); ctx.stroke();
+      // Glowing red eyes
+      ctx.fillStyle = '#f87171';
+      ctx.beginPath(); ctx.arc(-6, -134, 3.5, 0, Math.PI * 2); ctx.arc(6, -134, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStarPlatform(x, y, al, isPeak) {
+      if (al <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.translate(x, y);
+      const rx = isPeak ? 54 : 38, ry = isPeak ? 17 : 12;
+      // Deep indigo ink ring for crisp daylight readability
+      ctx.fillStyle = 'rgba(19, 36, 84, 0.72)';
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      // Luminous cyan outer rim + golden inner star
+      ctx.strokeStyle = isPeak ? '#fbbf24' : '#38bdf8';
+      ctx.lineWidth = isPeak ? 3.5 : 2.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.68, ry * 0.65, 0, 0, Math.PI * 2); ctx.stroke();
+      // 4-point gold star sparkle at center
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.moveTo(0, -8); ctx.lineTo(2.5, -2.2); ctx.lineTo(10, 0); ctx.lineTo(2.5, 2.2);
+      ctx.lineTo(0, 8); ctx.lineTo(-2.5, 2.2); ctx.lineTo(-10, 0); ctx.lineTo(-2.5, -2.2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCloudLaunch(x, y, k) {
+      if (k <= 0 || k >= 1) return;
+      const al = Math.sin(k * Math.PI);
+      ctx.save();
+      ctx.globalAlpha = al * 0.9;
+      ctx.translate(x, y);
+      const r = 34 + k * 42;
+      ctx.strokeStyle = '#0f3d5e';
+      ctx.lineWidth = 6 * (1 - k * 0.5);
+      ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3 * (1 - k * 0.4);
+      ctx.beginPath(); ctx.ellipse(0, -2, r * 0.92, r * 0.27, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCrescentSlash(sx, sy, tx, ty, k) {
+      if (k <= 0 || k >= 1) return;
+      const p = easeOut(k);
+      const cx = lerp(sx, tx, p), cy = lerp(sy, ty, p);
+      const ang = Math.atan2(ty - sy, tx - sx);
+      const al = k < 0.75 ? 1 : (1 - (k - 0.75) / 0.25);
+      ctx.save();
+      ctx.globalAlpha = clamp(al);
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      const r = 58 + p * 26;
+      // Crisp dark-indigo outer ink edge + cyan body + white core
+      [
+        { s: 1.12, c: '#163a6b', t: 0.46 },
+        { s: 1.0,  c: '#38bdf8', t: 0.36 },
+        { s: 0.86, c: '#ffffff', t: 0.22 },
+      ].forEach(({ s, c, t }) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * s, -1.18, 1.18);
+        ctx.quadraticCurveTo(r * (1 - t), 0, r * s * Math.cos(1.18), -r * s * Math.sin(1.18));
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawImpactShockwave(x, y, k) {
+      if (k <= 0 || k >= 1) return;
+      const p = easeOut(k);
+      const al = 1 - clamp((k - 0.25) / 0.75);
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.translate(x, y);
+      // Dark ink-cloud shockwave petals on ground (crisp on bright daylight grass!)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + 0.2;
+        const dist = 28 + p * 140 * (0.7 + (i % 3) * 0.18);
+        const px = Math.cos(a) * dist;
+        const py = Math.sin(a) * dist * 0.36 - (1 - Math.abs(Math.cos(a))) * p * 38;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(20, 30, 52, 0.78)' : 'rgba(42, 74, 118, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(px, py, 28 * (1 - k * 0.35), 11 * (1 - k * 0.35), a * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Crisp indigo + cyan ground ring
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 8 * (1 - k * 0.6);
+      ctx.beginPath(); ctx.ellipse(0, 8, 45 + p * 155, 16 + p * 48, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 3.5 * (1 - k * 0.5);
+      ctx.beginPath(); ctx.ellipse(0, 6, 36 + p * 145, 12 + p * 42, 0, 0, Math.PI * 2); ctx.stroke();
+      // Sharp radiating white-gold star rays (no giant white blob!)
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI * 0.95 + (i / 9) * Math.PI * 0.9;
+        const len = (70 + (i % 2) * 55) * p;
+        ctx.strokeStyle = i % 2 === 0 ? '#ffffff' : '#fde047';
+        ctx.lineWidth = (3.5 - k * 2.5);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14 - 24);
+        ctx.lineTo(Math.cos(a) * (14 + len), Math.sin(a) * (14 + len) - 24);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawHeroFrame(frameIdx, footX, footY, scale = 1.05, alpha = 1) {
+      if (!sheetImg.complete || !sheetImg.naturalWidth) return;
+      const fw = 240, fh = 200;
+      const dw = fw * scale, dh = fh * scale;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sheetImg, frameIdx * fw, 0, fw, fh, footX - dw * 0.5, footY - dh * 0.94, dw, dh);
+      ctx.restore();
+    }
+
+    function renderAt(t) {
+      // Screen shake on 7th star impact (2.68s ~ 3.05s)
+      const impK = clamp((t - 2.68) / 0.72);
+      const shakePow = (t >= 2.68 && t < 3.05) ? (1 - (t - 2.68) / 0.37) * 9 : 0;
+      const sx = shakePow ? Math.sin(t * 95) * shakePow : 0;
+      const sy = shakePow ? Math.cos(t * 115) * shakePow * 0.6 : 0;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      drawBg();
+
+      // Determine active constellation lines & star platforms
+      const starsAlpha = t < 2.68 ? 1 : clamp(1 - (t - 2.68) / 0.45);
+      // Connect lit stars with crisp gold-cyan Big Dipper lines
+      ctx.save();
+      ctx.globalAlpha = starsAlpha;
+      for (let i = 1; i < STARS.length; i++) {
+        if (t >= STARS[i].t) {
+          const prev = STARS[i - 1], cur = STARS[i];
+          const lk = easeOut((t - cur.t) / 0.14);
+          const ex = lerp(prev.x, cur.x, lk), ey = lerp(prev.y, cur.y, lk);
+          ctx.strokeStyle = 'rgba(23, 37, 84, 0.75)'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(ex, ey); ctx.stroke();
+        }
+      }
+      STARS.forEach((s, i) => {
+        if (t >= s.t) {
+          const appear = easeOut((t - s.t) / 0.12);
+          drawStarPlatform(s.x, s.y, appear * starsAlpha, i === 6);
+        }
+      });
+      ctx.restore();
+
+      // Cloud launch ring at Star 1
+      drawCloudLaunch(STARS[0].x, STARS[0].y, (t - 0.05) / 0.45);
+
+      // Compute enemy hit flash from 6 stepping slashes + 7th star impact
+      let hitAmt = 0;
+      for (let i = 1; i <= 6; i++) {
+        const hitT = STARS[i - 1].t + 0.18;
+        if (t >= hitT && t < hitT + 0.16) hitAmt = Math.max(hitAmt, 1 - (t - hitT) / 0.16);
+      }
+      if (t >= 2.66 && t < 3.15) hitAmt = Math.max(hitAmt, 1 - (t - 2.66) / 0.49);
+      drawEnemy(hitAmt, hitAmt * 8 * Math.sin(t * 70), 0);
+
+      // Hero position, frame & phase logic
+      let hx = STARS[0].x, hy = STARS[0].y, hFrame = 0;
+      if (t < 0.38) {
+        phaseEl.textContent = '① 踏初星起躍（0.35s 不拖戲）';
+        const k = easeOut(t / 0.38);
+        hx = lerp(STARS[0].x - 16, STARS[0].x + 12, k);
+        hy = STARS[0].y - Math.sin(k * Math.PI) * 26;
+        hFrame = 0;
+      } else if (t < 1.92) {
+        // 6 ascending star-step slashes!
+        let idx = 1;
+        for (let i = 1; i <= 5; i++) if (t >= STARS[i].t) idx = i;
+        const stepDur = 0.30;
+        const local = clamp((t - STARS[idx].t) / stepDur);
+        phaseEl.textContent = `② 踏星階步步升空・第 ${idx + 1} 劍`;
+        const prev = STARS[idx - 1], cur = STARS[idx];
+        const hop = easeOut(clamp(local / 0.42));
+        hx = lerp(prev.x, cur.x, hop);
+        hy = lerp(prev.y, cur.y, hop) - Math.sin(hop * Math.PI) * 24;
+        hFrame = local < 0.34 ? 0 : 1;
+      } else if (t < 2.54) {
+        phaseEl.textContent = '③ 第七星高點・凝出巨型星辰劍影';
+        const k = easeOut((t - 1.92) / 0.22);
+        hx = lerp(STARS[5].x, STARS[6].x, k);
+        hy = lerp(STARS[5].y, STARS[6].y, k) - Math.sin(k * Math.PI) * 18;
+        hFrame = 2;
+      } else {
+        phaseEl.textContent = '④ 斗柄倒懸・人劍合一凌空劈落！';
+        const plungeK = easeIn(clamp((t - 2.54) / 0.16));
+        hx = lerp(STARS[6].x, MOB.x - 92, plungeK);
+        hy = lerp(STARS[6].y, MOB.y + 8, plungeK);
+        hFrame = 3;
+      }
+
+      // Draw 6 stepping crescent sword waves (1 per step!)
+      for (let i = 0; i < 6; i++) {
+        const launchT = STARS[i].t + 0.10;
+        if (t >= launchT && t < launchT + 0.26) {
+          drawCrescentSlash(STARS[i].x + 35, STARS[i].y - 72, MOB.x - 10, MOB.y - 78 + (i % 3) * 18, (t - launchT) / 0.26);
+        }
+      }
+
+      // Starlight streams converging from Stars 1..6 into overhead sword during 1.96s..2.52s
+      if (t >= 1.96 && t < 2.54) {
+        const gk = clamp((t - 1.96) / 0.52);
+        const tx = hx + 20, ty = hy - 155;
+        ctx.save();
+        for (let i = 0; i < 6; i++) {
+          const s = STARS[i];
+          const px = lerp(s.x, tx, easeOut(gk));
+          const py = lerp(s.y, ty, easeOut(gk));
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.72)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.quadraticCurveTo((s.x + tx) * 0.5 - 30, (s.y + ty) * 0.5 - 40, px, py); ctx.stroke();
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw hero
+      drawHeroFrame(hFrame, hx, hy, 1.06, 1);
+
+      // Draw Giant Spectral Star-Sword VFX (Part 2: overhead charge -> diagonal cleave!)
+      if (swordImg.complete && swordImg.naturalWidth && t >= 2.02 && t < 3.40) {
+        ctx.save();
+        if (t < 2.54) {
+          // Forming overhead in Frame 2 hands
+          const ck = easeOut((t - 2.02) / 0.36);
+          ctx.translate(hx + 24, hy - 158);
+          ctx.rotate(-0.42);
+          ctx.globalAlpha = ck * 0.96;
+          const sw = 320 * (0.55 + 0.45 * ck);
+          const sh = sw * (swordImg.naturalHeight / swordImg.naturalWidth);
+          ctx.drawImage(swordImg, -sw * 0.24, -sh * 0.5, sw, sh);
+        } else {
+          // Diving diagonally downward with Frame 3 into enemy!
+          const dk = easeIn(clamp((t - 2.54) / 0.16));
+          const fade = t < 2.96 ? 1 : clamp(1 - (t - 2.96) / 0.44);
+          const ang = lerp(-0.35, 0.64, dk);
+          ctx.translate(hx + 28, hy - 74);
+          ctx.rotate(ang);
+          ctx.globalAlpha = fade;
+          const sw = 370;
+          const sh = sw * (swordImg.naturalHeight / swordImg.naturalWidth);
+          ctx.drawImage(swordImg, -sw * 0.18, -sh * 0.5, sw, sh);
+        }
+        ctx.restore();
+      }
+
+      // Cleave arc trail + Ground ink-cloud impact shockwave at 2.66s
+      if (t >= 2.56 && t < 2.92) {
+        const ak = (t - 2.56) / 0.36;
+        ctx.save();
+        ctx.globalAlpha = 1 - ak;
+        ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 22 * (1 - ak * 0.5);
+        ctx.beginPath(); ctx.arc(MOB.x - 45, MOB.y - 60, 170, -1.65, 0.45); ctx.stroke();
+        ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 10 * (1 - ak * 0.5);
+        ctx.beginPath(); ctx.arc(MOB.x - 45, MOB.y - 60, 170, -1.6, 0.42); ctx.stroke();
+        ctx.restore();
+      }
+      if (t >= 2.66) {
+        drawImpactShockwave(MOB.x - 10, MOB.y + 4, (t - 2.66) / 0.85);
+      }
+
+      ctx.restore();
+      scrub.value = Math.round(t * 1000);
+      timeEl.textContent = `${t.toFixed(2)} / ${DUR.toFixed(2)} s`;
+    }
+
+    let playing = true, speed = 1, curT = 0, lastTs = 0;
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (playing) {
+        curT += dt * speed;
+        if (curT > DUR) curT = 0;
+      }
+      renderAt(curT);
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? '⏸ 暫停' : '▶ 播放';
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      curT = 0; playing = true; btnPlay.textContent = '⏸ 暫停';
+    });
+    document.querySelectorAll('.spd').forEach((b) => b.addEventListener('click', () => {
+      speed = Number(b.dataset.spd);
+      document.querySelectorAll('.spd').forEach((x) => x.classList.toggle('on', x === b));
+    }));
+    document.querySelectorAll('.jump').forEach((b) => b.addEventListener('click', () => {
+      curT = Number(b.dataset.t);
+      playing = false;
+      btnPlay.textContent = '▶ 播放';
+      renderAt(curT);
+    }));
+    scrub.addEventListener('input', () => {
+      curT = Number(scrub.value) / 1000;
+      playing = false;
+      btnPlay.textContent = '▶ 播放';
+      renderAt(curT);
+    });
+
+    window.__QX__ = { renderAt: (t) => { playing = false; curT = t; renderAt(t); } };
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
