@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.9</title>
+  <title>《勇者傳說》— v2.8.10</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4045,7 +4045,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.9';
+const APP_VERSION = 'v2.8.10';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -22407,9 +22407,232 @@ function skLiuyun1B(x, B, P, o, t) {
   return true;
 }
 if (typeof window !== 'undefined') setTimeout(liuyun1BLoad, 900);
+// === v2.8.10 青雲劍仙「七星踏步」整招 2B（踏雲登斗・凌空七星墜）===
+const QIXING_2B = { sh: null, sw: null, shOk: false, swOk: false };
+function qixing2BLoad() {
+  if (typeof Image === 'undefined') return;
+  if (!QIXING_2B.sh) {
+    const im = new Image(); im.onload = () => { QIXING_2B.shOk = true; };
+    im.src = '../art/atk/flame_knight_qixing4.webp'; QIXING_2B.sh = im;
+  }
+  if (!QIXING_2B.sw) {
+    const im = new Image(); im.onload = () => { QIXING_2B.swOk = true; };
+    im.src = '../art/atk/qixing_starsword.webp'; QIXING_2B.sw = im;
+  }
+}
+function skQixing2B(x, B, P, o, t) {
+  qixing2BLoad();
+  const sh = QIXING_2B.shOk ? QIXING_2B.sh : null;
+  if (!sh) return false;
+  const sw = QIXING_2B.swOk ? QIXING_2B.sw : null;
+  const dur = Math.max(2.8, P.dur || 3.6);
+  const u = (t / dur) * 3.60;
+  const cl = B.cl; const mix = B.mix; const out3 = B.out;
+  const easeIn = (k) => cl(k) ** 2.4;
+  // 7 ascending Big Dipper stars in 1344x756 (7th star lowered to y=285 so giant star-sword stays 100% inside frame!)
+  const STARS = [
+    { x: 315, y: 632, t: 0.05 },
+    { x: 425, y: 576, t: 0.38 },
+    { x: 530, y: 518, t: 0.68 },
+    { x: 630, y: 460, t: 0.98 },
+    { x: 715, y: 400, t: 1.28 },
+    { x: 785, y: 342, t: 1.58 },
+    { x: 830, y: 285, t: 1.92 },
+  ];
+  const MX = B.M.x; const MY = B.M.y;
+  const shakePow = (!o.calm && u >= 2.66 && u < 3.05) ? (1 - (u - 2.66) / 0.39) * 11 : 0;
+  const sx = shakePow ? Math.sin(u * 95) * shakePow : 0;
+  const sy = shakePow ? Math.cos(u * 115) * shakePow * 0.6 : 0;
+  const s0 = B.t; B.t = t;
+  x.save(); x.translate(sx, sy);
+  B.env.bg(x);
+  x.fillStyle = 'rgba(10, 18, 35, 0.10)'; x.fillRect(-60, -60, 1464, 876);
+
+  // Constellation lines & star platforms
+  const starsAlpha = u < 2.68 ? 1 : cl(1 - (u - 2.68) / 0.45);
+  x.save(); x.globalAlpha = starsAlpha;
+  for (let i = 1; i < STARS.length; i += 1) {
+    if (u >= STARS[i].t) {
+      const prev = STARS[i - 1]; const cur = STARS[i];
+      const lk = out3(cl((u - cur.t) / 0.14));
+      const ex = mix(prev.x, cur.x, lk); const ey = mix(prev.y, cur.y, lk);
+      x.strokeStyle = 'rgba(23, 37, 84, 0.78)'; x.lineWidth = 8;
+      x.beginPath(); x.moveTo(prev.x, prev.y); x.lineTo(ex, ey); x.stroke();
+      x.strokeStyle = '#fbbf24'; x.lineWidth = 3.5;
+      x.beginPath(); x.moveTo(prev.x, prev.y); x.lineTo(ex, ey); x.stroke();
+    }
+  }
+  STARS.forEach((s, i) => {
+    if (u < s.t) return;
+    const al = out3(cl((u - s.t) / 0.12)) * starsAlpha;
+    if (al <= 0.01) return;
+    const isPeak = i === 6; const rx = isPeak ? 74 : 52; const ry = isPeak ? 23 : 16;
+    x.save(); x.globalAlpha = al; x.translate(s.x, s.y);
+    x.fillStyle = 'rgba(19, 36, 84, 0.74)'; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.fill();
+    x.strokeStyle = isPeak ? '#fbbf24' : '#38bdf8'; x.lineWidth = isPeak ? 4.5 : 3.2;
+    x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 7); x.stroke();
+    x.strokeStyle = 'rgba(255, 255, 255, 0.85)'; x.lineWidth = 1.6;
+    x.beginPath(); x.ellipse(0, 0, rx * 0.68, ry * 0.65, 0, 0, 7); x.stroke();
+    x.fillStyle = '#fde68a';
+    x.beginPath(); x.moveTo(0, -11); x.lineTo(3.4, -3); x.lineTo(13, 0); x.lineTo(3.4, 3);
+    x.lineTo(0, 11); x.lineTo(-3.4, 3); x.lineTo(-13, 0); x.lineTo(-3.4, -3); x.closePath(); x.fill();
+    x.restore();
+  });
+  x.restore();
+
+  // Launch cloud ring at Star 1
+  if (u >= 0.05 && u < 0.50) {
+    const ck = (u - 0.05) / 0.45;
+    x.save(); x.globalAlpha = Math.sin(ck * Math.PI) * 0.9; x.translate(STARS[0].x, STARS[0].y);
+    const r = 46 + ck * 58;
+    x.strokeStyle = '#0f3d5e'; x.lineWidth = 8 * (1 - ck * 0.5); x.beginPath(); x.ellipse(0, 0, r, r * 0.3, 0, 0, 7); x.stroke();
+    x.strokeStyle = '#7dd3fc'; x.lineWidth = 4 * (1 - ck * 0.4); x.beginPath(); x.ellipse(0, -3, r * 0.92, r * 0.27, 0, 0, 7); x.stroke();
+    x.restore();
+  }
+
+  // Real game monster with hit flash on 6 steps + 7th star impact
+  let hitAgo = 9;
+  for (let i = 0; i < 6; i += 1) {
+    const ht = STARS[i].t + 0.20;
+    if (u >= ht) hitAgo = Math.min(hitAgo, u - ht);
+  }
+  if (u >= 2.66) hitAgo = Math.min(hitAgo, u - 2.66);
+  const dead = u > 2.85 ? cl((u - 2.85) / 0.65) : 0;
+  skMon(x, B, o, 0, 0, hitAgo, 1 - dead * 0.9);
+
+  // Hero position & frame
+  let hx = STARS[0].x; let hy = STARS[0].y; let hFrame = 0;
+  if (u < 0.38) {
+    const k = out3(cl(u / 0.38));
+    hx = mix(STARS[0].x - 22, STARS[0].x + 16, k);
+    hy = STARS[0].y - Math.sin(k * Math.PI) * 34;
+    hFrame = 0;
+  } else if (u < 1.92) {
+    let idx = 1;
+    for (let i = 1; i <= 5; i += 1) if (u >= STARS[i].t) idx = i;
+    const local = cl((u - STARS[idx].t) / 0.30);
+    const prev = STARS[idx - 1]; const cur = STARS[idx];
+    const hop = out3(cl(local / 0.42));
+    hx = mix(prev.x, cur.x, hop);
+    hy = mix(prev.y, cur.y, hop) - Math.sin(hop * Math.PI) * 30;
+    hFrame = local < 0.34 ? 0 : 1;
+  } else if (u < 2.54) {
+    const k = out3(cl((u - 1.92) / 0.22));
+    hx = mix(STARS[5].x, STARS[6].x, k);
+    hy = mix(STARS[5].y, STARS[6].y, k) - Math.sin(k * Math.PI) * 24;
+    hFrame = 2;
+  } else {
+    const pk = easeIn(cl((u - 2.54) / 0.16));
+    hx = mix(STARS[6].x, MX - 125, pk);
+    hy = mix(STARS[6].y, MY + 8, pk);
+    hFrame = 3;
+  }
+
+  // 6 ascending crescent sword waves (1 per step!)
+  for (let i = 0; i < 6; i += 1) {
+    const lt = STARS[i].t + 0.10;
+    if (u >= lt && u < lt + 0.26) {
+      const k = (u - lt) / 0.26; const p = out3(k);
+      const cx = mix(STARS[i].x + 48, B.C.x - 12, p);
+      const cy = mix(STARS[i].y - 96, B.C.y - 20 + (i % 3) * 24, p);
+      const ang = Math.atan2(B.C.y - 20 - (STARS[i].y - 96), B.C.x - 12 - (STARS[i].x + 48));
+      const al = k < 0.75 ? 1 : (1 - (k - 0.75) / 0.25);
+      const r = 78 + p * 36;
+      x.save(); x.globalAlpha = cl(al); x.translate(cx, cy); x.rotate(ang);
+      [[1.12, '#163a6b', 0.46], [1.0, '#38bdf8', 0.36], [0.86, '#ffffff', 0.22]].forEach(([s, c, th]) => {
+        x.fillStyle = c; x.beginPath(); x.arc(0, 0, r * s, -1.18, 1.18);
+        x.quadraticCurveTo(r * (1 - th), 0, r * s * Math.cos(1.18), -r * s * Math.sin(1.18)); x.fill();
+      });
+      x.restore();
+    }
+    if (u >= STARS[i].t + 0.20 && u < STARS[i].t + 0.56) {
+      B.sparks(B.C.x, B.C.y, 12, 190, cl((u - (STARS[i].t + 0.20)) / 0.36), '#7dd3fc', 0.1, 7);
+    }
+  }
+
+  // Starlight streams converging from Stars 1..6 into overhead sword at Star 7
+  if (u >= 1.96 && u < 2.54) {
+    const gk = out3(cl((u - 1.96) / 0.52));
+    const tx = hx + 28; const ty = hy - 206;
+    x.save();
+    for (let i = 0; i < 6; i += 1) {
+      const s = STARS[i];
+      const px = mix(s.x, tx, gk); const py = mix(s.y, ty, gk);
+      x.strokeStyle = 'rgba(125, 211, 252, 0.75)'; x.lineWidth = 4;
+      x.beginPath(); x.moveTo(s.x, s.y); x.quadraticCurveTo((s.x + tx) * 0.5 - 40, (s.y + ty) * 0.5 - 52, px, py); x.stroke();
+      x.fillStyle = '#fde68a'; x.beginPath(); x.arc(px, py, 7, 0, 7); x.fill();
+    }
+    x.restore();
+  }
+
+  // Draw hero 4-frame sprite
+  const fw = 240; const fh = 200; const sc = 1.48;
+  const dw = fw * sc; const dh = fh * sc;
+  x.drawImage(sh, hFrame * fw, 0, fw, fh, hx - dw * 0.5, hy - dh * 0.94, dw, dh);
+
+  // Giant Spectral Star-Sword VFX
+  if (sw && u >= 2.02 && u < 3.42) {
+    x.save();
+    if (u < 2.54) {
+      const ck = out3(cl((u - 2.02) / 0.36));
+      x.translate(hx + 34, hy - 210); x.rotate(-0.36); x.globalAlpha = ck * 0.96;
+      const w = 440 * (0.55 + 0.45 * ck); const h = w * (sw.naturalHeight / sw.naturalWidth);
+      x.drawImage(sw, -w * 0.24, -h * 0.5, w, h);
+    } else {
+      const dk = easeIn(cl((u - 2.54) / 0.16));
+      const fade = u < 2.96 ? 1 : cl(1 - (u - 2.96) / 0.46);
+      x.translate(hx + 40, hy - 102); x.rotate(mix(-0.32, 0.62, dk)); x.globalAlpha = fade;
+      const w = 510; const h = w * (sw.naturalHeight / sw.naturalWidth);
+      x.drawImage(sw, -w * 0.18, -h * 0.5, w, h);
+    }
+    x.restore();
+  }
+
+  // Cleave arc + dark ink-cloud impact shockwave (crisp on bright daylight stage)
+  if (u >= 2.56 && u < 2.92) {
+    const ak = (u - 2.56) / 0.36;
+    x.save(); x.globalAlpha = 1 - ak;
+    x.strokeStyle = '#1e3a8a'; x.lineWidth = 30 * (1 - ak * 0.5);
+    x.beginPath(); x.arc(MX - 60, MY - 82, 235, -1.65, 0.45); x.stroke();
+    x.strokeStyle = '#7dd3fc'; x.lineWidth = 14 * (1 - ak * 0.5);
+    x.beginPath(); x.arc(MX - 60, MY - 82, 235, -1.6, 0.42); x.stroke();
+    x.restore();
+  }
+  if (u >= 2.66) {
+    const k = cl((u - 2.66) / 0.85);
+    if (k < 1) {
+      const p = out3(k); const al = 1 - cl((k - 0.25) / 0.75);
+      x.save(); x.globalAlpha = al; x.translate(MX - 14, MY + 6);
+      for (let i = 0; i < 12; i += 1) {
+        const a = (i / 12) * 6.283 + 0.2;
+        const dist = 38 + p * 195 * (0.7 + (i % 3) * 0.18);
+        const px = Math.cos(a) * dist; const py = Math.sin(a) * dist * 0.36 - (1 - Math.abs(Math.cos(a))) * p * 52;
+        x.fillStyle = i % 2 === 0 ? 'rgba(20, 30, 52, 0.78)' : 'rgba(42, 74, 118, 0.65)';
+        x.beginPath(); x.ellipse(px, py, 38 * (1 - k * 0.35), 15 * (1 - k * 0.35), a * 0.25, 0, 7); x.fill();
+      }
+      x.strokeStyle = '#1e3a8a'; x.lineWidth = 11 * (1 - k * 0.6);
+      x.beginPath(); x.ellipse(0, 10, 62 + p * 215, 22 + p * 66, 0, 0, 7); x.stroke();
+      x.strokeStyle = '#7dd3fc'; x.lineWidth = 5 * (1 - k * 0.5);
+      x.beginPath(); x.ellipse(0, 8, 50 + p * 200, 16 + p * 58, 0, 0, 7); x.stroke();
+      for (let i = 0; i < 10; i += 1) {
+        const a = -Math.PI * 0.95 + (i / 9) * Math.PI * 0.9;
+        const len = (96 + (i % 2) * 76) * p;
+        x.strokeStyle = i % 2 === 0 ? '#ffffff' : '#fde047'; x.lineWidth = 4.5 - k * 3;
+        x.beginPath(); x.moveTo(Math.cos(a) * 18, Math.sin(a) * 18 - 32);
+        x.lineTo(Math.cos(a) * (18 + len), Math.sin(a) * (18 + len) - 32); x.stroke();
+      }
+      x.restore();
+      B.sparks(B.C.x, B.C.y, 26, 300, k, '#fde047', 0.14, 9);
+    }
+  }
+  B.t = s0; x.restore();
+  return true;
+}
+if (typeof window !== 'undefined') setTimeout(qixing2BLoad, 950);
 // 畫整段中的某一刻
 function skFull(x, B, P, o, t) {
   if (o.type === 'longsword' && o.i === 1 && t < P.t1 && (o.heroId || B.env?.heroId) === 'flame_knight' && skLiuyun1B(x, B, P, o, t)) return;
+  if (o.type === 'longsword' && o.i === 2 && (o.heroId || B.env?.heroId) === 'flame_knight' && skQixing2B(x, B, P, o, t)) return;
   const { S, F } = P; const last = P.hits[P.hits.length - 1]; const E = B.io; const HX = MO_MOVE[o.type] ? MO_X0 + 12 : B.Hx;
   // 鏡頭：起手拉近主角，命中時推近怪物
   const z1 = P.pre ? 1 - E(B.cl((t - P.pre + 0.3) / 0.45)) : 0; const p2 = t > last - 0.12 ? Math.max(0, 1 - Math.abs(t - last) / 0.7) : 0; const z = 1 + 0.55 * z1 + (o.calm ? 0 : 0.1 * p2); const cx = B.mix(672, MO_MOVE[o.type] ? 340 : 380, z1) + 160 * p2 * 0.6; const cy = B.mix(378, 500, z1) + 60 * p2 * 0.6;
