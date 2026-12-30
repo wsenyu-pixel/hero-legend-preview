@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.6</title>
+  <title>《勇者傳說》— v2.8.7</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -3964,7 +3964,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.6';
+const APP_VERSION = 'v2.8.7';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -22104,8 +22104,156 @@ function checkMoves() {
   Object.keys(SK_MOVE).forEach((t) => SK_MOVE[t].forEach((m, q) => { const P = skPlan(t, q + 1); const L = skCues(t, q + 1, P).filter((c) => !['wind', 'rise'].includes(c[1])); let z = 0; L.forEach(([s]) => { if (s - z > G.gap && s < P.hits[P.hits.length - 1]) out.push(`${t} 第 ${q + 1} 招：${z.toFixed(2)}～${s.toFixed(2)} 秒沒有聲音`); z = Math.max(z, s); }); P.hits.forEach((h) => { if (!L.some((c) => Math.abs(c[0] - h) < 0.02 && ['blade', 'boom'].includes(c[1]))) out.push(`${t} 第 ${q + 1} 招：${h} 秒命中沒有聲音`); }); }));
   return out;
 }
+/* ==== v2.8.7 《流雲追月》起手組合 1B：起手撩劍 × 單道直立巨型流雲月牙（第 2 段厚重重斬不變） ==== */
+const LIUYUN_1B = {
+  heroSrc: 'art/atk/flame_knight_uppercut4.webp',
+  waveSrc: 'art/atk/liuyun_wave.webp',
+  heroImg: null,
+  waveImg: null,
+};
+function liuyun1BLoad() {
+  if (typeof Image === 'undefined') return LIUYUN_1B;
+  if (!LIUYUN_1B.heroImg) { const im = new Image(); im.src = LIUYUN_1B.heroSrc; LIUYUN_1B.heroImg = im; }
+  if (!LIUYUN_1B.waveImg) { const im = new Image(); im.src = LIUYUN_1B.waveSrc; LIUYUN_1B.waveImg = im; }
+  return LIUYUN_1B;
+}
+function skLiuyun1B(x, B, P, o, t) {
+  const res = liuyun1BLoad();
+  const heroImg = res.heroImg && res.heroImg.complete && res.heroImg.naturalWidth > 0 ? res.heroImg : null;
+  if (!heroImg) return false;
+  const waveImg = res.waveImg && res.waveImg.complete && res.waveImg.naturalWidth > 0 ? res.waveImg : null;
+  const { S } = P;
+  const cl = B.cl; const mix = B.mix; const io = B.io; const out3 = B.out;
+  const hitT = 1.72;
+  const z1 = 1 - io(cl(t / 0.55));
+  const z = 1 + 0.16 * z1;
+  const cx = mix(672, 460, z1);
+  const cy = mix(378, 495, z1);
+  const hit = t >= hitT ? t - hitT : 9;
+
+  x.save();
+  x.translate(672, 378);
+  x.scale(z, z);
+  x.translate(-cx, -cy);
+  if (hit < 0.28 && !o.calm) {
+    const amp = (1 - hit / 0.28) * 10;
+    x.translate(Math.sin(t * 95) * amp, Math.cos(t * 81) * amp * 0.7);
+  }
+  const s0 = B.t;
+  if (S.scene) S.scene(B, S); else B.env.bg(x);
+  B.t = Math.max(0, t * 0.8);
+  if (S.back) S.back(B, S);
+  skMon(x, B, o, 0, 0, hit, 1);
+
+  // 4 格起手撩劍節奏：0.00-0.45 F0 起勢 / 0.45-0.85 F1 蓄力 / 0.85-1.25 F2 揮劍 / 1.25-2.60 F3 收勢 / 2.60-3.00 回位接第 2 段
+  let frame = 0; let hx = HOME; const hy = 632; let breathY = 0;
+  if (t < 0.45) { frame = 0; breathY = Math.sin(t * 6.0) * -1.5; }
+  else if (t < 0.85) { frame = 1; hx = mix(HOME, HOME - 8, io(cl((t - 0.45) / 0.40))); }
+  else if (t < 1.25) { frame = 2; hx = mix(HOME - 8, HOME + 26, out3(cl((t - 0.85) / 0.40))); }
+  else if (t < 2.60) { frame = 3; hx = mix(HOME + 26, HOME + 30, out3(cl((t - 1.25) / 0.20))); }
+  else { frame = 0; hx = mix(HOME + 30, HOME, io(cl((t - 2.60) / 0.36))); }
+
+  h3dShadow(x, hx, hy, 270 / 72);
+  const sc = 270 / 141.5;
+  x.save();
+  x.translate(hx, hy + breathY * sc);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(heroImg, frame * 240, 0, 240, 200, -105 * sc, -178 * sc, 240 * sc, 200 * sc);
+  x.restore();
+
+  // F0 / F1 緊貼劍身的俐落青白劍氣
+  if (t < 0.90) {
+    const build = io(cl(t / 0.45)) * (1 - cl((t - 0.78) / 0.12));
+    if (build > 0.02) {
+      const x1 = hx + (frame === 0 ? 18 : 8); const y1 = hy - (frame === 0 ? 115 : 102);
+      const x2 = hx + (frame === 0 ? 118 : 112); const y2 = hy - (frame === 0 ? 52 : 42);
+      x.save(); x.globalAlpha = 0.85 * build; x.strokeStyle = '#7dd3fc'; x.lineWidth = frame === 1 ? 10 : 6; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(x1, y1); x.quadraticCurveTo((x1 + x2) * 0.5 + 10, (y1 + y2) * 0.5 - 12, x2, y2); x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = frame === 1 ? 4 : 2.5; x.stroke(); x.restore();
+    }
+  }
+
+  // F2 (0.84..1.06s)：身前直立青白斬弧
+  if (t >= 0.84 && t <= 1.06) {
+    const u = cl((t - 0.84) / 0.22); const al = Math.sin(u * Math.PI) * 0.95;
+    if (al > 0.02) {
+      const acx = hx + 54; const acy = hy - 148; const rx = mix(105, 148, out3(u)); const ry = mix(175, 225, out3(u));
+      x.save(); x.globalAlpha = al; x.shadowColor = 'rgba(56, 189, 248, 0.75)'; x.shadowBlur = 14;
+      x.beginPath(); x.moveTo(acx - rx * 0.15, acy - ry);
+      x.bezierCurveTo(acx + rx * 1.15, acy - ry * 0.72, acx + rx * 1.18, acy + ry * 0.72, acx - rx * 0.48, acy + ry * 0.96);
+      x.bezierCurveTo(acx + rx * 0.72, acy + ry * 0.56, acx + rx * 0.70, acy - ry * 0.56, acx - rx * 0.15, acy - ry);
+      x.closePath();
+      const g1 = x.createLinearGradient(acx - rx * 0.3, acy - ry, acx + rx, acy + ry);
+      g1.addColorStop(0, 'rgba(125, 211, 252, 0.78)'); g1.addColorStop(0.5, 'rgba(224, 242, 254, 0.96)'); g1.addColorStop(1, 'rgba(56, 189, 248, 0.82)');
+      x.fillStyle = g1; x.fill(); x.shadowBlur = 0;
+      x.beginPath(); x.moveTo(acx - rx * 0.05, acy - ry * 0.92);
+      x.bezierCurveTo(acx + rx * 0.96, acy - ry * 0.62, acx + rx * 0.98, acy + ry * 0.62, acx - rx * 0.34, acy + ry * 0.86);
+      x.bezierCurveTo(acx + rx * 0.80, acy + ry * 0.52, acx + rx * 0.78, acy - ry * 0.52, acx - rx * 0.05, acy - ry * 0.92);
+      x.closePath(); x.fillStyle = 'rgba(255, 255, 255, 0.92)'; x.fill(); x.restore();
+    }
+  }
+
+  // F3 (1.02..2.40s)：直立巨型流雲月牙沿地面推進＋貼地水墨雲尾＋撞擊銳利白芒
+  if (t >= 1.02) {
+    const k = (t - 1.02) / (hitT - 1.02);
+    const masterAl = cl((t - 1.02) / 0.07) * (1 - cl((t - hitT - 0.14) / 0.54));
+    if (masterAl > 0.01) {
+      const tipX = mix(hx + 120, B.C.x - 18, out3(cl(k))) + cl((t - hitT) / 0.65) * 95;
+      const grow = mix(0.62, 1.0, out3(cl(k / 0.38)));
+      const botY = hy + 12; const topY = botY - 525 * grow; const midY = (topY + botY) * 0.5;
+      const halfH = (botY - topY) * 0.5; const arcDepth = 205 * grow; const tailStartX = hx + 24;
+      x.save(); x.globalAlpha = masterAl;
+      if (waveImg) {
+        const tailLen = Math.max(200, tipX - tailStartX + 60);
+        x.save(); x.globalAlpha = masterAl * 0.92; x.translate(tailStartX + tailLen * 0.44, botY - 68 * grow); x.rotate(-0.18);
+        x.drawImage(waveImg, -tailLen * 0.58, -110 * grow, tailLen * 1.15, 220 * grow); x.restore();
+        x.save(); x.globalAlpha = masterAl * 0.85; x.translate(tipX - arcDepth * 0.38, midY + 58 * grow); x.rotate(-0.58);
+        x.drawImage(waveImg, -215 * grow, -125 * grow, 410 * grow, 240 * grow); x.restore();
+        x.save(); x.globalAlpha = masterAl * 0.52; x.translate(tipX - arcDepth * 0.25, midY - 45 * grow); x.rotate(-1.05);
+        x.drawImage(waveImg, -170 * grow, -90 * grow, 330 * grow, 175 * grow); x.restore();
+      }
+      x.save(); x.shadowColor = 'rgba(56, 189, 248, 0.72)'; x.shadowBlur = 18;
+      x.beginPath(); x.moveTo(tipX - arcDepth * 0.82, topY);
+      x.bezierCurveTo(tipX + arcDepth * 0.42, topY + halfH * 0.34, tipX + arcDepth * 0.46, botY - halfH * 0.34, tipX - arcDepth * 0.68, botY + 8);
+      x.bezierCurveTo(tipX + arcDepth * 0.02, botY - halfH * 0.40, tipX + arcDepth * 0.00, topY + halfH * 0.40, tipX - arcDepth * 0.82, topY);
+      x.closePath();
+      const cg = x.createLinearGradient(tipX - arcDepth * 0.7, topY, tipX + arcDepth * 0.3, botY);
+      cg.addColorStop(0, 'rgba(125, 211, 252, 0.80)'); cg.addColorStop(0.35, 'rgba(186, 230, 253, 0.94)');
+      cg.addColorStop(0.7, 'rgba(224, 242, 254, 0.96)'); cg.addColorStop(1, 'rgba(56, 189, 248, 0.78)');
+      x.fillStyle = cg; x.fill(); x.restore();
+      x.beginPath(); x.moveTo(tipX - arcDepth * 0.70, topY + 14 * grow);
+      x.bezierCurveTo(tipX + arcDepth * 0.30, topY + halfH * 0.38, tipX + arcDepth * 0.33, botY - halfH * 0.38, tipX - arcDepth * 0.56, botY - 4);
+      x.bezierCurveTo(tipX + arcDepth * 0.12, botY - halfH * 0.42, tipX + arcDepth * 0.10, topY + halfH * 0.42, tipX - arcDepth * 0.70, topY + 14 * grow);
+      x.closePath(); x.fillStyle = 'rgba(255, 255, 255, 0.92)'; x.fill();
+      if (t >= hitT - 0.12) {
+        const spK = cl((t - (hitT - 0.12)) / 0.16) * (1 - cl((t - hitT - 0.18) / 0.42));
+        if (spK > 0.02) {
+          const ix = tipX + arcDepth * 0.14; const iy = midY + 42 * grow;
+          x.save(); x.globalAlpha = masterAl * spK; x.shadowColor = 'rgba(125, 211, 252, 0.85)'; x.shadowBlur = 10;
+          [[-0.85, 118], [-0.45, 160], [-0.12, 134], [0.18, 168], [0.52, 128], [0.92, 108], [2.45, 95], [2.85, 112]].forEach(([ang, len]) => {
+            const L = len * grow * (0.65 + 0.35 * spK); const perp = ang + Math.PI * 0.5; const bw = 9 * grow;
+            x.beginPath(); x.moveTo(ix + Math.cos(perp) * bw, iy + Math.sin(perp) * bw);
+            x.lineTo(ix + Math.cos(ang) * L, iy + Math.sin(ang) * L);
+            x.lineTo(ix - Math.cos(perp) * bw, iy - Math.sin(perp) * bw); x.closePath();
+            x.fillStyle = 'rgba(255, 255, 255, 0.96)'; x.fill();
+          });
+          x.restore();
+        }
+      }
+      x.restore();
+    }
+  }
+  if (t >= hitT) {
+    const ik = cl((t - hitT) / 0.58); B.sparks(B.C.x, B.C.y, 22, 270, ik, '#7dd3fc', 0.12, 9);
+    const rk = cl((t - hitT) / 0.38); if (rk > 0 && rk < 1) B.ring(B.C.x, B.C.y, 40 + 185 * out3(rk), '#bae6fd', 9 * (1 - rk) + 1.5, (1 - rk) * 0.72);
+  }
+  B.t = s0; x.restore();
+  return true;
+}
+if (typeof window !== 'undefined') setTimeout(liuyun1BLoad, 900);
 // 畫整段中的某一刻
 function skFull(x, B, P, o, t) {
+  if (o.type === 'longsword' && o.i === 1 && t < P.t1 && (o.heroId || B.env?.heroId) === 'flame_knight' && skLiuyun1B(x, B, P, o, t)) return;
   const { S, F } = P; const last = P.hits[P.hits.length - 1]; const E = B.io; const HX = MO_MOVE[o.type] ? MO_X0 + 12 : B.Hx;
   // 鏡頭：起手拉近主角，命中時推近怪物
   const z1 = P.pre ? 1 - E(B.cl((t - P.pre + 0.3) / 0.45)) : 0; const p2 = t > last - 0.12 ? Math.max(0, 1 - Math.abs(t - last) / 0.7) : 0; const z = 1 + 0.55 * z1 + (o.calm ? 0 : 0.1 * p2); const cx = B.mix(672, MO_MOVE[o.type] ? 340 : 380, z1) + 160 * p2 * 0.6; const cy = B.mix(378, 500, z1) + 60 * p2 * 0.6;
