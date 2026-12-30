@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.13</title>
+  <title>《勇者傳說》— v2.8.14</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4024,7 +4024,7 @@ html, body, #app, .app-shell, .app-main {
 <script src="../art/pack28.js"></script>
 <script src="../art/pack29.js"></script>
 <script src="../art/pack30.js"></script>
-<script src="config.js"></script>
+<script src="../art/config.js"></script>
 <script src="../art/sci_bank.js"></script>
 <script src="../art/pack31.js"></script>
 <script src="../art/pack32.js"></script>
@@ -4045,7 +4045,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.13';
+const APP_VERSION = 'v2.8.14';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -10082,7 +10082,7 @@ const h3dImageCache = {};
 
 // 法杖招式的圖比較大，用到才載入
 let skStaffArt = 0;
-function skArt(type, ok) { if (type !== 'staff' || skStaffArt === 2) return; if (!skStaffArt) { skStaffArt = 1; const s = wearLoad('../art/pack38.js', () => { skStaffArt = 2; Object.keys(window.EDU_QUEST_ASSETS).filter((k) => /^sk_(ice|wx|cage|god)/.test(k)).forEach((k) => h3dImage(k)); if (ok) setTimeout(ok, 500); }); s.onerror = () => { s.remove(); skStaffArt = 0; }; } }
+function skArt(type, ok) { if (type !== 'staff' || skStaffArt === 2) return; if (!skStaffArt) { skStaffArt = 1; const s = wearLoad('art/pack38.js', () => { skStaffArt = 2; Object.keys(window.EDU_QUEST_ASSETS).filter((k) => /^sk_(ice|wx|cage|god)/.test(k)).forEach((k) => h3dImage(k)); if (ok) setTimeout(ok, 500); }); s.onerror = () => { s.remove(); skStaffArt = 0; }; } }
 function h3dImage(key) {
   if (!h3dImageCache[key]) {
     const src = (window.EDU_QUEST_ASSETS || {})[key];
@@ -21943,7 +21943,7 @@ function tuneData(p) {
   TUNE_KEYS.forEach((k) => { if (fresh || !tuneOk(k, t[k])) t[k] = d[k]; }); if (fresh) t.defAt = tuneCustom.at;
   if (!t.speed) t.speed = d.speed; if (!t.count) t.count = d.count; if (!t.mobQ) t.mobQ = d.mobQ; TUNE.speed = t.speed; tuneSyncLq(t); return t;
 }
-if (typeof window !== 'undefined') window.__V201__ = { rigDraw, walkSheet, walkSheets, wearGet, gearDraw, heroView, HERO_SOCKETS, GEAR, W6_TYPES, W6_HOLD, RIG, PZ, BASIC, basicPose, poseSolve }; setTimeout(() => wearLoad('../art/pack35.js', () => Object.keys(window.EDU_QUEST_ASSETS).filter((k) => k.startsWith('sk_')).forEach((k) => h3dImage(k))), 1500); if (typeof window !== 'undefined') window.__V19__ = { openMini, playTransition, TR, TUNE, mgQuestion };
+if (typeof window !== 'undefined') window.__V201__ = { rigDraw, walkSheet, walkSheets, wearGet, gearDraw, heroView, HERO_SOCKETS, GEAR, W6_TYPES, W6_HOLD, RIG, PZ, BASIC, basicPose, poseSolve }; setTimeout(() => wearLoad('art/pack35.js', () => Object.keys(window.EDU_QUEST_ASSETS).filter((k) => k.startsWith('sk_')).forEach((k) => h3dImage(k))), 1500); if (typeof window !== 'undefined') window.__V19__ = { openMini, playTransition, TR, TUNE, mgQuestion };
 
 
 /* ==== v2.0.0 技能樹與招式演出 ====
@@ -22554,8 +22554,8 @@ function skLiuyun1B(x, B, P, o, t) {
   return true;
 }
 if (typeof window !== 'undefined') setTimeout(liuyun1BLoad, 900);
-// === v2.8.10 青雲劍仙「七星踏步」整招 2B（踏雲登斗・凌空七星墜）===
-const QIXING_2B = { sh: null, sw: null, shOk: false, swOk: false };
+// === v2.8.14 青雲劍仙「七星踏步」整招 2B（Banana 精繪：星雲八卦北斗陣＋星河北斗雙月牙）===
+const QIXING_2B = { sh: null, sw: null, st: null, sl: null, shOk: false, swOk: false, stOk: false, slOk: false };
 function qixing2BLoad() {
   if (typeof Image === 'undefined') return;
   if (!QIXING_2B.sh) {
@@ -22566,12 +22566,22 @@ function qixing2BLoad() {
     const im = new Image(); im.onload = () => { QIXING_2B.swOk = true; };
     im.src = '../art/atk/qixing_starsword.webp'; QIXING_2B.sw = im;
   }
+  if (!QIXING_2B.st) {
+    const im = new Image(); im.onload = () => { QIXING_2B.stOk = true; };
+    im.src = '../art/atk/qixing_star_vfx.webp'; QIXING_2B.st = im;
+  }
+  if (!QIXING_2B.sl) {
+    const im = new Image(); im.onload = () => { QIXING_2B.slOk = true; };
+    im.src = '../art/atk/qixing_slash_vfx.webp'; QIXING_2B.sl = im;
+  }
 }
 function skQixing2B(x, B, P, o, t) {
   qixing2BLoad();
   const sh = QIXING_2B.shOk ? QIXING_2B.sh : null;
   if (!sh) return false;
   const sw = QIXING_2B.swOk ? QIXING_2B.sw : null;
+  const st = QIXING_2B.stOk ? QIXING_2B.st : null;
+  const sl = QIXING_2B.slOk ? QIXING_2B.sl : null;
   const dur = Math.max(2.8, P.dur || 3.6);
   const u = (t / dur) * 3.60;
   const cl = B.cl; const mix = B.mix; const out3 = B.out;
@@ -22595,7 +22605,7 @@ function skQixing2B(x, B, P, o, t) {
   B.env.bg(x);
   x.fillStyle = 'rgba(10, 18, 35, 0.10)'; x.fillRect(-60, -60, 1464, 876);
 
-  // Constellation lines & star platforms
+  // Constellation lines & Banana Star Array A (星雲八卦北斗陣)
   const starsAlpha = u < 2.68 ? 1 : cl(1 - (u - 2.68) / 0.45);
   x.save(); x.globalAlpha = starsAlpha;
   for (let i = 1; i < STARS.length; i += 1) {
@@ -22619,38 +22629,25 @@ function skQixing2B(x, B, P, o, t) {
     if (u < s.t) return;
     const al = out3(cl((u - s.t) / 0.12)) * starsAlpha;
     if (al <= 0.01) return;
-    const isPeak = i === 6; const sc0 = isPeak ? 0.96 : 0.72;
+    const isPeak = i === 6;
     const rot = (u - s.t) * (isPeak ? 1.1 : 0.75);
     x.save(); x.globalAlpha = al; x.translate(s.x, s.y);
-    // Option C: 玄墨青雲星晶陣 — 濃墨雲氣托底＋發光六芒星晶＋外環青雲流光＋上升星晶微塵
-    for (let k = 0; k < 10; k += 1) {
-      const a = (k / 10) * 6.283 + rot * 0.35;
-      x.fillStyle = k % 2 ? 'rgba(15, 28, 58, 0.84)' : 'rgba(28, 62, 108, 0.76)';
-      x.beginPath(); x.ellipse(Math.cos(a) * 82 * sc0, Math.sin(a) * 28 * sc0 + 4 * sc0, 36 * sc0, 14 * sc0, a * 0.2, 0, 7); x.fill();
+    if (st && st.naturalWidth) {
+      const pulse = 1 + Math.sin(rot * 4.5) * 0.04;
+      const w = (isPeak ? 385 : 295) * pulse;
+      const h = w * (st.naturalHeight / st.naturalWidth);
+      if (isPeak) { x.shadowColor = '#fbbf24'; x.shadowBlur = 26; }
+      x.drawImage(st, -w * 0.5, -h * 0.67, w, h);
+      x.shadowBlur = 0;
+      for (let k = 0; k < 4; k += 1) {
+        const px = (k - 1.5) * (isPeak ? 58 : 42);
+        const py = (-22 - ((k * 23 + u * 42) % 44));
+        drawSpark(px, py, isPeak ? 11 : 8, k % 2 === 0 ? '#fde047' : '#e0f2fe', 0.9);
+      }
+    } else {
+      x.scale(1, 0.38); x.fillStyle = isPeak ? '#fde047' : '#38bdf8';
+      x.beginPath(); x.arc(0, 0, isPeak ? 95 : 70, 0, 7); x.fill();
     }
-    x.save(); x.scale(1, 0.38);
-    x.shadowColor = isPeak ? '#fbbf24' : '#0ea5e9'; x.shadowBlur = isPeak ? 26 : 20;
-    const cg = x.createRadialGradient(0, 0, 6, 0, 0, 96 * sc0);
-    cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.32, isPeak ? '#fde047' : '#38bdf8');
-    cg.addColorStop(0.72, isPeak ? '#2563eb' : '#1d4ed8'); cg.addColorStop(1, '#0f172a');
-    x.fillStyle = cg; x.beginPath();
-    for (let k = 0; k < 12; k += 1) {
-      const a = k * 0.5236 + rot;
-      const rr = (k % 2 === 0 ? 104 : 52) * sc0;
-      if (k === 0) x.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    x.closePath(); x.fill();
-    x.strokeStyle = isPeak ? '#fef08a' : '#bae6fd'; x.lineWidth = 3 * sc0; x.stroke();
-    x.strokeStyle = isPeak ? '#fbbf24' : '#7dd3fc'; x.lineWidth = 5 * sc0;
-    x.beginPath(); x.arc(0, 0, 108 * sc0, rot + 0.2, rot + 2.3); x.stroke();
-    x.beginPath(); x.arc(0, 0, 108 * sc0, rot + 3.3, rot + 5.4); x.stroke();
-    x.restore();
-    for (let k = 0; k < 6; k += 1) {
-      const px = (k - 2.5) * 26 * sc0;
-      const py = (-16 - ((k * 17 + u * 42) % 38)) * sc0;
-      drawSpark(px, py, (7 + (k % 2) * 3.5) * sc0, k % 2 === 0 ? '#fde047' : '#e0f2fe', 0.92);
-    }
-    drawSpark(0, -3 * sc0, 24 * sc0, '#ffffff', 1);
     x.restore();
   });
   x.restore();
@@ -22703,15 +22700,7 @@ function skQixing2B(x, B, P, o, t) {
     hFrame = 3;
   }
 
-  // Option 2: 星塵鎏金雙月牙 (+65% bigger! Twin golden + indigo-cyan razor crescents + stardust ribbons)
-  const drawBlade = (bx, by, bh, bdepth, bthin, bfill, bglow, bblur) => {
-    const topY = by - bh * 0.5; const botY = by + bh * 0.5; const hh = bh * 0.5;
-    x.save(); if (bglow) { x.shadowColor = bglow; x.shadowBlur = bblur || 16; }
-    x.beginPath(); x.moveTo(bx - bdepth * 0.75, topY);
-    x.bezierCurveTo(bx + bdepth * 0.52, topY + hh * 0.28, bx + bdepth * 0.55, botY - hh * 0.28, bx - bdepth * 0.68, botY);
-    x.bezierCurveTo(bx + bdepth * (0.52 - bthin), botY - hh * 0.36, bx + bdepth * (0.50 - bthin), topY + hh * 0.36, bx - bdepth * 0.75, topY);
-    x.closePath(); x.fillStyle = bfill; x.fill(); x.restore();
-  };
+  // Banana Twin Crescent 2 (星河北斗交錯雙月牙 — +65% large!)
   for (let i = 0; i < 6; i += 1) {
     const lt = STARS[i].t + 0.10;
     if (u >= lt && u < lt + 0.28) {
@@ -22719,24 +22708,20 @@ function skQixing2B(x, B, P, o, t) {
       const cx = mix(STARS[i].x + 56, B.C.x - 10, p);
       const cy = mix(STARS[i].y - 96, B.C.y - 20 + (i % 3) * 24, p);
       const ang = Math.atan2(B.C.y - 20 - (STARS[i].y - 96), B.C.x - 10 - (STARS[i].x + 56));
-      const al = k < 0.75 ? 1 : (1 - (k - 0.75) / 0.25);
-      const bh = 275 + p * 68; const bd = bh * 0.49;
+      const al = k < 0.78 ? 1 : (1 - (k - 0.78) / 0.22);
       x.save(); x.globalAlpha = cl(al); x.translate(cx, cy); x.rotate(ang);
-      for (let j = -2; j <= 2; j += 1) {
-        const lg = x.createLinearGradient(-bd * 1.25, j * 36, bd * 0.45, j * 24);
-        lg.addColorStop(0, 'rgba(30,58,138,0)'); lg.addColorStop(0.55, 'rgba(56,189,248,0.72)'); lg.addColorStop(1, 'rgba(253,224,71,0.95)');
-        x.strokeStyle = lg; x.lineWidth = 5 - Math.abs(j) * 0.7;
-        x.beginPath(); x.moveTo(-bd * 1.25, j * 40); x.quadraticCurveTo(-bd * 0.35, j * 16 - 14, bd * 0.42 - Math.abs(j) * 14, j * 26); x.stroke();
-      }
-      drawBlade(-28, 4, bh * 0.90, bd * 0.90, 0.34, '#d97706', '#fbbf24', 18);
-      drawBlade(-24, 4, bh * 0.84, bd * 0.84, 0.20, '#fef08a');
-      drawBlade(10, 0, bh, bd, 0.42, '#172554', '#38bdf8', 22);
-      drawBlade(15, 0, bh * 0.95, bd * 0.95, 0.32, '#38bdf8');
-      drawBlade(20, 0, bh * 0.86, bd * 0.86, 0.16, '#ffffff');
-      for (let j = 0; j < 6; j += 1) {
-        const sy0 = -bh * 0.37 + j * (bh * 0.148);
-        const sx0 = bd * 0.38 - Math.abs(j - 2.5) * 16;
-        drawSpark(sx0, sy0, 12 + (j % 2) * 6, j % 2 ? '#fef08a' : '#ffffff', 0.98);
+      if (sl && sl.naturalWidth) {
+        const bh = 350 + p * 95;
+        const bw = bh * (sl.naturalWidth / sl.naturalHeight);
+        x.shadowColor = '#fde047'; x.shadowBlur = 20;
+        x.drawImage(sl, -bw * 0.52, -bh * 0.5, bw, bh);
+        x.shadowBlur = 0;
+        for (let j = 0; j < 4; j += 1) {
+          const sy0 = -bh * 0.32 + j * (bh * 0.21);
+          drawSpark(-bw * 0.36 - j * 10, sy0, 9 + (j % 2) * 4, j % 2 ? '#fef08a' : '#ffffff', 0.9);
+        }
+      } else {
+        x.fillStyle = '#38bdf8'; x.beginPath(); x.arc(0, 0, 95, -1.2, 1.2); x.fill();
       }
       x.restore();
     }

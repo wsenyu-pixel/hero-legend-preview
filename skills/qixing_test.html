@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>七星踏步・升級版預覽（玄墨星晶陣＋鎏金雙月牙＋3 倍慢速）</title>
+  <title>七星踏步・Banana 特效版（星雲八卦北斗陣＋星河北斗雙月牙）</title>
   <style>
     :root { --bg:#0b1020; --panel:#141c33; --border:#2c3b66; --text:#f1f5f9; --muted:#94a3b8; }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -30,10 +30,10 @@
   <div class="app">
     <div class="top">
       <div>
-        <h1>⚔️ 長劍「七星踏步」升級版 — 玄墨星晶陣 × 星塵鎏金雙月牙</h1>
-        <small>整體動作已放慢 3 倍（全長 10.8 秒）｜腳底七星 C＋放大 65% 劍氣 2（已同步移入 v2.8.12）</small>
+        <h1>⚔️ 長劍「七星踏步」Banana 精繪版 — 星雲八卦北斗陣 × 星河北斗雙月牙</h1>
+        <small>整體動作維持 3 倍慢速（全長 10.8 秒）｜腳底陣法 1＋大型雙月牙 2（已同步移入 v2.8.14）</small>
       </div>
-      <span class="badge">v2.8.12 同步版</span>
+      <span class="badge">v2.8.14 同步版</span>
     </div>
 
     <div class="stage-wrap">
@@ -72,8 +72,10 @@
     const timeEl = document.getElementById('time-txt');
     const btnPlay = document.getElementById('btn-play');
 
-    const sheetImg = new Image(); sheetImg.src = 'qixing_test/qixing_2b_sheet4.webp?v=2';
-    const swordImg = new Image(); swordImg.src = 'qixing_test/qixing_starsword.webp?v=2';
+    const sheetImg = new Image(); sheetImg.src = 'qixing_test/qixing_2b_sheet4.webp?v=3';
+    const swordImg = new Image(); swordImg.src = 'qixing_test/qixing_starsword.webp?v=3';
+    const starImg = new Image(); starImg.src = 'qixing_test/qixing_star_vfx.webp?v=3';
+    const slashImg = new Image(); slashImg.src = 'qixing_test/qixing_slash_vfx.webp?v=3';
 
     const STARS = [
       { x: 225, y: 452, t: 0.05 },
@@ -132,46 +134,30 @@
 
     function drawStarC(x, y, al, isPeak, rot) {
       if (al <= 0.01) return;
-      const s = isPeak ? 0.68 : 0.52;
       ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y);
-      for (let k = 0; k < 10; k++) {
-        const a = (k / 10) * Math.PI * 2 + rot * 0.35;
-        ctx.fillStyle = k % 2 ? 'rgba(15, 28, 58, 0.84)' : 'rgba(28, 62, 108, 0.76)';
-        ctx.beginPath(); ctx.ellipse(Math.cos(a) * 82 * s, Math.sin(a) * 28 * s + 4 * s, 36 * s, 14 * s, a * 0.2, 0, Math.PI * 2); ctx.fill();
+      if (starImg.complete && starImg.naturalWidth) {
+        const pulse = 1 + Math.sin(rot * 4.5) * 0.04;
+        const w = (isPeak ? 275 : 210) * pulse;
+        const h = w * (starImg.naturalHeight / starImg.naturalWidth);
+        if (isPeak) {
+          ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 22;
+        }
+        ctx.drawImage(starImg, -w * 0.5, -h * 0.67, w, h);
+        ctx.shadowBlur = 0;
+        for (let k = 0; k < 4; k++) {
+          const px = (k - 1.5) * (isPeak ? 42 : 30);
+          const py = (-18 - ((k * 19 + rot * 36) % 34));
+          drawSpark(px, py, isPeak ? 8 : 6, k % 2 === 0 ? '#fde047' : '#e0f2fe', 0.9);
+        }
+        ctx.restore();
+        return;
       }
+      const s = isPeak ? 0.68 : 0.52;
       ctx.save(); ctx.scale(1, 0.38);
-      ctx.shadowColor = isPeak ? '#fbbf24' : '#0ea5e9'; ctx.shadowBlur = isPeak ? 22 : 16;
-      const cg = ctx.createRadialGradient(0, 0, 4, 0, 0, 96 * s);
-      cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.32, isPeak ? '#fde047' : '#38bdf8');
-      cg.addColorStop(0.72, isPeak ? '#2563eb' : '#1d4ed8'); cg.addColorStop(1, '#0f172a');
-      ctx.fillStyle = cg; ctx.beginPath();
-      for (let k = 0; k < 12; k++) {
-        const a = k * Math.PI / 6 + rot;
-        const r = (k % 2 === 0 ? 104 : 52) * s;
-        if (k === 0) ctx.moveTo(Math.cos(a)*r, Math.sin(a)*r); else ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r);
-      }
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = isPeak ? '#fef08a' : '#bae6fd'; ctx.lineWidth = 2.6 * s; ctx.stroke();
-      ctx.strokeStyle = isPeak ? '#fbbf24' : '#7dd3fc'; ctx.lineWidth = 4.5 * s;
-      ctx.beginPath(); ctx.arc(0, 0, 108 * s, rot + 0.2, rot + 2.3); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, 108 * s, rot + 3.3, rot + 5.4); ctx.stroke();
+      ctx.fillStyle = isPeak ? '#fde047' : '#38bdf8';
+      ctx.beginPath(); ctx.arc(0, 0, 96 * s, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      for (let k = 0; k < 6; k++) {
-        const px = (k - 2.5) * 26 * s;
-        const py = (-16 - ((k * 17 + rot * 38) % 36)) * s;
-        drawSpark(px, py, (7 + (k % 2) * 3.5) * s, k % 2 === 0 ? '#fde047' : '#e0f2fe', 0.92);
-      }
-      drawSpark(0, -3 * s, 24 * s, '#ffffff', 1);
       ctx.restore();
-    }
-
-    function drawBlade(bx, by, bh, bdepth, bthin, bfill, bglow, bblur) {
-      const topY = by - bh * 0.5, botY = by + bh * 0.5, hh = bh * 0.5;
-      ctx.save(); if (bglow) { ctx.shadowColor = bglow; ctx.shadowBlur = bblur || 16; }
-      ctx.beginPath(); ctx.moveTo(bx - bdepth * 0.75, topY);
-      ctx.bezierCurveTo(bx + bdepth * 0.52, topY + hh * 0.28, bx + bdepth * 0.55, botY - hh * 0.28, bx - bdepth * 0.68, botY);
-      ctx.bezierCurveTo(bx + bdepth * (0.52 - bthin), botY - hh * 0.36, bx + bdepth * (0.50 - bthin), topY + hh * 0.36, bx - bdepth * 0.75, topY);
-      ctx.closePath(); ctx.fillStyle = bfill; ctx.fill(); ctx.restore();
     }
 
     function drawWave2(sx, sy, tx, ty, k) {
@@ -179,25 +165,23 @@
       const p = easeOut(k);
       const cx = lerp(sx, tx, p), cy = lerp(sy, ty, p);
       const ang = Math.atan2(ty - sy, tx - sx);
-      const al = k < 0.75 ? 1 : (1 - (k - 0.75) / 0.25);
-      const bh = 198 + p * 48, bd = bh * 0.49;
+      const al = k < 0.78 ? 1 : (1 - (k - 0.78) / 0.22);
       ctx.save(); ctx.globalAlpha = clamp(al); ctx.translate(cx, cy); ctx.rotate(ang);
-      for (let j = -2; j <= 2; j++) {
-        const lg = ctx.createLinearGradient(-bd * 1.25, j * 26, bd * 0.45, j * 18);
-        lg.addColorStop(0, 'rgba(30,58,138,0)'); lg.addColorStop(0.55, 'rgba(56,189,248,0.72)'); lg.addColorStop(1, 'rgba(253,224,71,0.95)');
-        ctx.strokeStyle = lg; ctx.lineWidth = 4 - Math.abs(j) * 0.6;
-        ctx.beginPath(); ctx.moveTo(-bd * 1.25, j * 28); ctx.quadraticCurveTo(-bd * 0.35, j * 12 - 10, bd * 0.42 - Math.abs(j) * 10, j * 18); ctx.stroke();
+      if (slashImg.complete && slashImg.naturalWidth) {
+        const bh = 250 + p * 68;
+        const bw = bh * (slashImg.naturalWidth / slashImg.naturalHeight);
+        ctx.shadowColor = '#fde047'; ctx.shadowBlur = 16;
+        ctx.drawImage(slashImg, -bw * 0.52, -bh * 0.5, bw, bh);
+        ctx.shadowBlur = 0;
+        for (let j = 0; j < 4; j++) {
+          const sy0 = -bh * 0.32 + j * (bh * 0.21);
+          drawSpark(-bw * 0.36 - j * 8, sy0, 7 + (j % 2) * 3, j % 2 ? '#fef08a' : '#ffffff', 0.9);
+        }
+        ctx.restore();
+        return;
       }
-      drawBlade(-20, 3, bh * 0.90, bd * 0.90, 0.34, '#d97706', '#fbbf24', 14);
-      drawBlade(-17, 3, bh * 0.84, bd * 0.84, 0.20, '#fef08a');
-      drawBlade(8, 0, bh, bd, 0.42, '#172554', '#38bdf8', 18);
-      drawBlade(11, 0, bh * 0.95, bd * 0.95, 0.32, '#38bdf8');
-      drawBlade(15, 0, bh * 0.86, bd * 0.86, 0.16, '#ffffff');
-      for (let j = 0; j < 6; j++) {
-        const sy0 = -bh * 0.37 + j * (bh * 0.148);
-        const sx0 = bd * 0.38 - Math.abs(j - 2.5) * 12;
-        drawSpark(sx0, sy0, 9 + (j % 2) * 4, j % 2 ? '#fef08a' : '#ffffff', 0.98);
-      }
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(0, 0, 70, -1.2, 1.2); ctx.fill();
       ctx.restore();
     }
 
