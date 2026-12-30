@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>流雲追月：起手方案三選一比較頁</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #141c33;
+      --panel-2: #1b2542;
+      --border: #2c3b66;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --gold: #fbbf24;
+      --ok: #34d399;
+      --phase-pre: #60a5fa;
+      --phase-core: #38bdf8;
+      --phase-fin: #f59e0b;
+      --phase-out: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .topbar-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .phase-badge[data-phase="pre"] {
+      color: #dbeafe;
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(96, 165, 250, 0.6);
+    }
+    .phase-badge[data-phase="core"] {
+      color: #e0f2fe;
+      background: rgba(14, 165, 233, 0.24);
+      border-color: rgba(56, 189, 248, 0.68);
+    }
+    .phase-badge[data-phase="fin"] {
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.26);
+      border-color: rgba(251, 191, 36, 0.78);
+    }
+    .phase-badge[data-phase="out"] {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.2);
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    .time-badge {
+      font-variant-numeric: tabular-nums;
+      color: #e0f2fe;
+    }
+
+    .ready-badge {
+      color: var(--muted);
+    }
+    .ready-badge.ok {
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .ready-badge.warn {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .ready-badge.err {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.6);
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      background: #0a0d1c;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      aspect-ratio: 16 / 9;
+    }
+
+    #previewCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0a0d1c;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .stage-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(11, 16, 32, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .loading-mask {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(10, 13, 28, 0.88);
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.2s ease;
+    }
+
+    .loading-mask.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(148, 163, 184, 0.28);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .option-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      min-height: 46px;
+      min-width: 46px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .opt-btn {
+      flex-direction: column;
+      gap: 2px;
+      min-height: 54px;
+      padding: 8px 10px;
+      line-height: 1.25;
+    }
+
+    .opt-btn .opt-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .opt-btn[aria-pressed="true"] {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.28), rgba(37, 99, 235, 0.26));
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35) inset;
+    }
+
+    .opt-btn[aria-pressed="true"] .opt-sub {
+      color: #bae6fd;
+    }
+
+    .opt-btn[data-opt="orig"][aria-pressed="true"] {
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.28), rgba(71, 85, 105, 0.3));
+      border-color: #cbd5e1;
+      box-shadow: 0 0 0 1px rgba(203, 213, 225, 0.35) inset;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      border-color: #38bdf8;
+      color: #ffffff;
+      min-width: 104px;
+    }
+
+    .btn-jump-open {
+      background: linear-gradient(180deg, #0e7490, #155e75);
+      border-color: #22d3ee;
+      color: #ecfeff;
+      flex: 1 1 180px;
+      font-size: 14px;
+    }
+
+    .btn-jump-fin {
+      background: linear-gradient(180deg, #d97706, #b45309);
+      border-color: #fbbf24;
+      color: #fffbeb;
+      flex: 1 1 190px;
+      font-size: 14px;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #0f1629;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .speed-btn {
+      min-height: 44px;
+      min-width: 64px;
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .speed-btn[aria-pressed="true"] {
+      background: var(--panel-2);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .scrubber-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .phase-bar {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: #0f1629;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .phase-seg {
+      height: 100%;
+    }
+    .phase-seg.pre { background: rgba(96, 165, 250, 0.72); }
+    .phase-seg.core { background: rgba(56, 189, 248, 0.85); }
+    .phase-seg.fin { background: rgba(245, 158, 11, 0.85); }
+    .phase-seg.out { background: rgba(148, 163, 184, 0.52); }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 48px;
+      min-width: 48px;
+      height: 48px;
+      padding: 0;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .slider-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+    }
+
+    #timeSlider {
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      background: transparent;
+      accent-color: var(--accent);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .phase-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .dot.pre { background: var(--phase-pre); }
+    .dot.core { background: var(--phase-core); }
+    .dot.fin { background: var(--phase-fin); }
+    .dot.out { background: var(--phase-out); }
+
+    /* Compact 4-frame + VFX static strip panel */
+    .strip-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .strip-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .strip-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(150px, 1.35fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .strip-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .vfx-card {
+        grid-column: span 2;
+      }
+    }
+
+    .frame-card {
+      background: #0f1629;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .frame-card:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .frame-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45) inset;
+    }
+
+    .frame-card.vfx-card {
+      cursor: default;
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, #0d162e, #12213d);
+    }
+
+    .frame-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 6 / 5;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(56, 189, 248, 0.12), rgba(10, 13, 28, 0.85) 72%),
+        repeating-conic-gradient(#131b30 0% 25%, #0e1526 0% 50%) 50% / 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vfx-card .frame-canvas-wrap {
+      aspect-ratio: 16 / 9;
+      background:
+        radial-gradient(circle at 55% 50%, rgba(56, 189, 248, 0.22), rgba(8, 12, 26, 0.92) 75%);
+    }
+
+    .frame-canvas-wrap canvas,
+    .frame-canvas-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .frame-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      padding: 0 2px;
+    }
+
+    .frame-meta small {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .orig-note {
+      display: none;
+      padding: 14px 12px;
+      border-radius: 10px;
+      background: #0f1629;
+      border: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .orig-note.show {
+      display: block;
+    }
+
+    .hidden-frame {
+      opacity: 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>《流雲追月》起手方案三選一比較頁</h1>
+        <div class="topbar-sub">第 1 段（0.00～3.00s）套用新 4 格起手＋新流雲月牙劍氣，第 2 段（3.00～5.10s）無縫銜接正式版重斬收尾</div>
+      </div>
+      <div class="status-group">
+        <span id="phaseBadge" class="badge phase-badge" data-phase="pre">起手蓄勢</span>
+        <span id="timeBadge" class="badge time-badge">0.00 秒</span>
+        <span id="readyBadge" class="badge ready-badge">載入素材中…</span>
+      </div>
+    </header>
+
+    <section class="stage-wrap" aria-label="流雲追月預覽畫面">
+      <canvas id="previewCanvas" width="672" height="378"></canvas>
+      <div id="stagePill" class="stage-pill">1. 起手撩劍</div>
+      <div id="loadingMask" class="loading-mask">
+        <div class="spinner" aria-hidden="true"></div>
+        <div id="loadingText">正在載入遊戲引擎與流雲追月新素材…</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="方案選擇與播放控制">
+      <div class="option-grid" role="group" aria-label="選擇起手方案">
+        <button type="button" class="opt-btn" data-opt="opt1" aria-pressed="true">
+          <span>1. 起手撩劍</span>
+          <span class="opt-sub">原地蓄勁上撩</span>
+        </button>
+        <button type="button" class="opt-btn" data-opt="opt3" aria-pressed="false">
+          <span>3. 疾步一閃</span>
+          <span class="opt-sub">突進殘影橫斬</span>
+        </button>
+        <button type="button" class="opt-btn" data-opt="opt5" aria-pressed="false">
+          <span>5. 御風凌空斬</span>
+          <span class="opt-sub">踏雲騰空下劈</span>
+        </button>
+        <button type="button" class="opt-btn" data-opt="orig" aria-pressed="false">
+          <span>對照：目前 v2.8.6</span>
+          <span class="opt-sub">原版骨架＋劍氣</span>
+        </button>
+      </div>
+
+      <div class="controls-row">
+        <button type="button" id="playBtn" class="btn-primary" disabled>播放</button>
+        <div class="speed-group" role="group" aria-label="播放速度">
+          <button type="button" class="speed-btn" data-speed="1" aria-pressed="true">原速</button>
+          <button type="button" class="speed-btn" data-speed="0.5" aria-pressed="false">慢一半</button>
+          <button type="button" class="speed-btn" data-speed="0.25" aria-pressed="false">四分之一</button>
+        </div>
+        <button type="button" id="jumpOpenBtn" class="btn-jump-open" disabled>看起手＋新劍氣 (1.30s)</button>
+        <button type="button" id="jumpFinBtn" class="btn-jump-fin" disabled>看第 2 段重斬銜接 (2.95s)</button>
+      </div>
+
+      <div class="scrubber-block">
+        <div class="phase-bar" aria-hidden="true">
+          <div class="phase-seg pre" id="segPre"></div>
+          <div class="phase-seg core" id="segCore"></div>
+          <div class="phase-seg fin" id="segFin"></div>
+          <div class="phase-seg out" id="segOut"></div>
+        </div>
+
+        <div class="scrubber-row">
+          <button type="button" id="stepBackBtn" class="step-btn" aria-label="上一格（倒退 1/30 秒）" disabled>‹</button>
+          <div class="slider-wrap">
+            <input type="range" id="timeSlider" min="0" max="5.10" step="0.01" value="0" aria-label="時間軸" disabled />
+          </div>
+          <button type="button" id="stepFwdBtn" class="step-btn" aria-label="下一格（前進 1/30 秒）" disabled>›</button>
+        </div>
+
+        <div class="phase-legend">
+          <div class="legend-items">
+            <span><i class="dot pre"></i>蓄勢 (0.00–0.95s)</span>
+            <span><i class="dot core"></i>新起手＋劍氣 (0.95–3.00s)</span>
+            <span><i class="dot fin"></i>第 2 段重斬 (3.00–4.75s)</span>
+            <span><i class="dot out"></i>淡出 (4.75–5.10s)</span>
+          </div>
+          <div id="timelineHint">點畫面或按鈕可播放／暫停，‹ › 每次微調 1/30 秒</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="靜態 4 格與劍氣貼圖檢視">
+      <div class="strip-header">
+        <div id="stripTitle" class="strip-title">靜態分格檢視：1. 起手撩劍（點擊任一格可跳到對應時間）</div>
+        <div class="strip-hint">每格 240×200，foot [105, 178]，refHeight 141.5</div>
+      </div>
+
+      <div id="origNote" class="orig-note">
+        目前為 <strong>對照：目前 v2.8.6 版</strong>，全程直接呼叫正式遊戲引擎 <code>skFull</code> 渲染（原版骨架起手＋原版月牙劍氣＋第 2 段重斬收尾）。切換上方 1／3／5 號方案可檢視新繪 4 格精靈與流雲月牙劍氣貼圖。
+      </div>
+
+      <div id="stripGrid" class="strip-grid">
+        <div class="frame-card" data-frame="0" data-seek="0.50">
+          <div class="frame-canvas-wrap"><canvas class="strip-cell" data-frame="0" width="240" height="200"></canvas></div>
+          <div class="frame-meta"><span>F0 預備</span><small>0.00–0.95s</small></div>
+        </div>
+        <div class="frame-card" data-frame="1" data-seek="1.14">
+          <div class="frame-canvas-wrap"><canvas class="strip-cell" data-frame="1" width="240" height="200"></canvas></div>
+          <div class="frame-meta"><span>F1 蓄勢</span><small>0.95–1.32s</small></div>
+        </div>
+        <div class="frame-card" data-frame="2" data-seek="1.40">
+          <div class="frame-canvas-wrap"><canvas class="strip-cell" data-frame="2" width="240" height="200"></canvas></div>
+          <div class="frame-meta"><span>F2 出劍峰值</span><small>1.32–1.56s</small></div>
+        </div>
+        <div class="frame-card" data-frame="3" data-seek="1.90">
+          <div class="frame-canvas-wrap"><canvas class="strip-cell" data-frame="3" width="240" height="200"></canvas></div>
+          <div class="frame-meta"><span>F3 收招定勢</span><small>1.56–2.58s</small></div>
+        </div>
+        <div class="frame-card vfx-card">
+          <div class="frame-canvas-wrap"><canvas id="vfxThumbCanvas" width="384" height="216"></canvas></div>
+          <div class="frame-meta"><span>新劍氣：流雲月牙</span><small>384×216 RGBA</small></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <iframe id="engineFrame" class="hidden-frame" src="../index.html" title="遊戲引擎載入框" tabindex="-1" aria-hidden="true"></iframe>
+
+  <script>
+    (() => {
+      const CANVAS_W = 672;
+      const CANVAS_H = 378;
+      const TOTAL_DUR = 5.10;
+      const PART2_T = 3.00;
+      const FRAME_STEP = 1 / 30;
+
+      const HERO_HOME_X = 330;
+      const HERO_HOME_Y = 632;
+      const HERO_H = 270;
+      const SHEET_CELL_W = 240;
+      const SHEET_CELL_H = 200;
+      const SHEET_FOOT_X = 105;
+      const SHEET_FOOT_Y = 178;
+      const SHEET_REF_H = 141.5;
+
+      const WAVE_LAUNCH = [1.40, 1.70, 1.97];
+      const WAVE_HIT = [2.00, 2.25, 2.50];
+      const MON_CENTER_X = 1000;
+      const MON_CENTER_Y = 500;
+
+      const OPTIONS = {
+        opt1: {
+          key: 'opt1',
+          label: '1. 起手撩劍',
+          src: './liuyun_test/opt1_uppercut.webp',
+          desc: '原地沉腰蓄勁、反手撩劍而出',
+        },
+        opt3: {
+          key: 'opt3',
+          label: '3. 疾步一閃',
+          src: './liuyun_test/opt3_dash.webp',
+          desc: '疾步前衝 330→445，殘影橫斬',
+        },
+        opt5: {
+          key: 'opt5',
+          label: '5. 御風凌空斬',
+          src: './liuyun_test/opt5_aerial.webp',
+          desc: '踏雲躍升 125px，凌空傾瀉劍氣',
+        },
+        orig: {
+          key: 'orig',
+          label: '對照：目前 v2.8.6',
+          src: null,
+          desc: '正式版 v2.8.6 骨架與原版劍氣',
+        },
+      };
+
+      const VFX_WAVE_SRC = './liuyun_test/vfx_wave.webp';
+
+      const canvas = document.getElementById('previewCanvas');
+      const ctx = canvas.getContext('2d');
+      const iframe = document.getElementById('engineFrame');
+      const loadingMask = document.getElementById('loadingMask');
+      const loadingText = document.getElementById('loadingText');
+      const readyBadge = document.getElementById('readyBadge');
+      const phaseBadge = document.getElementById('phaseBadge');
+      const timeBadge = document.getElementById('timeBadge');
+      const stagePill = document.getElementById('stagePill');
+      const playBtn = document.getElementById('playBtn');
+      const jumpOpenBtn = document.getElementById('jumpOpenBtn');
+      const jumpFinBtn = document.getElementById('jumpFinBtn');
+      const stepBackBtn = document.getElementById('stepBackBtn');
+      const stepFwdBtn = document.getElementById('stepFwdBtn');
+      const timeSlider = document.getElementById('timeSlider');
+      const segPre = document.getElementById('segPre');
+      const segCore = document.getElementById('segCore');
+      const segFin = document.getElementById('segFin');
+      const segOut = document.getElementById('segOut');
+      const stripTitle = document.getElementById('stripTitle');
+      const stripGrid = document.getElementById('stripGrid');
+      const origNote = document.getElementById('origNote');
+      const vfxThumbCanvas = document.getElementById('vfxThumbCanvas');
+      const optBtns = Array.from(document.querySelectorAll('.opt-btn'));
+      const speedBtns = Array.from(document.querySelectorAll('.speed-btn'));
+      const frameCards = Array.from(document.querySelectorAll('.frame-card[data-frame]'));
+      const stripCanvases = Array.from(document.querySelectorAll('.strip-cell'));
+
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const mix = (a, b, k) => a + (b - a) * k;
+      const easeInOut = (k) => {
+        const c = clamp(k);
+        return c * c * (3 - 2 * c);
+      };
+      const easeOut3 = (k) => 1 - Math.pow(1 - clamp(k), 3);
+
+      const assets = {
+        opt1: { img: null, ok: false, err: false },
+        opt3: { img: null, ok: false, err: false },
+        opt5: { img: null, ok: false, err: false },
+        wave: { img: null, ok: false, err: false },
+      };
+
+      const state = {
+        ready: false,
+        api: null,
+        win: null,
+        selectedOpt: 'opt1',
+        speed: 1,
+        playing: false,
+        t: 0,
+        P: null,
+        B: null,
+        opt: null,
+        rafId: 0,
+        lastTs: 0,
+        skW: 1344,
+        skH: 756,
+      };
+
+      function loadCustomImage(slotKey, src) {
+        const im = new Image();
+        assets[slotKey].img = im;
+        im.onload = () => {
+          assets[slotKey].ok = im.naturalWidth > 0;
+          assets[slotKey].err = false;
+          updateStripPreviews();
+          updateAssetBadge();
+          if (state.ready && !state.playing) renderCurrentFrame();
+        };
+        im.onerror = () => {
+          assets[slotKey].ok = false;
+          assets[slotKey].err = true;
+          updateStripPreviews();
+          updateAssetBadge();
+        };
+        im.src = src;
+      }
+
+      loadCustomImage('opt1', OPTIONS.opt1.src);
+      loadCustomImage('opt3', OPTIONS.opt3.src);
+      loadCustomImage('opt5', OPTIONS.opt5.src);
+      loadCustomImage('wave', VFX_WAVE_SRC);
+
+      // Warm up chop4 sprite sheet used in Part 2 heavy moon-slash finisher
+      const chopPreload = new Image();
+      let chopLoaded = false;
+      chopPreload.onload = () => {
+        chopLoaded = true;
+        if (state.ready && !state.playing) renderCurrentFrame();
+      };
+      chopPreload.onerror = () => {
+        chopLoaded = true;
+      };
+      chopPreload.src = '../art/atk/flame_knight_chop4.webp';
+
+      function makeOpt() {
+        return {
+          type: 'longsword',
+          i: 1,
+          heroId: 'flame_knight',
+          visuals: { weaponId: 'w6_longsword_fine' },
+          floor: 1,
+          calm: false,
+          mon: { spriteKind: 'mob_slime', shiny: false, h: 250 },
+        };
+      }
+
+      function getDuration() {
+        return state.P ? state.P.dur : TOTAL_DUR;
+      }
+
+      function getPhase(t) {
+        if (t < 0.95) return { key: 'pre', label: '起手蓄勢' };
+        if (t < PART2_T) return { key: 'core', label: '第 1 段・新起手＋劍氣' };
+        if (t < 4.75) return { key: 'fin', label: '第 2 段・重斬收尾' };
+        return { key: 'out', label: '淡出收招' };
+      }
+
+      function getOpenerFrameInfo(optKey, t) {
+        // Timeline inside 0.00s..3.00s:
+        // 0.00..0.95: Frame 0 ready pose
+        // 0.95..1.32: Frame 1 wind-up / coil / takeoff
+        // 1.32..1.56: Frame 2 slash peak (aligned sharply with first wave at 1.40s)
+        // 1.56..2.58: Frame 3 crisp follow-through while all 3 waves fly & hit
+        // 2.58..3.00: Smooth settle back to Frame 0 at HOME = 330 for Part 2 handoff
+        let frame = 0;
+        if (t < 0.95) frame = 0;
+        else if (t < 1.32) frame = 1;
+        else if (t < 1.56) frame = 2;
+        else if (t < 2.58) frame = 3;
+        else frame = 0;
+
+        let hx = HERO_HOME_X;
+        let air = 0;
+        let breathY = 0;
+        const ghosts = [];
+
+        if (t < 0.95) {
+          breathY = Math.sin(t * 5.2) * -1.8;
+        }
+
+        if (optKey === 'opt1') {
+          if (t >= 0.95 && t < 1.32) {
+            const u = easeInOut((t - 0.95) / 0.37);
+            hx = mix(HERO_HOME_X, HERO_HOME_X - 8, u);
+          } else if (t >= 1.32 && t < 1.56) {
+            const u = easeOut3((t - 1.32) / 0.24);
+            hx = mix(HERO_HOME_X - 8, HERO_HOME_X + 26, u);
+          } else if (t >= 1.56 && t < 2.58) {
+            const u = easeOut3((t - 1.56) / 0.22);
+            hx = mix(HERO_HOME_X + 26, HERO_HOME_X + 32, u);
+          } else if (t >= 2.58) {
+            const u = easeInOut((t - 2.58) / 0.38);
+            hx = mix(HERO_HOME_X + 32, HERO_HOME_X, u);
+          }
+        } else if (optKey === 'opt3') {
+          // Crisp forward dash HOME 330 -> 445 during Frames 1-3, then settle smoothly
+          if (t >= 0.95 && t < 1.24) {
+            const u = easeInOut((t - 0.95) / 0.29);
+            hx = mix(HERO_HOME_X, HERO_HOME_X - 10, u);
+          } else if (t >= 1.24 && t < 1.44) {
+            const u = easeOut3((t - 1.24) / 0.20);
+            hx = mix(HERO_HOME_X - 10, 445, u);
+            ghosts.push({ x: mix(HERO_HOME_X, hx, 0.35), air: 0, frame: 1, alpha: 0.24 * (1 - u * 0.4) });
+            ghosts.push({ x: mix(HERO_HOME_X, hx, 0.68), air: 0, frame: 2, alpha: 0.38 * (1 - u * 0.25) });
+          } else if (t >= 1.44 && t < 2.58) {
+            const settle = easeOut3((t - 1.44) / 0.18);
+            hx = mix(445, 452, settle);
+            if (t < 1.68) {
+              const fade = 1 - clamp((t - 1.44) / 0.24);
+              ghosts.push({ x: 375, air: 0, frame: 2, alpha: 0.22 * fade });
+              ghosts.push({ x: 412, air: 0, frame: 2, alpha: 0.32 * fade });
+            }
+          } else if (t >= 2.58) {
+            const u = easeInOut((t - 2.58) / 0.38);
+            hx = mix(452, HERO_HOME_X, u);
+            air = Math.sin(u * Math.PI) * 24;
+          }
+        } else if (optKey === 'opt5') {
+          // Graceful parabolic jump arc air = 0 -> 125px -> 0 during Frames 0-3
+          if (t >= 0.95 && t < 2.68) {
+            const u = clamp((t - 0.95) / (2.68 - 0.95));
+            // Skewed parabola so apex (~125px) sits right across Frame 2 slash & early Frame 3
+            const arc = Math.sin(Math.pow(u, 0.82) * Math.PI);
+            air = 125 * arc;
+            hx = HERO_HOME_X + Math.sin(u * Math.PI) * 34;
+          } else if (t >= 2.68) {
+            const u = easeInOut((t - 2.68) / 0.28);
+            hx = mix(HERO_HOME_X, HERO_HOME_X, u);
+            air = 0;
+          }
+        }
+
+        return { frame, hx, hy: HERO_HOME_Y, air, breathY, ghosts };
+      }
+
+      function updatePhaseBar() {
+        const dur = getDuration();
+        segPre.style.width = `${(0.95 / dur) * 100}%`;
+        segCore.style.width = `${((PART2_T - 0.95) / dur) * 100}%`;
+        segFin.style.width = `${((4.75 - PART2_T) / dur) * 100}%`;
+        segOut.style.width = `${(Math.max(0, dur - 4.75) / dur) * 100}%`;
+      }
+
+      function updateAssetBadge() {
+        if (!state.ready) return;
+        const missing = ['opt1', 'opt3', 'opt5', 'wave'].filter((k) => !assets[k].ok);
+        readyBadge.classList.remove('ok', 'warn', 'err');
+        if (missing.length === 0) {
+          readyBadge.textContent = '已就緒（4 張新圖已載入）';
+          readyBadge.classList.add('ok');
+        } else {
+          readyBadge.textContent = `引擎就緒（待載入 ${missing.length} 張新圖）`;
+          readyBadge.classList.add('warn');
+        }
+      }
+
+      function updateHUD() {
+        const dur = getDuration();
+        const phase = getPhase(state.t);
+        phaseBadge.dataset.phase = phase.key;
+        phaseBadge.textContent = state.selectedOpt === 'orig' && state.t < PART2_T
+          ? `${phase.label}（v2.8.6）`
+          : phase.label;
+        timeBadge.textContent = `${state.t.toFixed(2)} 秒`;
+        timeSlider.max = dur.toFixed(2);
+        timeSlider.value = state.t.toFixed(2);
+        playBtn.textContent = state.playing ? '暫停' : '播放';
+
+        const curOpt = OPTIONS[state.selectedOpt];
+        stagePill.textContent = state.t >= PART2_T && state.selectedOpt !== 'orig'
+          ? `${curOpt.label} → 第 2 段重斬`
+          : curOpt.label;
+
+        optBtns.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.opt === state.selectedOpt));
+        });
+        speedBtns.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(Number(btn.dataset.speed) === state.speed));
+        });
+
+        // Highlight active frame card in the 4-frame strip
+        const activeFrame = (state.selectedOpt !== 'orig' && state.t < PART2_T)
+          ? getOpenerFrameInfo(state.selectedOpt, state.t).frame
+          : -1;
+        frameCards.forEach((card) => {
+          card.classList.toggle('active', Number(card.dataset.frame) === activeFrame);
+        });
+      }
+
+      function updateStripPreviews() {
+        const isOrig = state.selectedOpt === 'orig';
+        origNote.classList.toggle('show', isOrig);
+        stripGrid.style.display = isOrig ? 'none' : 'grid';
+
+        if (!isOrig) {
+          const optDef = OPTIONS[state.selectedOpt];
+          stripTitle.textContent = `靜態分格檢視：${optDef.label}（點擊任一格可跳到對應時間）`;
+          const sheetSlot = assets[state.selectedOpt];
+          stripCanvases.forEach((c) => {
+            const fIdx = Number(c.dataset.frame);
+            const cctx = c.getContext('2d');
+            cctx.clearRect(0, 0, c.width, c.height);
+            if (sheetSlot && sheetSlot.ok && sheetSlot.img) {
+              cctx.imageSmoothingQuality = 'high';
+              cctx.drawImage(
+                sheetSlot.img,
+                fIdx * SHEET_CELL_W, 0, SHEET_CELL_W, SHEET_CELL_H,
+                0, 0, c.width, c.height
+              );
+            } else {
+              cctx.fillStyle = '#94a3b8';
+              cctx.font = '700 16px sans-serif';
+              cctx.textAlign = 'center';
+              cctx.textBaseline = 'middle';
+              cctx.fillText(sheetSlot?.err ? '尚未找到圖檔' : '載入中…', c.width / 2, c.height / 2);
+            }
+          });
+        } else {
+          stripTitle.textContent = '靜態分格檢視：對照（目前 v2.8.6 版）';
+        }
+
+        // Draw VFX wave thumbnail
+        const vctx = vfxThumbCanvas.getContext('2d');
+        vctx.clearRect(0, 0, vfxThumbCanvas.width, vfxThumbCanvas.height);
+        if (assets.wave.ok && assets.wave.img) {
+          vctx.imageSmoothingQuality = 'high';
+          vctx.drawImage(assets.wave.img, 0, 0, vfxThumbCanvas.width, vfxThumbCanvas.height);
+        } else {
+          vctx.fillStyle = '#94a3b8';
+          vctx.font = '700 18px sans-serif';
+          vctx.textAlign = 'center';
+          vctx.textBaseline = 'middle';
+          vctx.fillText(assets.wave.err ? '尚未找到劍氣圖' : '載入劍氣中…', vfxThumbCanvas.width / 2, vfxThumbCanvas.height / 2);
+        }
+      }
+
+      function drawGroundShadow(c, x, y, scale) {
+        if (state.win && typeof state.win.h3dShadow === 'function') {
+          state.win.h3dShadow(c, x, y, scale);
+          return;
+        }
+        c.save();
+        c.fillStyle = 'rgba(8, 12, 28, 0.38)';
+        c.beginPath();
+        c.ellipse(x, y + 2, 42 * scale * 0.45, 11 * scale * 0.45, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawHeroSpriteCell(c, img, frameIdx, x, y, air, breathY, alpha = 1) {
+        if (!img || !img.naturalWidth) return;
+        const s = HERO_H / SHEET_REF_H;
+        const wy = y - air + breathY * s;
+        c.save();
+        c.globalAlpha *= clamp(alpha);
+        c.translate(x, wy);
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(
+          img,
+          frameIdx * SHEET_CELL_W, 0, SHEET_CELL_W, SHEET_CELL_H,
+          -SHEET_FOOT_X * s, -SHEET_FOOT_Y * s,
+          SHEET_CELL_W * s, SHEET_CELL_H * s
+        );
+        c.restore();
+      }
+
+      function drawAerialCloudPuffs(B, hx, hy, air, t) {
+        // Soft cloud-mist puffs beneath feet during takeoff, aerial apex, and landing
+        if (t < 0.92 || t > 2.85) return;
+        const liftAlpha = clamp((t - 0.92) / 0.16) * (1 - clamp((t - 2.62) / 0.22));
+        if (liftAlpha <= 0.01) return;
+
+        // Takeoff burst ring on ground
+        if (t >= 0.95 && t < 1.45) {
+          const k = (t - 0.95) / 0.50;
+          B.ring(HERO_HOME_X, HERO_HOME_Y + 6, 40 + 115 * easeOut3(k), '#e0f2fe', 7 * (1 - k) + 1, (1 - k) * 0.72, 0.3);
+        }
+
+        // Soft drifting cloud cushions under hero's feet
+        const footY = hy - air + 16;
+        for (let i = 0; i < 4; i += 1) {
+          const phase = t * 2.4 + i * 1.57;
+          const ox = Math.sin(phase) * (28 + i * 10) - i * 12;
+          const oy = Math.cos(phase * 0.8) * 8 + i * 6;
+          const sc = (0.28 + (i % 2) * 0.12) * (0.65 + 0.35 * clamp(air / 90));
+          B.cloud(hx + ox, footY + oy, sc, '#e0f2fe', liftAlpha * (0.58 - i * 0.08));
+        }
+        B.glow(hx, footY - 4, 85, '#bae6fd', liftAlpha * 0.42);
+      }
+
+      function drawMonster(B, opt, hit) {
+        if (state.win && typeof state.win.skMon === 'function') {
+          state.win.skMon(ctx, B, opt, 0, 0, hit, 1);
+          return;
+        }
+        const mobImg = B.env.img(opt.mon.spriteKind);
+        if (mobImg) {
+          const shakeX = hit < 0.2 ? 26 * (1 - hit / 0.2) : 0;
+          B.pic(mobImg, B.M.x + shakeX, B.M.y - 110, opt.mon.h || 250, 0, 1);
+        }
+      }
+
+      function drawNewPart1(B, P, opt, t) {
+        const { S } = P;
+        const win = state.win;
+        const optKey = state.selectedOpt;
+
+        // Camera zoom-in matching skFull (1.55 -> 1.0 over 0.75s..1.20s)
+        const z1 = P.pre ? 1 - easeInOut((t - P.pre + 0.3) / 0.45) : 0;
+        const z = 1 + 0.55 * z1;
+        const cx = mix(672, 380, z1);
+        const cy = mix(378, 500, z1);
+
+        // Compute hit timing for monster impact shake at [2.00, 2.25, 2.50]s
+        let hit = 9;
+        WAVE_HIT.forEach((h) => {
+          if (t >= h) hit = Math.min(hit, t - h);
+        });
+
+        ctx.save();
+        ctx.translate(672, 378);
+        ctx.scale(z, z);
+        ctx.translate(-cx, -cy);
+
+        if (hit < 0.22 && !opt.calm) {
+          const amp = (1 - hit / 0.22) * 6;
+          ctx.translate(Math.sin(t * 90) * amp, Math.cos(t * 77) * amp * 0.7);
+        }
+
+        // 1. Stage 1 background
+        B.env.bg(ctx);
+
+        // 2. Pre-cast atmosphere (0.00s..0.95s) fading smoothly into Stage 1 sky moon + clouds
+        const preFadeOut = 1 - clamp((t - 0.88) / 0.26);
+        if (preFadeOut > 0.01) {
+          B.dark(0.45 * clamp(t / 0.3) * preFadeOut);
+          B.t = t;
+          if (win && typeof win.x3 === 'function') {
+            win.x3(B, HERO_HOME_X, 650, 190 * easeOut3(t / 0.5), S.c, clamp(t / 0.25) * preFadeOut);
+          } else {
+            B.ring(HERO_HOME_X, 650, 190 * easeOut3(t / 0.5), S.c, 5, clamp(t / 0.25) * preFadeOut, 0.32);
+          }
+          for (let i = 0; i < 30; i += 1) {
+            const u = (t * 1.3 + B.rnd(i)) % 1;
+            B.glow(
+              HERO_HOME_X + (B.rnd(i, 1) - 0.5) * 300,
+              660 - u * 420,
+              6 + 9 * B.rnd(i, 2),
+              S.c,
+              Math.sin(u * Math.PI) * clamp(t / 0.3) * preFadeOut
+            );
+          }
+        }
+
+        if (t >= 0.85) {
+          B.t = Math.max(0, t - P.pre);
+          S.back?.(B, S);
+        }
+
+        // 3. Monster
+        drawMonster(B, opt, hit);
+
+        // 4. Hero (new 4-frame opener sprite)
+        const pose = getOpenerFrameInfo(optKey, t);
+        const shadowScale = (HERO_H / 72) * Math.max(0.55, 1 - pose.air / 340);
+        drawGroundShadow(ctx, pose.hx, pose.hy, shadowScale);
+
+        if (t < 1.05) {
+          const glowFade = 1 - clamp((t - 0.85) / 0.20);
+          B.glow(pose.hx + 18, 500, 210 * clamp(t / 0.8), S.c, 0.52 * glowFade);
+        }
+
+        // Option #5 cloud mist puffs beneath feet
+        if (optKey === 'opt5') {
+          drawAerialCloudPuffs(B, pose.hx, pose.hy, pose.air, t);
+        }
+
+        const sheetSlot = assets[optKey];
+        if (sheetSlot && sheetSlot.ok && sheetSlot.img) {
+          // Option #3 dash afterimage ghosts
+          pose.ghosts.forEach((g) => {
+            ctx.save();
+            ctx.filter = 'brightness(1.35) saturate(1.3)';
+            drawHeroSpriteCell(ctx, sheetSlot.img, g.frame, g.x, pose.hy, g.air, 0, g.alpha);
+            ctx.restore();
+          });
+          drawHeroSpriteCell(ctx, sheetSlot.img, pose.frame, pose.hx, pose.hy, pose.air, pose.breathY, 1);
+        } else {
+          // Fallback to real game hero if custom sheet is still loading
+          B.hero(pose.hx, pose.hy, HERO_H, { air: pose.air });
+        }
+
+        // Pre-cast contracting focus ring
+        if (t >= 0.30 && t <= 1.02) {
+          B.ring(
+            HERO_HOME_X + 20,
+            500,
+            300 * (1 - clamp((t - 0.3) / 0.65)),
+            '#ffffff',
+            5,
+            clamp((t - 0.3) / 0.3) * (1 - clamp((t - 0.85) / 0.15))
+          );
+        }
+
+        // Subtle sword-flash flare right at slash peak (1.34s..1.58s)
+        if (t >= 1.32 && t <= 1.62) {
+          const fk = 1 - Math.abs((t - 1.42) / 0.16);
+          if (fk > 0) {
+            const flashX = pose.hx + 86;
+            const flashY = pose.hy - pose.air - 135;
+            B.glow(flashX, flashY, 115 * fk, '#7dd3fc', 0.65 * fk);
+            B.glow(flashX, flashY, 52 * fk, '#ffffff', 0.72 * fk);
+          }
+        }
+
+        // 5. Three new Gemini cloud-moon waves along exact 3 curving Bézier trajectories
+        const waveSlot = assets.wave;
+        const startX = optKey === 'opt3' ? 465 : 400;
+        const startY = optKey === 'opt5' ? 430 : 520;
+
+        WAVE_LAUNCH.forEach((t0, i) => {
+          const T = WAVE_HIT[i];
+          const k = (t - t0) / (T - t0);
+          if (k <= 0) return;
+
+          const al = 1 - clamp((t - T) / 0.25);
+          if (al <= 0.01) return;
+
+          const at = (u) => {
+            const q = clamp(u);
+            const lp = Math.sin(q * Math.PI);
+            return [
+              mix(startX, MON_CENTER_X, Math.pow(q, 0.8)) + lp * 60,
+              mix(startY, MON_CENTER_Y, q) + (i % 2 ? 1 : -1) * lp * (230 - i * 30),
+            ];
+          };
+
+          // Luminous cyan trail + tiny cloud wisps
+          const pts = [];
+          for (let j = 0; j <= 16; j += 1) {
+            const zPt = k - 0.40 + j * 0.025;
+            if (zPt >= 0) pts.push(at(zPt));
+          }
+          B.trail(pts, 32, '#7dd3fc', al * 0.75);
+          for (let j = 0; j < pts.length; j += 4) {
+            B.cloud(pts[j][0], pts[j][1] + 12, 0.19, '#e0f2fe', al * 0.32);
+          }
+
+          const p = at(k);
+          const q = at(k + 0.02);
+          const angle = Math.atan2(q[1] - p[1], q[0] - p[0]) || 0;
+          const postHitSlide = clamp((t - T) / 0.25) * 90;
+          const drawX = p[0] + postHitSlide;
+          const drawY = p[1];
+
+          if (waveSlot.ok && waveSlot.img) {
+            const waveW = 268;
+            const waveH = waveW * (waveSlot.img.naturalHeight / waveSlot.img.naturalWidth);
+
+            // Dual pass: source-over for crisp cloud-moon silhouette + lighter for radiant glow
+            ctx.save();
+            ctx.translate(drawX, drawY);
+            ctx.rotate(angle);
+            ctx.imageSmoothingQuality = 'high';
+
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = clamp(al * 0.94);
+            ctx.drawImage(waveSlot.img, -waveW * 0.56, -waveH * 0.5, waveW, waveH);
+
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = clamp(al * 0.72);
+            ctx.drawImage(waveSlot.img, -waveW * 0.56, -waveH * 0.5, waveW, waveH);
+            ctx.restore();
+          } else {
+            B.moon(drawX, drawY, 82, angle, '#7dd3fc', al);
+          }
+        });
+
+        // 6. Monster impact bursts at [2.00, 2.25, 2.50]s (cyan-silver sparks + flash + ring)
+        WAVE_HIT.forEach((h) => {
+          if (t < h) return;
+          const k = clamp((t - h) / 0.50);
+          B.sparks(MON_CENTER_X, MON_CENTER_Y, 20, 240, k, '#7dd3fc', 0.1, 8);
+          const flash = 1 - clamp((t - h) / 0.18);
+          if (flash > 0.01) {
+            B.glow(MON_CENTER_X, MON_CENTER_Y, 185, '#7dd3fc', flash * 0.95);
+            B.glow(MON_CENTER_X, MON_CENTER_Y, 92, '#ffffff', flash * 0.85);
+          }
+          const rk = clamp((t - h) / 0.34);
+          if (rk > 0 && rk < 1) {
+            B.ring(MON_CENTER_X, MON_CENTER_Y, 30 + 165 * easeOut3(rk), '#bae6fd', 10 * (1 - rk) + 1.5, (1 - rk) * 0.85);
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function renderCurrentFrame() {
+        if (!state.ready || !state.api || !state.P || !state.B) return;
+        const { api, P, B, opt, skW, skH } = state;
+        const t = clamp(state.t, 0, P.dur);
+
+        ctx.save();
+        ctx.setTransform(CANVAS_W / skW, 0, 0, CANVAS_H / skH, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#0a0d1c';
+        ctx.fillRect(0, 0, skW, skH);
+
+        try {
+          if (state.selectedOpt === 'orig' || t >= PART2_T) {
+            api.skFull(ctx, B, P, opt, t);
+          } else {
+            drawNewPart1(B, P, opt, t);
+          }
+        } catch (err) {
+          console.error('渲染流雲追月預覽失敗：', err);
+        }
+
+        ctx.restore();
+        updateHUD();
+      }
+
+      function stopLoop() {
+        state.playing = false;
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = 0;
+        }
+        state.lastTs = 0;
+        updateHUD();
+      }
+
+      function tick(ts) {
+        if (!state.playing || !state.P) return;
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, Math.max(0, (ts - state.lastTs) / 1000));
+        state.lastTs = ts;
+        state.t += dt * state.speed;
+        if (state.t >= state.P.dur) {
+          state.t = state.P.dur;
+          renderCurrentFrame();
+          stopLoop();
+          return;
+        }
+        renderCurrentFrame();
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        if (!state.ready || !state.P) return;
+        if (state.t >= state.P.dur - 0.005) {
+          state.t = 0;
+        }
+        state.playing = true;
+        state.lastTs = 0;
+        updateHUD();
+        if (!state.rafId) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function togglePlay() {
+        if (!state.ready) return;
+        if (state.playing) stopLoop();
+        else startLoop();
+      }
+
+      function selectOption(optKey, keepTime = true) {
+        if (!OPTIONS[optKey]) return;
+        state.selectedOpt = optKey;
+        if (!keepTime) {
+          stopLoop();
+          state.t = 0;
+        }
+        updateStripPreviews();
+        if (state.ready) renderCurrentFrame();
+        else updateHUD();
+      }
+
+      function seekTo(sec, playAfter = false) {
+        if (!state.ready || !state.P) return;
+        stopLoop();
+        state.t = clamp(Number(sec) || 0, 0, state.P.dur);
+        renderCurrentFrame();
+        if (playAfter) startLoop();
+      }
+
+      function stepFrame(dir) {
+        if (!state.ready || !state.P) return;
+        stopLoop();
+        state.t = clamp(state.t + dir * FRAME_STEP, 0, state.P.dur);
+        renderCurrentFrame();
+      }
+
+      function enableControls() {
+        playBtn.disabled = false;
+        jumpOpenBtn.disabled = false;
+        jumpFinBtn.disabled = false;
+        stepBackBtn.disabled = false;
+        stepFwdBtn.disabled = false;
+        timeSlider.disabled = false;
+      }
+
+      function collectAssetKeys(win) {
+        const keys = new Set(['rig_flame_knight', 'bbg_1f', 'mob_slime', 'w6_longsword_2']);
+        const all = win.EDU_QUEST_ASSETS || {};
+        Object.keys(all).forEach((k) => {
+          if (k.startsWith('sk_')) keys.add(k);
+        });
+        return Array.from(keys);
+      }
+
+      async function waitForEngineAndAssets() {
+        const startTime = performance.now();
+        const maxWaitHook = 15000;
+        const maxWaitAssets = 7000;
+
+        let win = null;
+        while (performance.now() - startTime < maxWaitHook) {
+          try {
+            const w = iframe.contentWindow;
+            if (w && w.__SK_PREVIEW__ && w.EDU_QUEST_ASSETS) {
+              win = w;
+              break;
+            }
+          } catch {
+            // iframe still loading
+          }
+          await new Promise((r) => setTimeout(r, 80));
+        }
+
+        if (!win) {
+          loadingText.textContent = '載入逾時，請重新整理頁面再試一次。';
+          readyBadge.textContent = '載入失敗';
+          readyBadge.classList.add('err');
+          return;
+        }
+
+        const merged = { ...(win.__SK__ || {}), ...(win.__SK_PREVIEW__ || {}) };
+        state.win = win;
+        state.api = merged;
+        state.skW = merged.SK_W || 1344;
+        state.skH = merged.SK_H || 756;
+
+        state.opt = makeOpt();
+        state.P = merged.skPlan('longsword', 1);
+        const makeBrush = merged.skBrush || merged.skBuild;
+        state.B = makeBrush(ctx, merged.skEnv(state.opt));
+
+        const h3dImage = merged.h3dImage || (merged.skEnv && merged.skEnv(state.opt).img);
+        const atkCfg = merged.ATK_SHEET?.flame_knight?.longsword;
+        const isChopReady = () => {
+          if (typeof merged.atkSheetImg === 'function' && atkCfg?.img) {
+            const im = merged.atkSheetImg(atkCfg.img);
+            return Boolean(im && im.complete && im.naturalWidth > 0);
+          }
+          return chopLoaded;
+        };
+        if (typeof merged.atkSheetImg === 'function' && atkCfg?.img) {
+          merged.atkSheetImg(atkCfg.img);
+        }
+
+        const allKeys = collectAssetKeys(win);
+        const coreKeys = ['rig_flame_knight', 'bbg_1f', 'mob_slime', 'w6_longsword_2'];
+        const skKeys = allKeys.filter((k) => k.startsWith('sk_'));
+
+        if (typeof h3dImage === 'function') {
+          allKeys.forEach((k) => h3dImage(k));
+        }
+
+        const assetStart = performance.now();
+        while (performance.now() - assetStart < maxWaitAssets) {
+          const coreReady = typeof h3dImage !== 'function' || coreKeys.every((k) => Boolean(h3dImage(k)));
+          const skReady = typeof h3dImage !== 'function' || skKeys.every((k) => Boolean(h3dImage(k)));
+          const chopReady = isChopReady();
+          const customDone = ['opt1', 'opt3', 'opt5', 'wave'].every((k) => assets[k].ok || assets[k].err);
+          if (coreReady && chopReady && skReady && customDone) break;
+          if (coreReady && chopReady && performance.now() - assetStart > 2200) break;
+
+          const loadedCount = (typeof h3dImage === 'function'
+            ? allKeys.filter((k) => Boolean(h3dImage(k))).length
+            : allKeys.length) + (chopReady ? 1 : 0);
+          loadingText.textContent = `載入招式圖檔與新起手素材中（${loadedCount} / ${allKeys.length + 1}）…`;
+          await new Promise((r) => setTimeout(r, 80));
+        }
+
+        state.ready = true;
+        enableControls();
+        updatePhaseBar();
+        updateStripPreviews();
+        updateAssetBadge();
+        loadingMask.classList.add('hidden');
+        renderCurrentFrame();
+      }
+
+      // Event bindings
+      optBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectOption(btn.dataset.opt, true);
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.speed = Number(btn.dataset.speed) || 1;
+          updateHUD();
+        });
+      });
+
+      playBtn.addEventListener('click', togglePlay);
+      canvas.addEventListener('click', togglePlay);
+      jumpOpenBtn.addEventListener('click', () => seekTo(1.30, true));
+      jumpFinBtn.addEventListener('click', () => seekTo(2.95, true));
+      stepBackBtn.addEventListener('click', () => stepFrame(-1));
+      stepFwdBtn.addEventListener('click', () => stepFrame(1));
+
+      timeSlider.addEventListener('input', (e) => {
+        seekTo(Number(e.target.value), false);
+      });
+
+      frameCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const targetT = Number(card.dataset.seek);
+          if (Number.isFinite(targetT)) seekTo(targetT, false);
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!state.ready) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          stepFrame(-1);
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          stepFrame(1);
+        } else if (e.key === '1') {
+          selectOption('opt1', true);
+        } else if (e.key === '2' || e.key === '3') {
+          selectOption('opt3', true);
+        } else if (e.key === '5') {
+          selectOption('opt5', true);
+        } else if (e.key === '0' || e.key === '4') {
+          selectOption('orig', true);
+        }
+      });
+
+      // Expose clean inspection API for automated verification
+      window.__LIUYUN_TEST__ = {
+        getState: () => ({
+          ready: state.ready,
+          selectedOpt: state.selectedOpt,
+          speed: state.speed,
+          playing: state.playing,
+          t: state.t,
+          dur: getDuration(),
+          assets: Object.fromEntries(
+            Object.entries(assets).map(([k, v]) => [k, { ok: v.ok, err: v.err }])
+          ),
+        }),
+        selectOption,
+        seekTo,
+        play: startLoop,
+        pause: stopLoop,
+        stepFrame,
+      };
+      window.__SK_VIEWER__ = window.__LIUYUN_TEST__;
+
+      updatePhaseBar();
+      updateStripPreviews();
+      waitForEngineAndAssets();
+    })();
+  </script>
+</body>
+</html>
