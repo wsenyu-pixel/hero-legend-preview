@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>萬劍歸宗・組合 1A 動畫預覽（iPad mini 低解析）</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#141c33; --border:#2c3b66; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+    .app { max-width:960px; margin:0 auto; padding:max(10px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:10px; }
+    .top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px; background:var(--panel); border:1px solid var(--border); border-radius:14px; }
+    .top h1 { margin:0; font-size:17px; }
+    .top small { color:var(--muted); font-size:12px; display:block; margin-top:2px; }
+    .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.45); }
+    .stage-wrap { position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:2px solid var(--border); background:#0f172a; }
+    canvas { width:100%; height:100%; display:block; }
+    .phase-pill { position:absolute; left:10px; top:10px; padding:5px 11px; border-radius:999px; font-size:13px; font-weight:800; background:rgba(15,23,42,0.82); color:#fde68a; border:1px solid rgba(251,191,36,0.45); pointer-events:none; }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    button { min-height:44px; padding:0 14px; border-radius:10px; font:inherit; font-size:14px; font-weight:700; border:1.5px solid #3b4f82; background:#1e2947; color:var(--text); cursor:pointer; }
+    button.on { background:#0284c7; border-color:#7dd3fc; color:#fff; }
+    button.gold { background:#b45309; border-color:#fbbf24; color:#fff; }
+    .scrub-wrap { display:flex; align-items:center; gap:10px; }
+    .scrub-wrap input[type=range] { flex:1; height:32px; accent-color:#38bdf8; }
+    .time-txt { font-variant-numeric:tabular-nums; font-size:13px; color:#cbd5e1; min-width:92px; text-align:right; }
+    .tips { font-size:13px; color:var(--muted); line-height:1.55; margin:0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div>
+        <h1>⚔️ 長劍第四式「萬劍歸宗」— 組合 1A 動畫預覽</h1>
+        <small>青雲劍簾・一指傾天（0.35s 展開 12 劍扇簾 → 劍指齊射 → 墨雲裂天萬劍直落＋主劍影釘地）</small>
+      </div>
+      <span class="badge">低解析測試版・尚未移入遊戲</span>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="cv" width="960" height="540"></canvas>
+      <div class="phase-pill" id="phase">① 墨雲劍簾初綻</div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <button type="button" class="gold" id="btn-play">⏸ 暫停</button>
+        <button type="button" id="btn-replay">↺ 重播</button>
+        <button type="button" class="spd on" data-spd="1">原速 1×</button>
+        <button type="button" class="spd" data-spd="0.5">慢一半 0.5×</button>
+        <button type="button" class="spd" data-spd="0.25">慢四倍 0.25×</button>
+      </div>
+      <div class="scrub-wrap">
+        <input type="range" id="scrub" min="0" max="3800" value="0" step="10" />
+        <span class="time-txt" id="time-txt">0.00 / 3.80 s</span>
+      </div>
+      <div class="row">
+        <button type="button" class="jump" data-t="0.35">① 劍簾初綻 0.35s</button>
+        <button type="button" class="jump" data-t="0.96">② 一指齊射 0.96s</button>
+        <button type="button" class="jump" data-t="1.88">③ 墨雲裂天 1.88s</button>
+        <button type="button" class="jump" data-t="2.88">④ 萬劍釘地 2.88s</button>
+      </div>
+      <p class="tips">
+        檢查重點：① 開頭舉劍結訣時，身後 12 把飛劍扇簾是否俐落展開？ ② 踏步劍指前點時，首波飛劍齊射是否對準動作？ ③ 斜揮開雲後，滿天垂直飛劍與中央巨型主劍影釘地是否清楚霸氣、不發白？
+      </p>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const W = 960, H = 540, DUR = 3.80;
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const phaseEl = document.getElementById('phase');
+    const scrub = document.getElementById('scrub');
+    const timeEl = document.getElementById('time-txt');
+    const btnPlay = document.getElementById('btn-play');
+
+    const sheetImg = new Image();
+    sheetImg.src = 'wanjian_test/wanjian_1a_sheet4.webp?v=1';
+    const mainSwordImg = new Image();
+    mainSwordImg.src = '../art/atk/qixing_starsword.webp?v=1';
+
+    const HERO = { x: 248, y: 446 };
+    const MOB = { x: 748, y: 432 };
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const easeOut = (k) => 1 - (1 - clamp(k)) ** 3;
+    const easeIn = (k) => clamp(k) ** 2.3;
+
+    // 12 fan swords around hero
+    const FAN = Array.from({ length: 12 }, (_, i) => {
+      const a = -Math.PI * 0.92 + (i / 11) * Math.PI * 1.44;
+      return {
+        ox: HERO.x + Math.cos(a) * 118,
+        oy: HERO.y - 108 + Math.sin(a) * 114,
+        ang: a,
+        ty: MOB.y - 122 + (i % 5) * 26,
+        delay: (i % 4) * 0.035,
+      };
+    });
+
+    // 22 sky rain swords in 3 neat tiers above enemy
+    const RAIN = Array.from({ length: 22 }, (_, i) => {
+      const spread = (i - 10.5) / 10.5;
+      const sx = MOB.x + spread * 185 + ((i % 3) - 1) * 12;
+      const sy = 62 + (i % 3) * 34;
+      const landY = MOB.y - 4 + ((i % 4) - 1.5) * 14;
+      return { sx, sy, ex: sx + spread * 16, landY, delay: (i % 7) * 0.045, gold: i % 3 === 0 };
+    });
+
+    function drawBg(darkAmt) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#9bd0f5'); g.addColorStop(0.56, '#d8eefc');
+      g.addColorStop(0.57, '#79a85a'); g.addColorStop(1, '#4c7738');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (darkAmt > 0.01) {
+        ctx.fillStyle = `rgba(10, 18, 38, ${darkAmt})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawEnemy(hitAmt, shakeX) {
+      const mx = MOB.x + shakeX, my = MOB.y;
+      ctx.save();
+      ctx.fillStyle = 'rgba(12, 20, 32, 0.35)';
+      ctx.beginPath(); ctx.ellipse(MOB.x, MOB.y + 12, 58, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(mx, my);
+      const flash = hitAmt > 0.05;
+      ctx.fillStyle = flash ? '#473668' : '#252136';
+      ctx.strokeStyle = flash ? '#93c5fd' : '#0f0d18';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-24, -10); ctx.lineTo(-34, 8); ctx.lineTo(-14, 8); ctx.lineTo(-6, -34);
+      ctx.lineTo(10, -34); ctx.lineTo(22, 8); ctx.lineTo(42, 8); ctx.lineTo(26, -42);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-30, -40); ctx.lineTo(-42, -104); ctx.lineTo(-14, -118);
+      ctx.lineTo(18, -118); ctx.lineTo(44, -102); ctx.lineTo(30, -40);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(2, -132, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-12, -145); ctx.lineTo(-26, -172); ctx.lineTo(-4, -150);
+      ctx.moveTo(16, -145); ctx.lineTo(30, -172); ctx.lineTo(8, -150);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f87171';
+      ctx.beginPath(); ctx.arc(-6, -134, 3.5, 0, Math.PI * 2); ctx.arc(6, -134, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Crisp Chinese flying jian (tip pointing +X at ang=0)
+    function drawFlySword(x, y, ang, len, gold, al) {
+      if (al <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      const half = len * 0.5;
+      // Streak trail behind blade
+      const tg = ctx.createLinearGradient(-half * 1.9, 0, half, 0);
+      tg.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      tg.addColorStop(1, gold ? 'rgba(251, 191, 36, 0.55)' : 'rgba(56, 189, 248, 0.55)');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.moveTo(-half * 1.8, -2); ctx.lineTo(half * 0.7, -5.5); ctx.lineTo(half * 0.7, 5.5); ctx.lineTo(-half * 1.8, 2); ctx.closePath(); ctx.fill();
+      // Dark indigo outer blade edge for daylight crispness
+      ctx.fillStyle = '#142952';
+      ctx.beginPath();
+      ctx.moveTo(-half * 0.45, -5.5); ctx.lineTo(half * 0.72, -4.5); ctx.lineTo(half, 0);
+      ctx.lineTo(half * 0.72, 4.5); ctx.lineTo(-half * 0.45, 5.5); ctx.closePath(); ctx.fill();
+      // Bright silver-cyan / gold core
+      ctx.fillStyle = gold ? '#fef08a' : '#e0f2fe';
+      ctx.beginPath();
+      ctx.moveTo(-half * 0.42, -3.2); ctx.lineTo(half * 0.68, -2.6); ctx.lineTo(half * 0.94, 0);
+      ctx.lineTo(half * 0.68, 2.6); ctx.lineTo(-half * 0.42, 3.2); ctx.closePath(); ctx.fill();
+      // Ornate crossguard & hilt
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(-half * 0.52, -10, 5, 20);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(-half * 0.88, -3, half * 0.38, 6);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(-half * 0.9, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawInkCloudRing(x, y, r, al, rot) {
+      if (al <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = 'rgba(18, 44, 78, 0.78)';
+      ctx.lineWidth = 14;
+      ctx.setLineDash([42, 16, 24, 14]);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+      ctx.lineWidth = 5;
+      ctx.setLineDash([30, 22]);
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0.4, Math.PI * 2 + 0.4); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSkyRift(x, y, openK, al) {
+      if (openK <= 0.01 || al <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.translate(x, y);
+      const rx = 220 * openK, ry = 46 * openK;
+      // Dark ink storm vortex clouds (crisp on bright sky!)
+      const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx);
+      g.addColorStop(0, 'rgba(224, 242, 254, 0.92)');
+      g.addColorStop(0.38, 'rgba(30, 58, 110, 0.85)');
+      g.addColorStop(0.75, 'rgba(15, 23, 42, 0.78)');
+      g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.65, ry * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGroundShock(x, y, k) {
+      if (k <= 0 || k >= 1) return;
+      const p = easeOut(k);
+      const al = 1 - clamp((k - 0.25) / 0.75);
+      ctx.save();
+      ctx.globalAlpha = al;
+      ctx.translate(x, y);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + 0.15;
+        const d = 30 + p * 165 * (0.72 + (i % 3) * 0.15);
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(20, 30, 52, 0.78)' : 'rgba(42, 78, 118, 0.62)';
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d * 0.32 - (1 - Math.abs(Math.cos(a))) * p * 34, 30 * (1 - k * 0.35), 11 * (1 - k * 0.35), a * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 9 * (1 - k * 0.55);
+      ctx.beginPath(); ctx.ellipse(0, 8, 52 + p * 170, 18 + p * 50, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4 * (1 - k * 0.5);
+      ctx.beginPath(); ctx.ellipse(0, 6, 42 + p * 155, 14 + p * 44, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI * 0.95 + (i / 9) * Math.PI * 0.9;
+        const len = (75 + (i % 2) * 55) * p;
+        ctx.strokeStyle = i % 2 === 0 ? '#ffffff' : '#fde047'; ctx.lineWidth = 3.5 - k * 2.5;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 16, Math.sin(a) * 16 - 24);
+        ctx.lineTo(Math.cos(a) * (16 + len), Math.sin(a) * (16 + len) - 24); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawHeroFrame(frameIdx, fx, fy) {
+      if (!sheetImg.complete || !sheetImg.naturalWidth) return;
+      const sc = 1.18;
+      const dw = 240 * sc, dh = 200 * sc;
+      ctx.drawImage(sheetImg, frameIdx * 240, 0, 240, 200, fx - dw * 0.5, fy - dh * 0.95, dw, dh);
+    }
+
+    function renderAt(t) {
+      const shakePow = (t >= 2.74 && t < 3.16) ? (1 - (t - 2.74) / 0.42) * 10
+                     : (t >= 0.92 && t < 1.24) ? (1 - (t - 0.92) / 0.32) * 4.5 : 0;
+      const sx = shakePow ? Math.sin(t * 95) * shakePow : 0;
+      const sy = shakePow ? Math.cos(t * 115) * shakePow * 0.6 : 0;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      const darkAmt = t < 1.5 ? 0.08 : (t < 3.2 ? 0.16 : lerp(0.16, 0.06, clamp((t - 3.2) / 0.5)));
+      drawBg(darkAmt);
+
+      // Phase & hero frame
+      let hFrame = 0, hx = HERO.x;
+      if (t < 0.68) {
+        phaseEl.textContent = '① 舉劍結訣・墨雲劍簾初綻';
+        hFrame = 0;
+      } else if (t < 1.48) {
+        phaseEl.textContent = '② 踏步一指・12 劍齊射貫穿';
+        hFrame = 1; hx = HERO.x + easeOut((t - 0.68) / 0.18) * 28;
+      } else if (t < 2.26) {
+        phaseEl.textContent = '③ 斜揮破雲・高空萬劍齊現';
+        hFrame = 2; hx = HERO.x + 28;
+      } else {
+        phaseEl.textContent = '④ 萬劍齊落・青雲主劍影釘地！';
+        hFrame = 3; hx = HERO.x + 18;
+      }
+
+      // Enemy hit flash
+      let hitAmt = 0;
+      if (t >= 0.92 && t < 1.38) hitAmt = Math.max(hitAmt, 1 - (t - 0.92) / 0.46);
+      if (t >= 2.38 && t < 3.25) hitAmt = Math.max(hitAmt, 1 - (t - 2.38) / 0.87);
+
+      // Ink cloud fan behind hero (0.08s..0.95s)
+      if (t >= 0.06 && t < 1.05) {
+        const al = easeOut(clamp((t - 0.06) / 0.22)) * (1 - clamp((t - 0.72) / 0.30));
+        drawInkCloudRing(HERO.x, HERO.y - 108, 108 * easeOut(clamp(t / 0.32)), al, t * 1.4);
+      }
+
+      // Sky rift cloud above enemy (1.52s..3.35s)
+      if (t >= 1.52 && t < 3.40) {
+        const openK = easeOut(clamp((t - 1.52) / 0.36));
+        const al = t < 2.95 ? 1 : clamp(1 - (t - 2.95) / 0.45);
+        drawSkyRift(MOB.x, 74, openK, al);
+      }
+
+      drawEnemy(hitAmt, hitAmt * 8 * Math.sin(t * 70));
+
+      // 12 fan swords (0.10s..1.35s): unfurl behind hero -> launch straight at enemy on finger point (0.72s)!
+      if (t >= 0.10 && t < 1.42) {
+        FAN.forEach((f, idx) => {
+          if (t < 0.72 + f.delay) {
+            const appear = easeOut(clamp((t - 0.10 - idx * 0.016) / 0.18));
+            const aimK = easeOut(clamp((t - 0.50) / 0.20));
+            const targetAng = Math.atan2(f.ty - f.oy, MOB.x - f.ox);
+            const ang = lerp(f.ang, targetAng, aimK);
+            drawFlySword(f.ox, f.oy, ang, 64, idx % 3 === 0, appear);
+          } else {
+            const flyK = clamp((t - (0.72 + f.delay)) / 0.34);
+            if (flyK < 1.08) {
+              const p = easeIn(clamp(flyK));
+              const x = lerp(f.ox, MOB.x + 25, p);
+              const y = lerp(f.oy, f.ty, p);
+              const ang = Math.atan2(f.ty - f.oy, MOB.x + 25 - f.ox);
+              const al = flyK < 0.82 ? 1 : clamp(1 - (flyK - 0.82) / 0.26);
+              drawFlySword(x, y, ang, 76, idx % 3 === 0, al);
+            }
+          }
+        });
+      }
+
+      // Draw hero
+      drawHeroFrame(hFrame, hx, HERO.y);
+
+      // 22 sky rain swords (1.68s..3.65s): hover under sky rift -> rain vertically and pin into ground!
+      if (t >= 1.68) {
+        const endFade = t < 3.25 ? 1 : clamp(1 - (t - 3.25) / 0.50);
+        RAIN.forEach((r, idx) => {
+          const ap = easeOut(clamp((t - 1.68 - idx * 0.014) / 0.22));
+          if (ap <= 0.01) return;
+          const dropT = 2.26 + r.delay;
+          let x = r.sx, y = r.sy;
+          if (t >= dropT) {
+            const dk = easeIn(clamp((t - dropT) / 0.22));
+            x = lerp(r.sx, r.ex, dk);
+            y = lerp(r.sy, r.landY, dk);
+          } else {
+            y = r.sy + Math.sin(t * 7 + idx) * 4;
+          }
+          drawFlySword(x, y, Math.PI * 0.5, 86, r.gold, ap * endFade);
+        });
+      }
+
+      // Giant central Main Spectral Sword plunging straight down (2.56s..3.65s)!
+      if (mainSwordImg.complete && mainSwordImg.naturalWidth && t >= 2.54) {
+        const dk = easeIn(clamp((t - 2.54) / 0.22));
+        const endFade = t < 3.25 ? 1 : clamp(1 - (t - 3.25) / 0.50);
+        const cy = lerp(-40, MOB.y - 108, dk);
+        ctx.save();
+        ctx.globalAlpha = endFade;
+        // Vertical cyan-indigo beam trail behind giant sword
+        const bg = ctx.createLinearGradient(MOB.x - 36, 0, MOB.x + 36, 0);
+        bg.addColorStop(0, 'rgba(56,189,248,0)'); bg.addColorStop(0.5, 'rgba(56,189,248,0.45)'); bg.addColorStop(1, 'rgba(56,189,248,0)');
+        ctx.fillStyle = bg; ctx.fillRect(MOB.x - 36, 40, 72, Math.max(0, cy + 80));
+        ctx.translate(MOB.x, cy);
+        ctx.rotate(Math.PI * 0.5);
+        const sw = 330, sh = sw * (mainSwordImg.naturalHeight / mainSwordImg.naturalWidth);
+        ctx.drawImage(mainSwordImg, -sw * 0.5, -sh * 0.5, sw, sh);
+        ctx.restore();
+      }
+
+      // Ground shockwave on main sword impact (2.74s)
+      if (t >= 2.74) {
+        drawGroundShock(MOB.x, MOB.y + 4, (t - 2.74) / 0.88);
+      }
+
+      ctx.restore();
+      scrub.value = Math.round(t * 1000);
+      timeEl.textContent = `${t.toFixed(2)} / ${DUR.toFixed(2)} s`;
+    }
+
+    let playing = true, speed = 1, curT = 0, lastTs = 0;
+    function tick(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (playing) {
+        curT += dt * speed;
+        if (curT > DUR) curT = 0;
+      }
+      renderAt(curT);
+      requestAnimationFrame(tick);
+    }
+
+    btnPlay.addEventListener('click', () => { playing = !playing; btnPlay.textContent = playing ? '⏸ 暫停' : '▶ 播放'; });
+    document.getElementById('btn-replay').addEventListener('click', () => { curT = 0; playing = true; btnPlay.textContent = '⏸ 暫停'; });
+    document.querySelectorAll('.spd').forEach((b) => b.addEventListener('click', () => {
+      speed = Number(b.dataset.spd);
+      document.querySelectorAll('.spd').forEach((x) => x.classList.toggle('on', x === b));
+    }));
+    document.querySelectorAll('.jump').forEach((b) => b.addEventListener('click', () => {
+      curT = Number(b.dataset.t); playing = false; btnPlay.textContent = '▶ 播放'; renderAt(curT);
+    }));
+    scrub.addEventListener('input', () => {
+      curT = Number(scrub.value) / 1000; playing = false; btnPlay.textContent = '▶ 播放'; renderAt(curT);
+    });
+
+    window.__WJ__ = { renderAt: (t) => { playing = false; curT = t; renderAt(t); } };
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
