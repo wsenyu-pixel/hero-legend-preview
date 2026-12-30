@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.7</title>
+  <title>《勇者傳說》— v2.8.8</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -3945,6 +3945,7 @@ html, body, #app, .app-shell, .app-main {
 <script src="../art/pack29.js"></script>
 <script src="../art/pack30.js"></script>
 <script src="config.js"></script>
+<script src="../art/sci_bank.js"></script>
 <script src="../art/pack31.js"></script>
 <script src="../art/pack32.js"></script>
 <script src="../art/pack33.js"></script>
@@ -3964,7 +3965,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.7';
+const APP_VERSION = 'v2.8.8';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -7724,28 +7725,63 @@ function lqData(p) {
 }
 function lqIsWeak(r) { return Boolean(r) && (r.st === 'weak' || (r.st === 'watch' && r.ses !== LQ_SESSION)); }
 const lqGroup = (key) => key.split('|')[0];
-// 這一課的全部題目
+// v2.8.8：支援多科目（國語／自然）＋範圍（國語第 7～12 課／自然第 22～26 回）＋題型雙重篩選
+const ZH_LESSONS = [[1, '第 7 課'], [2, '第 8 課'], [3, '第 9 課'], [4, '第 10 課'], [5, '第 11 課'], [6, '第 12 課']];
+const SCI_ROUNDS = () => (typeof window !== 'undefined' && Array.isArray(window.HERO_LEGEND_SCI_ROUNDS) ? window.HERO_LEGEND_SCI_ROUNDS : []);
+const SCI_TYPES = () => (typeof window !== 'undefined' && Array.isArray(window.HERO_LEGEND_SCI_TYPES) ? window.HERO_LEGEND_SCI_TYPES : []);
+const SCI_BANK = () => (typeof window !== 'undefined' && Array.isArray(window.HERO_LEGEND_SCI_BANK) ? window.HERO_LEGEND_SCI_BANK : []);
+const SCI_TYPE_NAME = { tf: '自然・是非題', mc: '自然・選擇題', app: '自然・做做看' };
+let lqSubject = 'zh';
+let lqZhOffF = new Set();
+let lqSciOffR = new Set();
+let lqSciOffT = new Set();
+const lqZhOffFSet = (t) => new Set(String(t?.zhOffF || '').split(',').map(Number).filter((f) => ZH_LESSONS.some(([m]) => m === f)));
+const lqSciOffRSet = (t) => new Set(String(t?.sciOffR || '').split(',').filter((k) => SCI_ROUNDS().some(([m]) => m === k)));
+const lqSciOffTSet = (t) => new Set(String(t?.sciOffT || '').split(',').filter((k) => SCI_TYPES().some(([m]) => m === k)));
+function lqActiveZhFloors(floor) {
+  if (!lqZhOffF.size) return [floor];
+  const on = ZH_LESSONS.map(([f]) => f).filter((f) => !lqZhOffF.has(f));
+  return on.length ? on : [floor];
+}
+function sciPool() {
+  const bank = SCI_BANK();
+  const on = bank.filter((q) => !lqSciOffR.has(q.round) && !lqSciOffT.has(q.type));
+  return (on.length ? on : bank).map((q) => ({ key: `sci:${q.id}`, kind: q.type }));
+}
+// 目前設定範圍的全部題目
 function lqPool(floor, knowledge) {
-  const all = [...WORDS.filter((d) => d.floor === floor).flatMap((d) => lqKinds(d).map((kind) => ({ key: d.key, kind }))), ...knowledge.filter((q) => q.cat !== 'read').map((q) => ({ key: `k:${q.id}`, kind: q.cat || 'know' }))]; const on = all.filter((q) => lqOn(q.kind)); return on.length ? on : all;
+  if (lqSubject === 'sci') return sciPool();
+  const floors = lqActiveZhFloors(floor);
+  const all = [
+    ...WORDS.filter((d) => floors.includes(d.floor)).flatMap((d) => lqKinds(d).map((kind) => ({ key: d.key, kind }))),
+    ...knowledge.filter((q) => q.cat !== 'read').map((q) => ({ key: `k:${q.id}`, kind: q.cat || 'know' })),
+  ];
+  const on = all.filter((q) => lqOn(q.kind));
+  return on.length ? on : all;
+}
+function lqBucketKey(floor) {
+  if (lqSubject === 'sci') return `sci:${[...lqSciOffR].sort().join(',')}|${[...lqSciOffT].sort().join(',')}`;
+  return lqZhOffF.size ? `zh:${lqActiveZhFloors(floor).join(',')}` : String(floor);
 }
 const LQ_MENU = [['hanzi', '看注音寫國字'], ['sound', '選讀音'], ['typo', '改錯別字'], ['wrong', '找出錯字'], ['fill', '詞語填空'], ['usage', '用對的句子'], ['mean', '選意思'], ['word', '看意思選詞語'], ['know', '綜合題'], ...Object.entries(LQ_CATS)];
 let lqOff = new Set(); let lqOrder = 'random'; const lqOffSet = (t) => new Set(String(t?.off || '').split(',').filter((k) => LQ_MENU.some(([m]) => m === k)));
 const lqMenuOf = (k) => (k === 'hanzi2' ? 'hanzi' : k === 'fillb' ? 'fill' : (k === 'judge' ? 'know' : k)); const lqOn = (k) => !lqOff.has(lqMenuOf(k));
 const LQ_GAP = 4; // 不熟的詞語間隔設定（保留相容）
-// v2.8.6：不論遇到什麼怪物，先把已選題型的全部題目考過一遍（不重複），
+// v2.8.8：不論遇到什麼怪物，先把已選科目／範圍／題型的全部題目考過一遍（不重複），
 // 整輪全部考完後再集中重考本輪答錯的題目；支援「隨機」或「照順序（1→最後一題）」。
 function lqPick(L, floor, knowledge) {
   const all = lqPool(floor, knowledge);
+  const bk = lqBucketKey(floor);
   const idOf = (q) => `${q.key}#${q.kind}`;
   L.seen = L.seen || {}; L.revSeen = L.revSeen || {};
-  const seen = (L.seen[floor] = L.seen[floor] || []);
+  const seen = (L.seen[bk] = L.seen[bk] || []);
   const left = all.filter((q) => !seen.includes(idOf(q)));
   if (left.length) {
     L.rev = 0;
     const pick = lqOrder === 'seq' ? left[0] : left[lqRnd(left.length)];
     return { ...pick, again: 0 };
   }
-  const revSeen = (L.revSeen[floor] = L.revSeen[floor] || []);
+  const revSeen = (L.revSeen[bk] = L.revSeen[bk] || []);
   const wrongPool = all.filter((q) => lqIsWeak(L.words[q.key]) && !revSeen.includes(idOf(q)));
   if (wrongPool.length) {
     L.rev = 1;
@@ -7753,7 +7789,7 @@ function lqPick(L, floor, knowledge) {
     revSeen.push(idOf(pick));
     return { ...pick, again: 1 };
   }
-  L.seen[floor] = []; L.revSeen[floor] = []; L.rev = 0;
+  L.seen[bk] = []; L.revSeen[bk] = []; L.rev = 0;
   const pick = lqOrder === 'seq' ? all[0] : all[lqRnd(all.length)];
   return { ...pick, again: 0 };
 }
@@ -7769,14 +7805,26 @@ function lqAssign(p, sp, floor, monId, knowledge, read) {
   sp.asg = sp.asg || {};
   let a = sp.asg[monId];
   const know = (k) => knowledge.find((q) => `k:${q.id}` === k);
-  const valid = (x) => x && (x.key.startsWith('k:') ? know(x.key) : WORDS.some((d) => d.key === x.key && d.floor === floor));
+  const sciFind = (k) => SCI_BANK().find((q) => `sci:${q.id}` === k);
+  const floors = lqActiveZhFloors(floor);
+  const valid = (x) => {
+    if (!x) return false;
+    if (lqSubject === 'sci') return x.key.startsWith('sci:') && Boolean(sciFind(x.key));
+    if (x.key.startsWith('sci:')) return false;
+    return x.key.startsWith('k:') ? Boolean(know(x.key)) : WORDS.some((d) => d.key === x.key && floors.includes(d.floor));
+  };
   if (!valid(a)) {
-    a = read ? lqReadPick(L, floor, knowledge) : lqPick(L, floor, knowledge); L.seq += 1; a.n = L.seq; sp.asg[monId] = a;
-    const id = `${a.key}#${a.kind}`; const s = (L.seen[floor] = L.seen[floor] || []); if (!s.includes(id)) s.push(id);
+    a = read && lqSubject !== 'sci' ? lqReadPick(L, floor, knowledge) : lqPick(L, floor, knowledge); L.seq += 1; a.n = L.seq; sp.asg[monId] = a;
+    const bk = lqBucketKey(floor);
+    const id = `${a.key}#${a.kind}`; const s = (L.seen[bk] = L.seen[bk] || []); if (!s.includes(id)) s.push(id);
     L.recent = [...L.recent, a.key].slice(-12);
   }
   let q;
-  if (a.key.startsWith('k:')) {
+  if (a.key.startsWith('sci:')) {
+    const sq = sciFind(a.key);
+    q = { ...lqChoice(sq.id, SCI_TYPE_NAME[sq.type] || '自然科', sq.prompt, sq.right, sq.wrongs, sq.hint1, sq.hint2), sectionTitle: SCI_TYPE_NAME[sq.type] || '自然科' };
+    a.fixed = 0;
+  } else if (a.key.startsWith('k:')) {
     const src = know(a.key);
     const it = src.payload?.item;
     const right = it?.options?.[it.answerIndex];
@@ -21621,7 +21669,7 @@ function playTransition(floor, mid, pick, meet) {
    最高權限（art/config.js 的 admin: true）可以改；一般玩家一律用 config.tune，只能改音量和減少閃光。 */
 const CFG = (typeof window !== 'undefined' && window.HL_CONFIG) || {}; const IS_ADMIN = CFG.admin === true;
 const TUNE = { speed: 100 };
-const TUNE_FACTORY = { speed: 100, count: 20, mobQ: 2, midQ: 3, bossQ: 5, atk: 15, calm: false, off: '', order: 'random' };
+const TUNE_FACTORY = { speed: 100, count: 20, mobQ: 2, midQ: 3, bossQ: 5, atk: 15, calm: false, off: '', order: 'random', subject: 'zh', zhOffF: '', sciOffR: '', sciOffT: '' };
 const TUNE_KEYS = Object.keys(TUNE_FACTORY); const TUNE_DEF_KEY = 'hero_legend_tune_default';
 // 自訂預設值存在這台裝置，三個存檔格共用；at 是按下按鈕的時間，每個存檔格各套用一次
 let tuneCustom = null; try { tuneCustom = JSON.parse(localStorage.getItem(TUNE_DEF_KEY) || 'null'); } catch { /* 忽略 */ }
@@ -21635,10 +21683,18 @@ function tuneSetDefault(t) {
   try { if (c) localStorage.setItem(TUNE_DEF_KEY, JSON.stringify(c)); else localStorage.removeItem(TUNE_DEF_KEY); } catch { return false; }
   tuneCustom = c; if (t) t.defAt = c.at; return true;
 }
+function tuneSyncLq(t) {
+  lqOff = lqOffSet(t);
+  lqOrder = t.order === 'seq' ? 'seq' : 'random';
+  lqSubject = t.subject === 'sci' ? 'sci' : 'zh';
+  lqZhOffF = lqZhOffFSet(t);
+  lqSciOffR = lqSciOffRSet(t);
+  lqSciOffT = lqSciOffTSet(t);
+}
 function tuneData(p) {
-  const t = (p.tune = p.tune || {}); if (!IS_ADMIN) { const c = CFG.tune || {}; TUNE_KEYS.forEach((k) => { if (k === 'calm') { if (!tuneOk(k, t[k])) t[k] = false; } else t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; }); TUNE.speed = t.speed; lqOff = lqOffSet(t); lqOrder = t.order === 'seq' ? 'seq' : 'random'; return t; } const d = tuneDef(); const fresh = tuneCustom?.at && t.defAt !== tuneCustom.at;
+  const t = (p.tune = p.tune || {}); if (!IS_ADMIN) { const c = CFG.tune || {}; TUNE_KEYS.forEach((k) => { if (k === 'calm') { if (!tuneOk(k, t[k])) t[k] = false; } else t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; }); TUNE.speed = t.speed; tuneSyncLq(t); return t; } const d = tuneDef(); const fresh = tuneCustom?.at && t.defAt !== tuneCustom.at;
   TUNE_KEYS.forEach((k) => { if (fresh || !tuneOk(k, t[k])) t[k] = d[k]; }); if (fresh) t.defAt = tuneCustom.at;
-  if (!t.speed) t.speed = d.speed; if (!t.count) t.count = d.count; if (!t.mobQ) t.mobQ = d.mobQ; TUNE.speed = t.speed; lqOff = lqOffSet(t); lqOrder = t.order === 'seq' ? 'seq' : 'random'; return t;
+  if (!t.speed) t.speed = d.speed; if (!t.count) t.count = d.count; if (!t.mobQ) t.mobQ = d.mobQ; TUNE.speed = t.speed; tuneSyncLq(t); return t;
 }
 if (typeof window !== 'undefined') window.__V201__ = { rigDraw, walkSheet, walkSheets, wearGet, gearDraw, heroView, HERO_SOCKETS, GEAR, W6_TYPES, W6_HOLD, RIG, PZ, BASIC, basicPose, poseSolve }; setTimeout(() => wearLoad('../art/pack35.js', () => Object.keys(window.EDU_QUEST_ASSETS).filter((k) => k.startsWith('sk_')).forEach((k) => h3dImage(k))), 1500); if (typeof window !== 'undefined') window.__V19__ = { openMini, playTransition, TR, TUNE, mgQuestion };
 
@@ -22935,23 +22991,77 @@ function bootApp() {
     if (IS_ADMIN) {
       make('game', `${row('speed', R.speed[0], 40, 260, 10, '調整後馬上生效。')}${row('count', R.count[0], 5, 100, 5, '已經打倒的會保留。每打倒 3 隻玩一次小遊戲。')}${row('mobQ', R.mobQ[0], 1, 5, 1, '下一場戰鬥開始生效。')}${row('midQ', R.midQ[0], 1, 10, 1, '第一隻小頭目的最後一題是造句。')}${row('bossQ', R.bossQ[0], 1, 15, 1, '最後一題是造句或寫作。')}${row('atk', R.atk[0], 0, 60, 5, '要手寫的題目，等待時間會自動加長。拉到最左邊就不會主動攻擊。')}
         <div class="tune-act"><button type="button" class="btn-primary" id="tune-copy">複製設定</button><button type="button" class="btn-secondary" id="tune-save">存成這台的預設值</button><button type="button" class="btn-secondary" id="tune-def">恢復成預設值</button><button type="button" class="btn-secondary" id="tune-fac">改回原廠設定</button></div><p class="tune-now" id="tune-now" role="status"></p><textarea class="tune-code" id="tune-code" rows="3" readonly hidden aria-label="設定碼"></textarea>`);
-      make('kinds', `<div class="ssm-section-head"><h3>出題順序</h3></div><div class="kind-order-row"><button type="button" data-ord="random">隨機（全考完才重複）</button><button type="button" data-ord="seq">照順序（1→最後一題）</button></div><div class="ssm-section-head"><h3>出題題型</h3><div class="kind-head-btns"><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="kind-none">全不選</button><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="kind-all">全部選取</button></div></div><div class="kind-list">${LQ_MENU.map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join('')}</div><p class="tune-now" id="kind-now" role="status"></p>`);
+      const sciR = SCI_ROUNDS(); const sciT = SCI_TYPES();
+      make('kinds', `
+        <div class="ssm-section-head"><h3>測驗科目</h3></div>
+        <div class="kind-order-row" id="sub-row"><button type="button" data-sub="zh">📘 國語</button><button type="button" data-sub="sci">🔬 自然（單元 4）</button></div>
+        <div class="ssm-section-head"><h3>出題順序</h3></div>
+        <div class="kind-order-row" id="ord-row"><button type="button" data-ord="random">隨機（全考完才重複）</button><button type="button" data-ord="seq">照順序（1→最後一題）</button></div>
+        <div id="sub-zh-box">
+          <div class="ssm-section-head"><h3>國語範圍（課次）</h3><div class="kind-head-btns"><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="zhf-none">全不選</button><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="zhf-all">全部選取</button></div></div>
+          <div class="kind-list" id="zhf-list">${ZH_LESSONS.map(([f, n]) => `<button type="button" data-f="${f}">${n}</button>`).join('')}</div>
+          <div class="ssm-section-head"><h3>國語題型</h3><div class="kind-head-btns"><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="kind-none">全不選</button><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="kind-all">全部選取</button></div></div>
+          <div class="kind-list" id="zhk-list">${LQ_MENU.map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join('')}</div>
+        </div>
+        <div id="sub-sci-box" hidden>
+          <div class="ssm-section-head"><h3>自然範圍（回數）</h3><div class="kind-head-btns"><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="scir-none">全不選</button><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="scir-all">全部選取</button></div></div>
+          <div class="kind-list" id="scir-list">${sciR.map(([r, n]) => `<button type="button" data-r="${r}">${n}</button>`).join('')}</div>
+          <div class="ssm-section-head"><h3>自然題型</h3><div class="kind-head-btns"><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="scit-none">全不選</button><button type="button" class="btn-secondary ssm-touch-btn ssm-mini-btn" id="scit-all">全部選取</button></div></div>
+          <div class="kind-list" id="scit-list">${sciT.map(([k, n]) => `<button type="button" data-st="${k}">${n}</button>`).join('')}</div>
+        </div>
+        <p class="tune-now" id="kind-now" role="status"></p>
+      `);
       const kinds = (msg = '') => {
-        const off = lqOffSet(t);
+        const sub = t.subject === 'sci' ? 'sci' : 'zh';
         const ord = t.order === 'seq' ? 'seq' : 'random';
-        modal.querySelectorAll('.kind-order-row button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ord === ord)));
-        modal.querySelectorAll('.kind-list button').forEach((b) => b.setAttribute('aria-pressed', String(!off.has(b.dataset.k))));
-        const none = off.size >= LQ_MENU.length;
-        const st = getActiveStage(store.state.activeLessonId);
-        const n = none ? 0 : lqPool(st.floor, floorKnowledge(getEncounters(store.state.activeLessonId), st.floor)).length;
-        $('#kind-now').innerHTML = none
-          ? `<b>${msg || '⚠️ 目前尚未選擇任何題型，請點選至少 1 種想考的題型再關閉設定。'}</b>`
-          : `${msg ? `<b>${msg}</b><br>` : ''}目前這一課有 ${n} 題可以抽（${ord === 'seq' ? '照順序 1→最後一題' : '隨機不重複'}，全部考完才重考錯題）。下一題開始生效。`;
+        const off = lqOffSet(t);
+        const zhf = lqZhOffFSet(t);
+        const scir = lqSciOffRSet(t);
+        const scit = lqSciOffTSet(t);
+        modal.querySelectorAll('#sub-row button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sub === sub)));
+        modal.querySelectorAll('#ord-row button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ord === ord)));
+        $('#sub-zh-box').hidden = sub !== 'zh';
+        $('#sub-sci-box').hidden = sub !== 'sci';
+        modal.querySelectorAll('#zhf-list button').forEach((b) => b.setAttribute('aria-pressed', String(!zhf.has(Number(b.dataset.f)))));
+        modal.querySelectorAll('#zhk-list button').forEach((b) => b.setAttribute('aria-pressed', String(!off.has(b.dataset.k))));
+        modal.querySelectorAll('#scir-list button').forEach((b) => b.setAttribute('aria-pressed', String(!scir.has(b.dataset.r))));
+        modal.querySelectorAll('#scit-list button').forEach((b) => b.setAttribute('aria-pressed', String(!scit.has(b.dataset.st))));
+        const ordTxt = ord === 'seq' ? '照順序 1→最後一題' : '隨機不重複';
+        if (sub === 'sci') {
+          const noneR = scir.size >= sciR.length;
+          const noneT = scit.size >= sciT.length;
+          const n = (noneR || noneT) ? 0 : sciPool().length;
+          $('#kind-now').innerHTML = (noneR || noneT)
+            ? `<b>${msg || (noneR ? '⚠️ 請至少勾選 1 個自然回數再關閉設定。' : '⚠️ 請至少勾選 1 種自然題型再關閉設定。')}</b>`
+            : `${msg ? `<b>${msg}</b><br>` : ''}目前【自然科】已選範圍共有 <b>${n} 題</b>可以抽（${ordTxt}，全部考完才重考錯題）。下一場戰鬥生效。`;
+        } else {
+          const noneF = zhf.size >= ZH_LESSONS.length;
+          const noneK = off.size >= LQ_MENU.length;
+          const st = getActiveStage(store.state.activeLessonId);
+          const allEnc = getEncounters(store.state.activeLessonId);
+          const floors = lqActiveZhFloors(st.floor);
+          const kn = floors.flatMap((fl) => floorKnowledge(allEnc, fl));
+          const n = (noneF || noneK) ? 0 : lqPool(st.floor, kn).length;
+          const scopeTxt = zhf.size ? floors.map((fl) => `第${fl + 6}課`).join('、') : `跟隨目前關卡（第${st.floor + 6}課）`;
+          $('#kind-now').innerHTML = (noneF || noneK)
+            ? `<b>${msg || (noneF ? '⚠️ 請至少勾選 1 個國語課次再關閉設定。' : '⚠️ 請至少勾選 1 種國語題型再關閉設定。')}</b>`
+            : `${msg ? `<b>${msg}</b><br>` : ''}目前【國語科・${scopeTxt}】共有 <b>${n} 題</b>可以抽（${ordTxt}，全部考完才重考錯題）。下一題開始生效。`;
+        }
       };
-      modal.querySelectorAll('.kind-order-row button').forEach((b) => b.addEventListener('click', () => { t.order = b.dataset.ord === 'seq' ? 'seq' : 'random'; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); }));
-      modal.querySelectorAll('.kind-list button').forEach((b) => b.addEventListener('click', () => { const off = lqOffSet(t); if (off.has(b.dataset.k)) off.delete(b.dataset.k); else off.add(b.dataset.k); t.off = [...off].join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(off.size >= LQ_MENU.length ? '⚠️ 已全部取消，請點選至少 1 種想考的題型！' : ''); }));
+      modal.querySelectorAll('#sub-row button').forEach((b) => b.addEventListener('click', () => { t.subject = b.dataset.sub === 'sci' ? 'sci' : 'zh'; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); }));
+      modal.querySelectorAll('#ord-row button').forEach((b) => b.addEventListener('click', () => { t.order = b.dataset.ord === 'seq' ? 'seq' : 'random'; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); }));
+      modal.querySelectorAll('#zhf-list button').forEach((b) => b.addEventListener('click', () => { const s = lqZhOffFSet(t); const f = Number(b.dataset.f); if (s.has(f)) s.delete(f); else s.add(f); t.zhOffF = [...s].join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(s.size >= ZH_LESSONS.length ? '⚠️ 已全部取消，請至少勾選 1 個課次！' : ''); }));
+      $('#zhf-none').addEventListener('click', () => { t.zhOffF = ZH_LESSONS.map(([f]) => f).join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds('⚠️ 已全部取消，請點選想考的課次！'); });
+      $('#zhf-all').addEventListener('click', () => { t.zhOffF = ''; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); });
+      modal.querySelectorAll('#zhk-list button').forEach((b) => b.addEventListener('click', () => { const off = lqOffSet(t); if (off.has(b.dataset.k)) off.delete(b.dataset.k); else off.add(b.dataset.k); t.off = [...off].join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(off.size >= LQ_MENU.length ? '⚠️ 已全部取消，請至少勾選 1 種題型！' : ''); }));
       $('#kind-none').addEventListener('click', () => { t.off = LQ_MENU.map(([k]) => k).join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds('⚠️ 已全部取消，請點選至少 1 種想考的題型！'); });
       $('#kind-all').addEventListener('click', () => { t.off = ''; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); });
+      modal.querySelectorAll('#scir-list button').forEach((b) => b.addEventListener('click', () => { const s = lqSciOffRSet(t); if (s.has(b.dataset.r)) s.delete(b.dataset.r); else s.add(b.dataset.r); t.sciOffR = [...s].join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(s.size >= sciR.length ? '⚠️ 已全部取消，請至少勾選 1 個自然回數！' : ''); }));
+      $('#scir-none').addEventListener('click', () => { t.sciOffR = sciR.map(([r]) => r).join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds('⚠️ 已全部取消，請點選想考的自然回數！'); });
+      $('#scir-all').addEventListener('click', () => { t.sciOffR = ''; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); });
+      modal.querySelectorAll('#scit-list button').forEach((b) => b.addEventListener('click', () => { const s = lqSciOffTSet(t); if (s.has(b.dataset.st)) s.delete(b.dataset.st); else s.add(b.dataset.st); t.sciOffT = [...s].join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(s.size >= sciT.length ? '⚠️ 已全部取消，請至少勾選 1 種自然題型！' : ''); }));
+      $('#scit-none').addEventListener('click', () => { t.sciOffT = sciT.map(([k]) => k).join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds('⚠️ 已全部取消，請點選至少 1 種自然題型！'); });
+      $('#scit-all').addEventListener('click', () => { t.sciOffT = ''; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); });
       const count = () => { store.save(); if (store.state.view === 'state_map') render(); };
       const now = (msg = '') => { const d = tuneDef(); $('#tune-fac').hidden = !tuneCustom; $('#tune-now').innerHTML = `${msg ? `<b>${msg}</b><br>` : ''}這台的預設值：${Object.keys(R).map((k) => `${R[k][0].replace('每層怪物數量', '怪物').replace('怪物多久攻擊一次', '攻擊間隔')} ${R[k][1](d[k])}`).join('、')}。`; };
       const back = () => { Object.assign(t, tuneDef()); tuneData(store.state.persisted); $('#tune-calm').checked = t.calm; show(); kinds(); count(); };
@@ -22962,10 +23072,14 @@ function bootApp() {
       $('#tune-fac').addEventListener('click', () => { tuneSetDefault(null); back(); now('✔ 已改回原廠設定'); });
       show(); now(); kinds();
       modal.parentElement._ssmCanClose = () => {
-        if (lqOffSet(t).size >= LQ_MENU.length) {
+        const sub = t.subject === 'sci' ? 'sci' : 'zh';
+        const bad = sub === 'sci'
+          ? (lqSciOffRSet(t).size >= sciR.length ? '⚠️ 請至少保留 1 個自然回數再關閉設定！' : (lqSciOffTSet(t).size >= sciT.length ? '⚠️ 請至少保留 1 種自然題型再關閉設定！' : ''))
+          : (lqZhOffFSet(t).size >= ZH_LESSONS.length ? '⚠️ 請至少保留 1 個國語課次再關閉設定！' : (lqOffSet(t).size >= LQ_MENU.length ? '⚠️ 請至少保留 1 種國語題型再關閉設定！' : ''));
+        if (bad) {
           gameAudio.playWarning();
           modal.querySelector('.set-tabs button[data-go="kinds"]')?.click();
-          kinds('⚠️ 請至少保留 1 種題型再關閉設定！');
+          kinds(bad);
           return false;
         }
         return true;
@@ -22975,7 +23089,7 @@ function bootApp() {
     const cm = $('#tune-calm'); cm.checked = Boolean(t.calm); cm.addEventListener('change', () => { t.calm = cm.checked; store.save(); });
     // 存檔頁：不常用的三塊先收起來
     modal.querySelectorAll('.ssm-section[data-tab="save"]:not(.slot-panel)').forEach((s) => { const h = s.querySelector('h3'); if (!h) return; s.classList.add('fold'); const b = document.createElement('button'); b.type = 'button'; b.className = 'fold-btn'; b.textContent = h.textContent; b.setAttribute('aria-expanded', 'false'); h.replaceWith(b); b.addEventListener('click', () => b.setAttribute('aria-expanded', String(!s.classList.toggle('fold')))); });
-    const tabs = [['sound', '聲音'], ...(IS_ADMIN ? [['game', '遊戲'], ['kinds', '題型']] : []), ['save', '存檔']];
+    const tabs = [['sound', '聲音'], ...(IS_ADMIN ? [['game', '遊戲'], ['kinds', '考題']] : []), ['save', '存檔']];
     const nav = document.createElement('div'); nav.className = 'set-tabs'; nav.setAttribute('role', 'tablist'); nav.innerHTML = tabs.map(([k, n]) => `<button type="button" role="tab" data-go="${k}">${n}</button>`).join(''); modal.querySelector('.ssm-head').after(nav);
     const go = (k) => { setTab = k; nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.go === k))); modal.querySelectorAll(':scope > [data-tab]').forEach((e) => { e.hidden = e.dataset.tab !== k; }); modal.scrollTop = 0; };
     nav.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { gameAudio.playClick(); go(b.dataset.go); })); go(tabs.some(([k]) => k === setTab) ? setTab : 'sound');
@@ -23152,12 +23266,14 @@ function bootApp() {
       // 題目全部隨機，每次進入戰鬥都換新題；一般怪物、小頭目和大魔王的題數在「遊戲調整」設定
       const spq = store.ensureStageProgress(activeStage.id); const tn = tuneData(store.state.persisted); spq.qi = spq.qi || {};
       const qTotal = baseEnc.isBoss ? 1 : (baseEnc.isFloorBoss ? (baseEnc.bossRank === 1 ? tn.midQ : tn.bossQ) : tn.mobQ);
-      const essay = lqOff.size === 0 && (baseEnc.isBoss || (baseEnc.isFloorBoss && (baseEnc.bossRank === 2 || String(baseEnc.id).endsWith('-1'))));
+      const customScope = lqSubject === 'sci' || lqOff.size > 0 || lqZhOffF.size > 0;
+      const essay = !customScope && (baseEnc.isBoss || (baseEnc.isFloorBoss && (baseEnc.bossRank === 2 || String(baseEnc.id).endsWith('-1'))));
       if (store.state.view !== lastView) lqDrop(store.state.persisted, spq, baseEnc.id);
-      const nq = qTotal - (essay ? 1 : 0); const readIdx = baseEnc.isFloorBoss && !baseEnc.isBoss && nq > 0 && lqOn('read') ? Math.min(1, nq - 1) : -1;
+      const nq = qTotal - (essay ? 1 : 0); const readIdx = !customScope && baseEnc.isFloorBoss && !baseEnc.isBoss && nq > 0 && lqOn('read') ? Math.min(1, nq - 1) : -1;
+      const battleKn = lqSubject === 'sci' ? [] : lqActiveZhFloors(activeStage.floor).flatMap((fl) => floorKnowledge(fullEnc, fl));
       const quizAt = (i) => {
         if (essay && i >= qTotal - 1) return null;
-        const q = lqAssign(store.state.persisted, spq, activeStage.floor, i ? `${baseEnc.id}#${i + 1}` : baseEnc.id, floorKnowledge(fullEnc, activeStage.floor), i === readIdx); store.save(); return q;
+        const q = lqAssign(store.state.persisted, spq, activeStage.floor, i ? `${baseEnc.id}#${i + 1}` : baseEnc.id, battleKn, i === readIdx); store.save(); return q;
       };
       const qStart = Math.min(qTotal - 1, spq.qi[baseEnc.id] || 0); const quiz = quizAt(qStart);
       if (quiz) store.save();
