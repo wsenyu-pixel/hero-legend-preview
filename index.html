@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.8</title>
+  <title>《勇者傳說》— v2.8.9</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -567,17 +567,38 @@ button, input, textarea {
   border-radius: 12px;
   border: 2px dashed rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+}
+
+.party-slot.clickable {
+  cursor: pointer;
+  border-style: solid;
+  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.65);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.party-slot.clickable:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
 }
 
 .party-slot.active {
   border-style: solid;
   border-color: var(--accent);
-  background: rgba(250, 204, 21, 0.12);
+  background: rgba(250, 204, 21, 0.16);
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+}
+
+.party-slot.empty {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .ps-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   overflow: hidden;
   display: grid;
@@ -590,10 +611,63 @@ button, input, textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
 }
 
-.party-slot strong { font-size: 12px; }
-.party-slot small { font-size: 10px; color: var(--text-sub); }
+.party-slot strong { font-size: 13px; }
+.party-slot small { font-size: 11px; color: var(--text-sub); }
+
+.hero-showcase {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+  border: 2px solid rgba(250, 204, 21, 0.45);
+}
+.hs-portrait {
+  width: 104px;
+  height: 126px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.9));
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+}
+.hs-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.hs-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hs-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+.hs-meta h3 { margin: 2px 0 0; font-size: 17px; color: #fff; }
+.hs-sub { font-size: 12px; color: #cbd5e1; }
+.hs-skill { font-size: 12px; color: #7dd3fc; font-weight: 700; }
+.hs-weap { font-size: 11px; color: #94a3b8; }
+.state-node.active-sub {
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.7), 0 8px 20px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%) scale(1.06);
+}
 
 /* ===== 第二層：州內 2.5D 自由探索大場景 ===== */
 .overworld-shell {
@@ -3473,8 +3547,14 @@ html, body, #app, .app-shell, .app-main {
 .fp-gems i, .fp-gem { font-style: normal; color: #cbb48a; }
 .fp-gems i.on, .fp-gem.on { color: #0ea5b7; }
 .fp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.fp-card { position: relative; border: 3px solid #e4cf9f; border-radius: 16px; overflow: hidden; background: #fff; padding: 0 0 10px; text-align: center; color: #3b2a14; display: flex; flex-direction: column; gap: 2px; }
+.fp-grid.fp-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.fp-sub-tabs { display: inline-flex; gap: 6px; margin-left: 10px; }
+.fp-sub-tab { padding: 4px 12px; border-radius: 999px; border: 2px solid #d6be8d; background: #fff; color: #5b4322; font-size: 14px; font-weight: 800; cursor: pointer; }
+.fp-sub-tab.on { background: #ea580c; border-color: #c2410c; color: #fff; }
+.fp-card { position: relative; border: 3px solid #e4cf9f; border-radius: 16px; overflow: hidden; background: #fff; padding: 0 0 10px; text-align: center; color: #3b2a14; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
 .fp-card.cur { border-color: #ea580c; }
+.fp-card.locked { opacity: 0.68; filter: grayscale(0.75); border-style: dashed; border-color: #b5a489; cursor: not-allowed; }
+.fp-card.locked .fp-lock-tag { position: absolute; left: 10px; top: 10px; background: rgba(15, 23, 42, 0.85); color: #fde68a; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
 .fp-card img { width: 100%; height: 104px; object-fit: cover; margin-bottom: 6px; }
 .fp-card b { font-size: 14px; color: #9a5b13; }
 .fp-card strong { font-size: 18px; }
@@ -3965,7 +4045,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.8';
+const APP_VERSION = 'v2.8.9';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -4136,11 +4216,12 @@ function normalizeZhuyin(str) {
 /* ==== src/core/heroes.js ==== */
 // 6 位可選勇者職業陣容（垂直切片採單人上陣；預留未來多科目夥伴槽位）
 // 前 4 位預設開放；後 2 位依不計分冒險里程碑解鎖（累計討伐數 / 收復州數）
+const SUBJECT_HERO = { zh: 'phoenix_valkyrie', sci: 'flame_knight' };
 const FUTURE_PARTY_SLOTS = [
-  { id: 'slot-zh', subject: '國語', label: '主將', icon: '📖', status: 'active' },
-  { id: 'slot-math', subject: '數學', label: '待加入', icon: '📐', status: 'locked' },
-  { id: 'slot-sci', subject: '自然', label: '待加入', icon: '🔬', status: 'locked' },
-  { id: 'slot-soc', subject: '社會', label: '待加入', icon: '🧭', status: 'locked' },
+  { id: 'slot-zh', sub: 'zh', subject: '國語', heroId: 'phoenix_valkyrie', label: '鳳羽仙姬', icon: '📖', status: 'active' },
+  { id: 'slot-sci', sub: 'sci', subject: '自然', heroId: 'flame_knight', label: '青雲劍仙', icon: '🔬', status: 'active' },
+  { id: 'slot-math', sub: null, subject: '數學', heroId: null, label: '待加入', icon: '📐', status: 'locked' },
+  { id: 'slot-soc', sub: null, subject: '社會', heroId: null, label: '待加入', icon: '🧭', status: 'locked' },
 ];
 const HEROES = [
   {
@@ -4234,11 +4315,7 @@ const HEROES = [
     attackName: '鳳凰火翼雙連擊',
     fxType: 'phoenix_burst',
     maxHp: 100,
-    unlockRule: {
-      type: 'defeats',
-      minDefeats: 8,
-      label: '累計討伐 8 隻怪物解鎖',
-    },
+    unlockRule: { type: 'default', label: '國語科專屬主角' },
     quotes: {
       start: '鳳凰金甲閃耀！挑戰整座荒島王國州！',
       hit: '燃燒吧，鳳凰之翼！華麗重擊！',
@@ -8055,6 +8132,7 @@ function getNextStage(stageId, data = null) {
 const USA_STATES = [
   {
     id: 'state-g5s1-l12',
+    subject: 'zh',
     name: '荒島王國州',
     region: '翡翠西岸',
     lessonId: 'g5s1-l12',
@@ -8064,6 +8142,19 @@ const USA_STATES = [
     xPct: 24,
     yPct: 48,
     icon: '🏝️',
+  },
+  {
+    id: 'state-g5s1-sci',
+    subject: 'sci',
+    name: '格物學院',
+    region: '東方靈山',
+    lessonId: 'g5s1-l12',
+    gradeLabel: '五上自然・單元 3～4',
+    subtitle: '力與運動（第 22～26 回）',
+    unlocked: true,
+    xPct: 68,
+    yPct: 44,
+    icon: '⚗️',
   },
   {
     id: 'state-future-1',
@@ -8726,6 +8817,7 @@ function buildStageIsoMap(stageConfig = {}) {
  * 例：`荒島王國・港鎮字音草徑 - 1F`
  */
 function getStageZoneLabel(stageConfig) {
+  if (typeof lqSubject !== 'undefined' && lqSubject === 'sci') return '2F　第四單元・力與運動';
   if (!stageConfig) return '荒島王國・港鎮草徑 - 1F';
   const rawZone = String(stageConfig.zoneName || '荒島王國').split('・')[0].trim() || '荒島王國';
   const floorNum = stageConfig.floor || 1;
@@ -17028,27 +17120,32 @@ function renderContinentView(container, opts) {
     encounters,
     activeStageLabel = '1F 港鎮字音草徑',
     onSelectHero,
+    onSelectSubject,
     onEnterState,
     onOpenInventory,
     onOpenParent,
   } = opts;
 
   const stats = store.state.persisted.stats || {};
-  const selectedHeroId = store.state.persisted.selectedHeroId;
-  const activeHero = HEROES.find((h) => h.id === selectedHeroId) || HEROES[0];
+  const isSci = lqSubject === 'sci';
+  const activeHeroId = SUBJECT_HERO[isSci ? 'sci' : 'zh'];
+  const activeHero = HEROES.find((h) => h.id === activeHeroId) || HEROES[0];
   const lv = store.state.persisted.level || 1;
 
   const l12Prog = store.ensureProgress(encounters.lessonId);
   const isCleared = Boolean(l12Prog.cleared);
+  const sciClears = store.state.persisted.sciClears || 0;
 
   container.innerHTML = `
     <div class="continent-shell">
       <section class="continent-map-panel">
         <div class="cm-header">
           <div>
-            <span class="cm-tpl-chip">康軒五上國語・第七課到第十二課</span>
+            <span class="cm-tpl-chip">${isSci ? '康軒五上自然・單元 3～4（力與運動已開放）' : '康軒五上國語・第七課到第十二課'}</span>
             <h1 class="cm-title">勇者傳說・大陸總圖</h1>
-            <p class="cm-sub">每一座區域都是一段奇幻試煉！從「荒島王國」踏出第一步，隨著冒險逐步解鎖未知領域。</p>
+            <p class="cm-sub">${isSci
+              ? '目前科目：自然科（主角：青雲劍仙・凌風）。點選「格物學院」或下方按鈕即可進入自然單元挑戰！'
+              : '目前科目：國語科（主角：鳳羽仙姬・若蘭）。點選「荒島王國」或右側科目即可切換冒險！'}</p>
           </div>
           <div class="cm-header-btns">
             <button type="button" class="btn-secondary cm-parent-btn" id="cm-open-inv">🎒 裝備/背包</button>
@@ -17060,20 +17157,23 @@ function renderContinentView(container, opts) {
           <img src="${assets.world_usa_fantasy || ''}" alt="奇幻大陸地圖" class="cm-map-bg" />
 
           ${USA_STATES.filter((st) => st.unlocked).map((st) => {
-            const stateTag = st.unlocked
-              ? (isCleared ? '👑 已收復' : `⚔️ ${activeStageLabel}`)
-              : '🌫️ 迷霧中';
+            const stSub = st.subject === 'sci' ? 'sci' : 'zh';
+            const isNodeActive = stSub === (isSci ? 'sci' : 'zh');
+            const stateTag = stSub === 'sci'
+              ? (sciClears ? `👑 已通關 ${sciClears} 次` : '🔬 自然・2 層樓')
+              : (isCleared ? '👑 已收復' : `📘 國語・${activeStageLabel}`);
             return `
               <button
                 type="button"
-                class="state-node ${st.unlocked ? 'unlocked' : 'locked'} ${st.unlocked && isCleared ? 'cleared' : ''}"
+                class="state-node unlocked ${isNodeActive ? 'active-sub' : ''} ${stSub === 'zh' && isCleared ? 'cleared' : ''}"
                 style="left:${st.xPct}%;top:${st.yPct}%;"
                 data-state-id="${st.id}"
-                data-unlocked="${st.unlocked ? '1' : '0'}"
+                data-subject="${stSub}"
+                data-unlocked="1"
                 title="${cvEscHtml(st.name)}（${cvEscHtml(st.gradeLabel)}）"
               >
                 <span class="sn-pin">${st.icon}</span>
-                <span class="sn-name">${cvEscHtml(st.unlocked ? st.name.replace(/州$/, '') : st.name)}</span>
+                <span class="sn-name">${cvEscHtml(st.name.replace(/州$/, ''))}</span>
                 <span class="sn-badge">${cvEscHtml(stateTag)}</span>
               </button>
             `;
@@ -17082,62 +17182,62 @@ function renderContinentView(container, opts) {
 
         <div class="cm-bottom-bar">
           <div class="cm-state-brief">
-            <strong>📍 目前區域：荒島王國</strong>
-            <span>康軒 5 上國語第七課到第十二課・${isCleared ? '👑 已收復（可隨時重遊）' : `⚔️ 探險進行中・目前抵達 ${cvEscHtml(activeStageLabel)}`}</span>
+            <strong>📍 目前區域：${isSci ? '格物學院（自然科）' : '荒島王國（國語科）'}</strong>
+            <span>${isSci
+              ? '五上自然・第四單元〈力與運動〉已開放'
+              : `五上國語・${isCleared ? '👑 已收復' : `目前抵達 ${cvEscHtml(activeStageLabel)}`}`}</span>
           </div>
           <button type="button" class="btn-secondary cm-enter-btn" id="cm-pick-floor">選關卡</button>
           <button type="button" class="btn-primary cm-enter-btn" id="cm-enter-state">
-            🚀 ${isCleared ? '重遊荒島王國' : '繼續冒險旅程'}
+            🚀 ${isSci ? '進入第四單元' : (isCleared ? '重遊荒島王國' : '繼續冒險旅程')}
           </button>
         </div>
         <div class="cm-toast hidden" id="cm-toast"></div>
       </section>
 
       <aside class="continent-side-panel">
-        <div class="side-card">
+        <div class="side-card party-slots-card">
           <div class="side-card-head">
-            <h2>🛡️ 選擇出戰勇者（Lv.${lv}）</h2>
-            <span>討伐 ${stats.totalDefeats || 0} 怪・收復 ${stats.clearedStates || 0} 域</span>
+            <h2>📚 選擇冒險科目</h2>
+            <span>點選科目自動切換主角</span>
           </div>
-          <div class="hero-grid-v2">
-            ${HEROES.map((h) => {
-              const progInfo = getHeroUnlockProgress(h, stats);
-              const selected = h.id === activeHero.id;
+          <div class="party-slots-row">
+            ${FUTURE_PARTY_SLOTS.map((slot) => {
+              const unlocked = slot.status === 'active' && slot.sub;
+              const selected = unlocked && slot.sub === (isSci ? 'sci' : 'zh');
+              const h = slot.heroId ? HEROES.find((x) => x.id === slot.heroId) : null;
               return `
                 <button
                   type="button"
-                  class="hero-tile ${selected ? 'active' : ''} ${progInfo.unlocked ? '' : 'locked'}"
-                  data-hero-id="${h.id}"
+                  class="party-slot ${unlocked ? 'clickable' : 'empty'} ${selected ? 'active' : ''}"
+                  data-slot-sub="${slot.sub || ''}"
+                  data-slot-name="${cvEscHtml(slot.subject)}"
                 >
-                  <div class="ht-img-wrap">
-                    <img src="${assets[h.assetKey] || ''}" alt="${cvEscHtml(h.name)}" />
-                    ${progInfo.unlocked ? '' : '<span class="ht-lock">🔒</span>'}
-                  </div>
-                  <div class="ht-info">
-                    <strong>${cvEscHtml(h.job)}</strong>
-                    <span class="ht-skill">${cvEscHtml(h.attackName)}</span>
-                    <span class="ht-weap">專屬 ${HW_USE[h.id].own.map(hwName).join('、')}</span>
-                    <span class="ht-status">${progInfo.unlocked ? (selected ? '✓ 出戰中' : '點擊切換') : cvEscHtml(progInfo.label)}</span>
-                  </div>
+                  <span class="ps-icon">${h ? `<img src="${assets[h.assetKey] || ''}" alt="${cvEscHtml(h.job)}" />` : slot.icon}</span>
+                  <strong>${cvEscHtml(slot.subject)}</strong>
+                  <small>${unlocked ? (selected ? '✓ 冒險中' : cvEscHtml(slot.label)) : '待加入'}</small>
                 </button>
               `;
             }).join('')}
           </div>
         </div>
 
-        <div class="side-card party-slots-card">
+        <div class="side-card">
           <div class="side-card-head">
-            <h2>👥 未來冒險夥伴槽位</h2>
-            <span>擴充其他科目時加入</span>
+            <h2>🛡️ 本科固定主角（Lv.${lv}）</h2>
+            <span>討伐 ${stats.totalDefeats || 0} 怪・收復 ${stats.clearedStates || 0} 域</span>
           </div>
-          <div class="party-slots-row">
-            ${FUTURE_PARTY_SLOTS.map((slot) => `
-              <div class="party-slot ${slot.status === 'active' ? 'active' : 'empty'}">
-                <span class="ps-icon">${slot.status === 'active' ? `<img src="${assets[activeHero.assetKey] || ''}" alt="主將" />` : slot.icon}</span>
-                <strong>${cvEscHtml(slot.subject)}</strong>
-                <small>${slot.status === 'active' ? cvEscHtml(activeHero.job) : '待加入'}</small>
-              </div>
-            `).join('')}
+          <div class="hero-showcase">
+            <div class="hs-portrait">
+              <img src="${assets[activeHero.assetKey] || ''}" alt="${cvEscHtml(activeHero.name)}" />
+            </div>
+            <div class="hs-meta">
+              <span class="hs-badge">${isSci ? '🔬 自然科專屬主角' : '📘 國語科專屬主角'}</span>
+              <h3>${cvEscHtml(activeHero.name)}</h3>
+              <span class="hs-sub">${cvEscHtml(activeHero.title)}</span>
+              <span class="hs-skill">絕招：${cvEscHtml(activeHero.attackName)}</span>
+              <span class="hs-weap">專屬武器：${HW_USE[activeHero.id].own.map(hwName).join('、')}</span>
+            </div>
           </div>
         </div>
       </aside>
@@ -17156,12 +17256,27 @@ function renderContinentView(container, opts) {
     btn.addEventListener('click', () => {
       if (btn.dataset.unlocked === '1') {
         gameAudio.playClick();
-        onEnterState('g5s1-l12');
+        const sub = btn.dataset.subject === 'sci' ? 'sci' : 'zh';
+        if (onSelectSubject) onSelectSubject(sub, true);
+        else onEnterState('g5s1-l12');
       } else {
         gameAudio.playWarning();
         const st = USA_STATES.find((s) => s.id === btn.dataset.stateId);
         showContinentToast(`🌫️ 「${st?.name || '此區域'}」尚未解鎖：${st?.subtitle || '後續冒險篇章敬請期待！'}`);
       }
+    });
+  });
+
+  container.querySelectorAll('.party-slot').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sub = btn.dataset.slotSub;
+      if (!sub) {
+        gameAudio.playWarning();
+        showContinentToast(`🔒 「${btn.dataset.slotName || '此科目'}」尚未開放，敬請期待！`);
+        return;
+      }
+      gameAudio.playClick();
+      onSelectSubject?.(sub, false);
     });
   });
 
@@ -17174,21 +17289,6 @@ function renderContinentView(container, opts) {
   container.querySelector('#cm-open-parent').addEventListener('click', () => {
     gameAudio.playClick();
     onOpenParent();
-  });
-
-  container.querySelectorAll('.hero-tile').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const hid = btn.dataset.heroId;
-      const heroObj = HEROES.find((h) => h.id === hid);
-      if (!heroObj) return;
-      if (!isHeroUnlocked(heroObj, stats)) {
-        gameAudio.playWarning();
-        showContinentToast(`🔒 尚未解鎖「${heroObj.name}」：${heroObj.unlockRule.label}`);
-        return;
-      }
-      gameAudio.playClick();
-      onSelectHero(hid);
-    });
   });
 }
 
@@ -21692,7 +21792,7 @@ function tuneSyncLq(t) {
   lqSciOffT = lqSciOffTSet(t);
 }
 function tuneData(p) {
-  const t = (p.tune = p.tune || {}); if (!IS_ADMIN) { const c = CFG.tune || {}; TUNE_KEYS.forEach((k) => { if (k === 'calm') { if (!tuneOk(k, t[k])) t[k] = false; } else t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; }); TUNE.speed = t.speed; tuneSyncLq(t); return t; } const d = tuneDef(); const fresh = tuneCustom?.at && t.defAt !== tuneCustom.at;
+  const t = (p.tune = p.tune || {}); if (!IS_ADMIN) { const c = CFG.tune || {}; TUNE_KEYS.forEach((k) => { if (k === 'calm') { if (!tuneOk(k, t[k])) t[k] = false; } else if (k === 'subject' || k === 'sciOffR') { if (!tuneOk(k, t[k])) t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; } else t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; }); TUNE.speed = t.speed; tuneSyncLq(t); return t; } const d = tuneDef(); const fresh = tuneCustom?.at && t.defAt !== tuneCustom.at;
   TUNE_KEYS.forEach((k) => { if (fresh || !tuneOk(k, t[k])) t[k] = d[k]; }); if (fresh) t.defAt = tuneCustom.at;
   if (!t.speed) t.speed = d.speed; if (!t.count) t.count = d.count; if (!t.mobQ) t.mobQ = d.mobQ; TUNE.speed = t.speed; tuneSyncLq(t); return t;
 }
@@ -22686,6 +22786,34 @@ function bootApp() {
       return { ...m, spriteKind: kind, name, shiny, sizeKind, bossScale: sizeKind === 'big' ? 1.35 : (sizeKind === 'small' ? 0.76 : undefined) };
     }) };
   }
+  function applySubject(sub, openPicker = false) {
+    const next = sub === 'sci' ? 'sci' : 'zh';
+    const p = store.state.persisted;
+    const t = tuneData(p);
+    t.subject = next;
+    tuneData(p);
+    const fixedHero = SUBJECT_HERO[next];
+    if (fixedHero && p.selectedHeroId !== fixedHero) {
+      p.selectedHeroId = fixedHero;
+      hwFit(p);
+    }
+    store.save();
+    render();
+    if (openPicker) openFloorPicker();
+  }
+  function sciScopeSummary() {
+    const bank = window.HERO_LEGEND_SCI_BANK || [];
+    const rounds = window.HERO_LEGEND_SCI_ROUNDS || [];
+    const t = tuneData(store.state.persisted);
+    const offR = lqSciOffRSet(t);
+    const offT = lqSciOffTSet(t);
+    const onR = rounds.filter(([r]) => !offR.has(r));
+    const qCnt = bank.filter((q) => !offR.has(q.round) && !offT.has(q.type)).length;
+    const label = onR.length === rounds.length
+      ? '第 22～26 回'
+      : (onR.length ? onR.map(([r]) => `第 ${r.slice(1)} 回`).join('、') : '第 22～26 回');
+    return { label, qCnt, rCnt: onR.length };
+  }
   // 換關卡：怪物恢復、題目重抽
   function enterFloor(sid) {
     const all = getZoneStages(store.state.activeLessonId);
@@ -22695,33 +22823,80 @@ function bootApp() {
     freshDeck(st);
     store.state.view = 'state_map';
     render();
-    showBigNotice({ kind: 'wave', title: st.label.replace(/^\dF\s*/, ''), text: `${tuneData(store.state.persisted).count} 隻怪物。每打倒 3 隻玩一次小遊戲。走完整張地圖，3 隻小頭目和大魔王就會出現！` });
+    const isSci = lqSubject === 'sci';
+    const title = isSci ? '第四單元・力與運動' : st.label.replace(/^\dF\s*/, '');
+    showBigNotice({ kind: 'wave', title, text: `${tuneData(store.state.persisted).count} 隻怪物。每打倒 3 隻玩一次小遊戲。走完整張地圖，3 隻小頭目和大魔王就會出現！` });
   }
   function openFloorPicker() {
     document.querySelector('.fp-back')?.remove();
     const cur = store.state.view === 'state_map' ? activeStageId : null;
     const prog = store.ensureProgress(store.state.activeLessonId);
+    const isSci = lqSubject === 'sci';
     const gems = lessonGems();
+    const sciClears = store.state.persisted.sciClears || 0;
     const back = document.createElement('div');
     back.className = 'fp-back';
-    back.innerHTML = `<div class="fp-box" role="dialog" aria-modal="true" aria-label="選擇關卡">
-      <div class="hzp-head"><strong>想挑戰哪一課？</strong><span class="fp-gems">${[1, 2, 3, 4, 5, 6].map((n) => `<i class="${n <= gems ? 'on' : ''}">◆</i>`).join('')} 課文寶石 ${gems}／6</span><button type="button" class="hzp-x" aria-label="關閉">✕</button></div>
-      <div class="fp-grid">${getZoneStages(store.state.activeLessonId).map((s) => {
-    const sp = store.state.persisted.stageProgress[s.id] || {};
-    const down = (sp.deck || []).slice(0, tuneData(store.state.persisted).count).filter((id) => prog.monsterStatus[id] === 'defeated').length;
-    const here = s.id === activeStageId && down > 0 && !sp.finished;
-    return `<button type="button" class="fp-card ${s.id === cur ? 'cur' : ''}" data-sid="${s.id}" data-keep="${here ? 1 : 0}">
-        <img src="${assets[`bbg_${s.floor}f`] || ''}" alt="" />
-        <span class="fp-gem ${sp.clears ? 'on' : ''}">◆</span>
-        <b>${s.floor}F　${s.lessonNo}<i class="fp-lv ${(store.state.persisted.level || 1) >= W6_FLOOR_LV[s.floor - 1] ? 'ok' : ''}">建議 Lv.${W6_FLOOR_LV[s.floor - 1]}</i></b><strong>${s.lessonTitle}</strong>
-        <small>${here ? `打到一半：${down}／${tuneData(store.state.persisted).count}，按這裡繼續` : (sp.clears ? `已打倒大魔王 ${sp.clears} 次` : '還沒打倒大魔王')}</small></button>`;
-  }).join('')}</div>
-      <p class="fp-note">每一層都可以直接挑戰。換到別層以後，原本那層的怪物會全部回來，題目也會重新出。</p></div>`;
+    const subTabs = `<span class="fp-sub-tabs">
+      <button type="button" class="fp-sub-tab ${!isSci ? 'on' : ''}" data-fpsub="zh">📘 國語</button>
+      <button type="button" class="fp-sub-tab ${isSci ? 'on' : ''}" data-fpsub="sci">🔬 自然</button>
+    </span>`;
+    let bodyHtml = '';
+    if (isSci) {
+      const s2 = getZoneStages(store.state.activeLessonId).find((s) => s.floor === 2) || getZoneStages(store.state.activeLessonId)[0];
+      const sp2 = store.state.persisted.stageProgress[s2.id] || {};
+      const down2 = (sp2.deck || []).slice(0, tuneData(store.state.persisted).count).filter((id) => prog.monsterStatus[id] === 'defeated').length;
+      const here2 = s2.id === activeStageId && store.state.view === 'state_map' && down2 > 0 && !sp2.finished;
+      const sc = sciScopeSummary();
+      bodyHtml = `
+        <div class="hzp-head"><strong>想挑戰哪一個自然單元？</strong>${subTabs}<span class="fp-gems"><i class="${sciClears ? 'on' : ''}">◆</i> 自然寶石 ${sciClears ? 1 : 0}／2</span><button type="button" class="hzp-x" aria-label="關閉">✕</button></div>
+        <div class="fp-grid fp-grid-2">
+          <button type="button" class="fp-card locked" data-locked="1">
+            <img src="${assets.bbg_1f || ''}" alt="" />
+            <span class="fp-lock-tag">🔒 尚未開放</span>
+            <b>1F　第三單元</b><strong>水溶液</strong>
+            <small>第 16～21 回・資料尚未上傳，先鎖定</small>
+          </button>
+          <button type="button" class="fp-card ${s2.id === cur ? 'cur' : ''}" data-sid="${s2.id}" data-keep="${here2 ? 1 : 0}">
+            <img src="${assets.bbg_2f || ''}" alt="" />
+            <span class="fp-gem ${sciClears ? 'on' : ''}">◆</span>
+            <b>2F　第四單元</b><strong>力與運動</strong>
+            <small>${sc.label}（共 ${sc.qCnt} 題）${here2 ? `・進行中 ${down2}／${tuneData(store.state.persisted).count}` : (sciClears ? `・已通關 ${sciClears} 次` : '・點擊進入挑戰')}</small>
+          </button>
+        </div>
+        <p class="fp-note">自然科主角為「青雲劍仙・凌風」。目前開放 2F 第四單元〈力與運動〉；若要只考特定幾回（第 22～26 回），可在右上角「⚙️ 設定 → 考題」勾選。</p>`;
+    } else {
+      bodyHtml = `
+        <div class="hzp-head"><strong>想挑戰哪一課？</strong>${subTabs}<span class="fp-gems">${[1, 2, 3, 4, 5, 6].map((n) => `<i class="${n <= gems ? 'on' : ''}">◆</i>`).join('')} 課文寶石 ${gems}／6</span><button type="button" class="hzp-x" aria-label="關閉">✕</button></div>
+        <div class="fp-grid">${getZoneStages(store.state.activeLessonId).map((s) => {
+          const sp = store.state.persisted.stageProgress[s.id] || {};
+          const down = (sp.deck || []).slice(0, tuneData(store.state.persisted).count).filter((id) => prog.monsterStatus[id] === 'defeated').length;
+          const here = s.id === activeStageId && down > 0 && !sp.finished;
+          return `<button type="button" class="fp-card ${s.id === cur ? 'cur' : ''}" data-sid="${s.id}" data-keep="${here ? 1 : 0}">
+              <img src="${assets[`bbg_${s.floor}f`] || ''}" alt="" />
+              <span class="fp-gem ${sp.clears ? 'on' : ''}">◆</span>
+              <b>${s.floor}F　${s.lessonNo}<i class="fp-lv ${(store.state.persisted.level || 1) >= W6_FLOOR_LV[s.floor - 1] ? 'ok' : ''}">建議 Lv.${W6_FLOOR_LV[s.floor - 1]}</i></b><strong>${s.lessonTitle}</strong>
+              <small>${here ? `打到一半：${down}／${tuneData(store.state.persisted).count}，按這裡繼續` : (sp.clears ? `已打倒大魔王 ${sp.clears} 次` : '還沒打倒大魔王')}</small></button>`;
+        }).join('')}</div>
+        <p class="fp-note">國語科主角為「鳳羽仙姬・若蘭」。每一層都可以直接挑戰；換到別層以後，原本那層的怪物會全部回來，題目也會重新出。</p>`;
+    }
+    back.innerHTML = `<div class="fp-box" role="dialog" aria-modal="true" aria-label="選擇關卡">${bodyHtml}</div>`;
     document.body.appendChild(back);
     const close = () => back.remove();
     back.querySelector('.hzp-x').addEventListener('click', close);
     back.addEventListener('click', (e) => { if (e.target === back) close(); });
+    back.querySelectorAll('.fp-sub-tab').forEach((b) => b.addEventListener('click', () => {
+      const targetSub = b.dataset.fpsub === 'sci' ? 'sci' : 'zh';
+      if (targetSub === (isSci ? 'sci' : 'zh')) return;
+      gameAudio.playClick();
+      close();
+      applySubject(targetSub, true);
+    }));
     back.querySelectorAll('.fp-card').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.locked === '1') {
+        gameAudio.playWarning();
+        showBigNotice({ kind: 'wave', title: '第三單元・水溶液（尚未開放）', text: '第 16～21 回題庫尚未上傳，請先點右邊的 2F 第四單元〈力與運動〉開始挑戰！' });
+        return;
+      }
       gameAudio.playClick();
       close();
       if (b.dataset.keep === '1') {
@@ -22765,12 +22940,18 @@ function bootApp() {
       const before = lessonGems();
       let gemText = '';
       if (enc.bossRank === 2) {
-        sp.clears = (sp.clears || 0) + 1;
         sp.finished = true;
         sp.chestOpened = false;
-        const gems = lessonGems();
-        p.stats.gems = Math.max(p.stats.gems || 0, gems);
-        if (gems > before) gemText = `得到「${stage.lessonNo}」的課文寶石（${gems}／6）！之後的寶物會更強。`;
+        if (lqSubject === 'sci') {
+          const had = p.sciClears || 0;
+          p.sciClears = had + 1;
+          if (!had) gemText = '得到「第四單元・力與運動」的自然寶石！';
+        } else {
+          sp.clears = (sp.clears || 0) + 1;
+          const gems = lessonGems();
+          p.stats.gems = Math.max(p.stats.gems || 0, gems);
+          if (gems > before) gemText = `得到「${stage.lessonNo}」的課文寶石（${gems}／6）！之後的寶物會更強。`;
+        }
       }
       const sum = enc.bossRank === 2 ? `這一層打倒 ${down}／${minions.length} 隻怪物、${midDown}／${mids.length} 隻小頭目，答對 ${sp.right || 0} 題。${down < minions.length ? '剩下的怪物還在，打倒牠們可以拿到更多金幣。' : '小怪全部打倒，太厲害了！'}` : '';
       p.pendingReward = { rank: enc.bossRank, boss: enc.name, gemText, sum, items: rollBossChoices(enc.bossRank, before) };
@@ -23048,7 +23229,7 @@ function bootApp() {
             : `${msg ? `<b>${msg}</b><br>` : ''}目前【國語科・${scopeTxt}】共有 <b>${n} 題</b>可以抽（${ordTxt}，全部考完才重考錯題）。下一題開始生效。`;
         }
       };
-      modal.querySelectorAll('#sub-row button').forEach((b) => b.addEventListener('click', () => { t.subject = b.dataset.sub === 'sci' ? 'sci' : 'zh'; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); }));
+      modal.querySelectorAll('#sub-row button').forEach((b) => b.addEventListener('click', () => { t.subject = b.dataset.sub === 'sci' ? 'sci' : 'zh'; tuneData(store.state.persisted); const fh = SUBJECT_HERO[t.subject]; if (fh && store.state.persisted.selectedHeroId !== fh) { store.state.persisted.selectedHeroId = fh; hwFit(store.state.persisted); } store.save(); gameAudio.playClick(); kinds(); if (store.state.view === 'world' || store.state.view === 'state_map') render(); }));
       modal.querySelectorAll('#ord-row button').forEach((b) => b.addEventListener('click', () => { t.order = b.dataset.ord === 'seq' ? 'seq' : 'random'; tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(); }));
       modal.querySelectorAll('#zhf-list button').forEach((b) => b.addEventListener('click', () => { const s = lqZhOffFSet(t); const f = Number(b.dataset.f); if (s.has(f)) s.delete(f); else s.add(f); t.zhOffF = [...s].join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds(s.size >= ZH_LESSONS.length ? '⚠️ 已全部取消，請至少勾選 1 個課次！' : ''); }));
       $('#zhf-none').addEventListener('click', () => { t.zhOffF = ZH_LESSONS.map(([f]) => f).join(','); tuneData(store.state.persisted); store.save(); gameAudio.playClick(); kinds('⚠️ 已全部取消，請點選想考的課次！'); });
@@ -23124,8 +23305,8 @@ function bootApp() {
     const st = getHeroTotalStats(hero);
     const lv = p.level || 1;
     const tagLabel = store.state.view === 'world'
-      ? '奇幻大陸總圖'
-      : getStageZoneLabel(stage);
+      ? (lqSubject === 'sci' ? '格物學院・自然科' : '荒島王國・國語科')
+      : (lqSubject === 'sci' ? `自然 2F・第四單元 力與運動（${sciScopeSummary().label}）` : getStageZoneLabel(stage));
 
     return `
       <header class="topbar">
@@ -23192,8 +23373,14 @@ function bootApp() {
       store.state.persisted.lastStageId = activeStage.id;
       store.save();
     }
+    tuneData(store.state.persisted);
+    const fixedHero = SUBJECT_HERO[lqSubject === 'sci' ? 'sci' : 'zh'];
+    if (fixedHero && store.state.persisted.selectedHeroId !== fixedHero) {
+      store.state.persisted.selectedHeroId = fixedHero;
+      store.save();
+    }
     const hwNote = hwFit(store.state.persisted); if (hwNote) { store.save(); if (!store.state.waveNotice) store.state.waveNotice = { kind: 'wave', title: '換了武器', text: hwNote }; }
-    tuneData(store.state.persisted); BGM.floor = activeStage?.floor || 1;
+    BGM.floor = activeStage?.floor || 1;
     const stageEnc = dressStage(getStageEncounters(activeStage, fullEnc), activeStage);
     const unlockedStages = getUnlockedStages(lessonId);
     const hero = getHeroById(store.state.persisted.selectedHeroId);
@@ -23216,12 +23403,17 @@ function bootApp() {
         encounters: fullEnc,
         activeStageLabel: getHighestReachedStageLabel(lessonId),
         onSelectHero: (hid) => { store.setHero(hid); const note = hwFit(store.state.persisted); store.save(); render(); if (note) showBigNotice({ kind: 'wave', title: '換了武器', text: note }); },
+        onSelectSubject: (sub, openPicker) => applySubject(sub, openPicker),
         onEnterState: (lid) => {
           store.state.activeLessonId = lid;
           openFloorPicker();
         },
         onOpenInventory: toggleInventory,
-        onContinue: () => { store.state.view = 'state_map'; render(); },
+        onContinue: () => {
+          if (lqSubject === 'sci') { enterFloor('st-g5s1-l12-2f'); return; }
+          store.state.view = 'state_map';
+          render();
+        },
         onOpenParent: () => openParentReviewModal({ store, lessonId }),
       });
     } else if (store.state.view === 'state_map') {
