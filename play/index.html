@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.8.12</title>
+  <title>《勇者傳說》— v2.8.13</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4045,7 +4045,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.8.12';
+const APP_VERSION = 'v2.8.13';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -5207,7 +5207,10 @@ function rollMonsterLoot(encounter) {
 
   for (let i = 0; i < count; i += 1) {
     let rarity = 'crude';
-    if (isBoss) {
+    if (typeof lootPickRarity === 'function' && typeof store !== 'undefined' && store?.state?.persisted) {
+      HW.hero = store.state.persisted.selectedHeroId || HW.hero;
+      rarity = lootPickRarity(tuneData(store.state.persisted));
+    } else if (isBoss) {
       rarity = i === 0 ? 'legendary' : 'celestial';
     } else {
       let roll = Math.random() * 100;
@@ -5216,7 +5219,7 @@ function rollMonsterLoot(encounter) {
         if (roll < 0) { rarity = RARITY_ORDER[k]; break; }
       }
     }
-    const poolIds = DROP_ITEM_IDS.filter((id) => EQUIPMENT_CATALOG[id].rarity === rarity && EQUIPMENT_CATALOG[id].group !== 'weapon');
+    const poolIds = DROP_ITEM_IDS.filter((id) => EQUIPMENT_CATALOG[id].rarity === rarity && EQUIPMENT_CATALOG[id].group !== 'weapon' && hwCan(id));
     const poolId = poolIds[Math.floor(Math.random() * poolIds.length)];
 
     drops.push(createItemInstance(poolId));
@@ -18642,6 +18645,108 @@ function mountOverworldScene(container, opts) {
     if (walkDist(p.x - a.x, p.y - a.y) >= 14) faceTo(p.x - a.x, p.y - a.y);
   }
 
+  const OW_TIER_VFX = {
+    crude:     { c1: '#cbd5e1', c2: '#94a3b8', glow: 'rgba(148,163,184,0.45)', sc: 0.86, sparks: 4,  dual: false, shock: false },
+    common:    { c1: '#f8fafc', c2: '#cbd5e1', glow: 'rgba(226,232,240,0.65)', sc: 1.00, sparks: 6,  dual: false, shock: false },
+    fine:      { c1: '#38bdf8', c2: '#0284c7', glow: 'rgba(56,189,248,0.82)',  sc: 1.15, sparks: 9,  dual: false, shock: false },
+    exquisite: { c1: '#34d399', c2: '#fbbf24', glow: 'rgba(52,211,153,0.88)',  sc: 1.30, sparks: 12, dual: false, shock: false },
+    celestial: { c1: '#c084fc', c2: '#fbbf24', glow: 'rgba(192,132,252,0.92)', sc: 1.45, sparks: 15, dual: true,  shock: false },
+    legendary: { c1: '#fde047', c2: '#f97316', glow: 'rgba(251,191,36,0.96)',  sc: 1.65, sparks: 20, dual: true,  shock: true  },
+  };
+  let owStrike = null;
+  function startOwStrike(mon, isBoss) {
+    if (owStrike) return;
+    const eq = store.state.persisted.equipment || {};
+    const ws = eq.weaponSets?.[eq.activeWeaponSet || 1];
+    const mh = ws?.mainHand;
+    const meta = mh ? getItemMeta(mh) : null;
+    const wType = EQUIPMENT_CATALOG[mh?.itemId]?.w6 || (hero.id === 'phoenix_valkyrie' ? 'featherfan' : 'longsword');
+    const rar = normalizeRarity(meta?.rarity || 'common');
+    const mtx = mon.tx ?? (roamState[mon.id]?.tx ?? player.tx);
+    const mty = mon.ty ?? (roamState[mon.id]?.ty ?? player.ty);
+    const ps = stageMap.tileToScreen(player.tx, player.ty);
+    const ms = stageMap.tileToScreen(mtx, mty);
+    faceTo(ms.x - ps.x, ms.y - ps.y);
+    player.path = [];
+    player.targetMonster = null;
+    player.animState = 'idle';
+    gameAudio.cue('blade', 0, 0.9);
+    owStrike = { mon, isBoss, mtx, mty, t: 0, dur: 0.62, hitDone: false, wType, rar };
+  }
+  function drawOwStrike(c) {
+    if (!owStrike) return;
+    const s = owStrike;
+    const tv = OW_TIER_VFX[s.rar] || OW_TIER_VFX.common;
+    const ps = stageMap.tileToScreen(player.tx, player.ty);
+    const ms = stageMap.tileToScreen(s.mtx, s.mty);
+    const ang = Math.atan2(ms.y - ps.y, ms.x - ps.x);
+    const k = Math.max(0, Math.min(1, s.t / s.dur));
+    const flyK = Math.max(0, Math.min(1, (s.t - 0.08) / 0.30));
+    const p = 1 - (1 - flyK) ** 3;
+    const cx = ps.x + (ms.x - ps.x) * (0.28 + 0.72 * p);
+    const cy = (ps.y - 34) + ((ms.y - 34) - (ps.y - 34)) * (0.28 + 0.72 * p);
+    const al = k < 0.72 ? 1 : Math.max(0, 1 - (k - 0.72) / 0.28);
+    const isFan = ['featherfan', 'foldfan', 'umbrella'].includes(s.wType);
+    const drawArc = (ox, oy, h, dep, thin, col, glow) => {
+      const topY = oy - h * 0.5; const botY = oy + h * 0.5; const hh = h * 0.5;
+      c.save(); if (glow) { c.shadowColor = glow; c.shadowBlur = 16; }
+      c.beginPath(); c.moveTo(ox - dep * 0.75, topY);
+      c.bezierCurveTo(ox + dep * 0.52, topY + hh * 0.28, ox + dep * 0.55, botY - hh * 0.28, ox - dep * 0.68, botY);
+      c.bezierCurveTo(ox + dep * (0.52 - thin), botY - hh * 0.36, ox + dep * (0.50 - thin), topY + hh * 0.36, ox - dep * 0.75, topY);
+      c.closePath(); c.fillStyle = col; c.fill(); c.restore();
+    };
+    c.save();
+    c.globalAlpha = al;
+    if (s.t >= 0.08) {
+      c.save(); c.translate(cx, cy); c.rotate(ang);
+      const bh = 86 * tv.sc * (0.8 + 0.25 * p); const bd = bh * 0.48;
+      if (isFan) {
+        for (let r = -1; r <= 1; r += 1) {
+          c.save(); c.rotate(r * 0.24);
+          drawArc(-6, 0, bh * 0.85, bd * 0.9, 0.34, r === 0 ? tv.c1 : tv.c2, tv.glow);
+          drawArc(-2, 0, bh * 0.68, bd * 0.72, 0.18, '#ffffff');
+          c.restore();
+        }
+        for (let i = 0; i < 6; i += 1) {
+          const fa = -0.75 + (i / 5) * 1.5;
+          const fd = bd * (0.45 + p * 0.75);
+          c.save(); c.translate(Math.cos(fa) * fd, Math.sin(fa) * fd); c.rotate(fa + p * 1.4);
+          c.fillStyle = i % 2 ? tv.c1 : tv.c2;
+          c.beginPath(); c.ellipse(0, 0, 10 * tv.sc, 3.5 * tv.sc, 0, 0, 7); c.fill();
+          c.restore();
+        }
+      } else {
+        if (tv.dual) {
+          drawArc(-14, 3, bh * 0.90, bd * 0.90, 0.34, tv.c2, tv.glow);
+          drawArc(-11, 3, bh * 0.82, bd * 0.82, 0.18, '#fef08a');
+        }
+        drawArc(0, 0, bh * 1.06, bd * 1.06, 0.42, '#0f172a', tv.glow);
+        drawArc(3, 0, bh, bd, 0.34, tv.c1, tv.glow);
+        drawArc(6, 0, bh * 0.86, bd * 0.86, 0.18, '#ffffff');
+      }
+      c.restore();
+    }
+    if (s.t >= 0.24) {
+      const ik = Math.max(0, Math.min(1, (s.t - 0.24) / 0.36));
+      const ip = 1 - (1 - ik) ** 3;
+      c.save(); c.globalAlpha = 1 - ik; c.translate(ms.x, ms.y - 26);
+      for (let i = 0; i < tv.sparks; i += 1) {
+        const a = (i / tv.sparks) * 6.283 + 0.3;
+        const d = (14 + ip * 58 * tv.sc) * (0.7 + (i % 3) * 0.2);
+        c.fillStyle = i % 2 ? tv.c1 : '#ffffff';
+        c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d * 0.72, (4.5 - ik * 3) * tv.sc, 0, 7); c.fill();
+      }
+      if (tv.shock) {
+        c.strokeStyle = tv.c2; c.lineWidth = 5 * (1 - ik);
+        c.beginPath(); c.ellipse(0, 22, 22 + ip * 78, 9 + ip * 28, 0, 0, 7); c.stroke();
+        c.strokeStyle = '#ffffff'; c.lineWidth = 2.5 * (1 - ik);
+        c.beginPath(); c.ellipse(0, 20, 16 + ip * 66, 6 + ip * 22, 0, 0, 7); c.stroke();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+
   function update(dt) {
     animTime += dt;
     checkRoom();
@@ -18654,6 +18759,20 @@ function mountOverworldScene(container, opts) {
     if (clickRipple) {
       clickRipple.life -= dt * 1.8;
       if (clickRipple.life <= 0) clickRipple = null;
+    }
+    if (owStrike) {
+      owStrike.t += dt;
+      if (!owStrike.hitDone && owStrike.t >= 0.24) {
+        owStrike.hitDone = true;
+        gameAudio.playClick();
+      }
+      if (owStrike.t >= owStrike.dur) {
+        const { mon, isBoss } = owStrike;
+        owStrike = null;
+        savePos();
+        onEnterBattle(mon, isBoss);
+      }
+      return;
     }
 
     let sx = joyVec.x;
@@ -18725,9 +18844,16 @@ function mountOverworldScene(container, opts) {
       } else if (player.targetMonster) {
         const mon = player.targetMonster;
         const isBoss = player.targetIsBoss;
-        player.targetMonster = null;
-        savePos();
-        onEnterBattle(mon, isBoss);
+        startOwStrike(mon, isBoss);
+        return;
+      }
+    }
+    if (player.targetMonster && !owStrike) {
+      const mon = player.targetMonster;
+      const mtx = mon.tx ?? (roamState[mon.id]?.tx ?? 999);
+      const mty = mon.ty ?? (roamState[mon.id]?.ty ?? 999);
+      if (Math.hypot(player.tx - mtx, player.ty - mty) <= 1.85) {
+        startOwStrike({ ...mon, tx: mtx, ty: mty }, player.targetIsBoss);
         return;
       }
     }
@@ -18832,15 +18958,13 @@ function mountOverworldScene(container, opts) {
         if ((prog.monsterStatus[m.id] || 'alive') === 'defeated') continue;
         const rs = roamState[m.id];
         if (Math.hypot(player.tx - rs.tx, player.ty - rs.ty) < 0.85) {
-          savePos();
-          onEnterBattle({ ...m, tx: rs.tx, ty: rs.ty }, false);
+          startOwStrike({ ...m, tx: rs.tx, ty: rs.ty }, false);
           return;
         }
       }
       if (isFinalBossReady() && encounters.boss && stageMap.bossTile) {
         if (Math.hypot(player.tx - stageMap.bossTile.tx, player.ty - stageMap.bossTile.ty) < 1.35) {
-          savePos();
-          onEnterBattle(encounters.boss, true);
+          startOwStrike({ ...encounters.boss, tx: stageMap.bossTile.tx, ty: stageMap.bossTile.ty }, true);
           return;
         }
       }
@@ -19163,26 +19287,36 @@ function mountOverworldScene(container, opts) {
     drawables.push({
       depth: player.tx + player.ty + 0.05,
       draw: () => {
-        drawLayeredHeroSprite(ctx, hpScreen.x, hpScreen.y, {
+        let lx = 0; let ly = 0;
+        if (owStrike) {
+          const ms = stageMap.tileToScreen(owStrike.mtx, owStrike.mty);
+          const d = Math.hypot(ms.x - hpScreen.x, ms.y - hpScreen.y) || 1;
+          const lunge = Math.sin(Math.min(1, owStrike.t / 0.34) * Math.PI) * 18;
+          lx = ((ms.x - hpScreen.x) / d) * lunge;
+          ly = ((ms.y - hpScreen.y) / d) * lunge;
+        }
+        drawLayeredHeroSprite(ctx, hpScreen.x + lx, hpScreen.y + ly, {
           heroId: hero.id,
           dir16: player.dir16,
           dir32: player.dir32,
           view: player.view,
           flip: player.flip,
-          animState: player.animState,
+          animState: owStrike ? 'idle' : player.animState,
           frameIndex: player.animState === 'walk' ? Math.floor((player.walkPhase / (Math.PI * 2)) * 8) : Math.floor(player.frameTime),
           walkPhase: player.walkPhase,
           run: walkRun(player.gait),
           visuals: heroStats.visuals,
           baseColor: hero.themeColor || '#2563eb',
           scale: 1.15,
-          showDirArrow: true,
+          showDirArrow: !owStrike,
+          figMove: owStrike ? { start: performance.now() - owStrike.t * 1000, wait: 110 } : null,
         });
       },
     });
 
     drawables.sort((a, b) => a.depth - b.depth);
     drawables.forEach((d) => d.draw());
+    if (owStrike) drawOwStrike(ctx);
 
     // 頂層垂直防重疊堆疊四色稀有度掉落名條
     lootLabelsCache = [];
@@ -23195,6 +23329,7 @@ function bootApp() {
   const END_TIER = [['common', 'common', 'fine'], ['fine', 'fine', 'fine'], ['fine', 'exquisite', 'exquisite'], ['exquisite', 'exquisite', 'celestial'], ['celestial', 'celestial', 'legendary'], ['legendary', 'legendary', 'legendary'], ['legendary', 'legendary', 'legendary']];
   function rollBossChoices(rank, gems) {
     const pp = store.state.persisted;
+    HW.hero = pp.selectedHeroId || HW.hero;
     const t = tuneData(pp);
     const wCnt = Math.max(0, Math.min(5, Math.round(rank === 1 ? t.midW : t.bossW)));
     const gCnt = Math.max(0, Math.min(5, Math.round(rank === 1 ? t.midG : t.bossG)));
