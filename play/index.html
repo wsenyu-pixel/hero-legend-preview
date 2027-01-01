@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.15.0</title>
+  <title>《勇者傳說》— v2.16.0</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4067,7 +4067,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.15.0';
+const APP_VERSION = 'v2.16.0';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -23439,7 +23439,7 @@ function bootApp() {
           <button type="button" class="slot-hold" id="slot-reset"><i></i><span>${cur.id === 'test' ? '按住 1 秒：清空測試進度' : `按住 3 秒：「${cur.name}」重新開始`}</span></button>
           <p>${cur.id === 'test' ? '測試格可以隨意重來，不會影響冒險一和冒險二。所有樓層都已開放。' : '等級、裝備和打過的怪物都會歸零。舊進度會先自動備份，可以在下方「自動備份還原」救回來。'}</p>
         </div>
-        ${cur.id === 'test' ? `<div class="slot-test"><b>測試工具：換上整套裝備</b><div>${['none', 'crude', 'common', 'fine', 'exquisite', 'celestial', 'legendary'].map((t) => `<button type="button" data-gear="${t}">${t === 'none' ? '脫光裝備' : RARITIES[t].fullLabel}</button>`).join('')}</div><b style="display:block;margin-top:12px">測試工具：長劍學到第幾式（順便換成長劍）</b><div>${SK_TREE.longsword.list.map((x, i) => `<button type="button" data-sk="${i}" aria-pressed="${(skData(store.state.persisted).lv.longsword || 0) === i}">${(skData(store.state.persisted).lv.longsword || 0) === i ? '✓ ' : ''}${x[0]}・${i + 1} 下</button>`).join('')}</div></div>` : ''}`;
+        ${cur.id === 'test' ? `<div class="slot-test">${IS_ADMIN ? `<b>測試工具：直接跳到第幾級（現在 Lv.${store.state.persisted.level || 1}，剩 ${skPoints(store.state.persisted)} 點技能點數）</b><div>${[1, 3, 6, 10, 15, 20, 30].map((n) => `<button type="button" data-lv="${n}" aria-pressed="${(store.state.persisted.level || 1) === n}">${(store.state.persisted.level || 1) === n ? '✓ ' : ''}${n} 級${({ 3: '・第二式', 6: '・第三式', 10: '・第四式', 15: '・奧義' })[n] || ''}</button>`).join('')}<button type="button" data-lv="-">少 1 級</button><button type="button" data-lv="+">多 1 級</button></div><p style="margin:8px 0 0">換等級後，學過的招式會清掉，點數會給滿，可以自己去技能頁學。</p><div><button type="button" data-lv="all">這一級能學的招式，全部學會</button></div><b style="display:block;margin-top:12px">測試工具：換上整套裝備</b>` : '<b>測試工具：換上整套裝備</b>'}<div>${['none', 'crude', 'common', 'fine', 'exquisite', 'celestial', 'legendary'].map((t) => `<button type="button" data-gear="${t}">${t === 'none' ? '脫光裝備' : RARITIES[t].fullLabel}</button>`).join('')}</div><b style="display:block;margin-top:12px">測試工具：長劍學到第幾式（順便換成長劍）</b><div>${SK_TREE.longsword.list.map((x, i) => `<button type="button" data-sk="${i}" aria-pressed="${(skData(store.state.persisted).lv.longsword || 0) === i}">${(skData(store.state.persisted).lv.longsword || 0) === i ? '✓ ' : ''}${x[0]}・${i + 1} 下</button>`).join('')}</div></div>` : ''}`;
       sec.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.slot === getActiveSlot().id) return;
         gameAudio.playClick();
@@ -23456,6 +23456,12 @@ function bootApp() {
         store.save();
         handleAppearanceChanged();
         gameAudio.playUnlock();
+      }));
+      sec.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
+        const p = store.state.persisted; const sk = skData(p); const v = b.dataset.lv; const now = p.level || 1;
+        if (v === 'all') { let top = 0; SK_RULE.forEach((r, i) => { if (now >= r.lv) top = i; }); Object.keys(SK_TREE).forEach((t) => { sk.lv[t] = top; sk.sel[t] = top; }); }
+        else { p.level = Math.max(1, Math.min(99, v === '+' ? now + 1 : v === '-' ? now - 1 : Number(v))); p.exp = 0; p.bonusAtk = (p.level - 1) * 2; p.bonusDef = p.level - 1; sk.lv = {}; sk.sel = {}; }
+        store.save(); handleAppearanceChanged(); gameAudio.playUnlock(); draw();
       }));
       sec.querySelectorAll('[data-sk]').forEach((b) => b.addEventListener('click', () => {
         const i = Number(b.dataset.sk); const sk = skData(store.state.persisted); sk.lv.longsword = i; sk.sel.longsword = i;
