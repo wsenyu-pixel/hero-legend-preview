@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.12.1</title>
+  <title>《勇者傳說》— v2.14.0</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4067,7 +4067,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.12.1';
+const APP_VERSION = 'v2.14.0';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -17575,7 +17575,7 @@ function mountOverworldScene(container, opts) {
         <button type="button" class="ow-floor-btn" id="ow-floor-btn" title="選關卡"><b class="fb-f">${effectiveStage.floor}F・選關卡</b><span class="fb-full">${owEscHtml(getStageZoneLabel(effectiveStage))} ▾</span></button>
       </div>
       <div class="ow-quest-pill" id="ow-quest-label"></div>
-      <div class="ow-tip-pill">左半邊按住滑動＝走路，推遠或連按兩下＝跑；右半邊點 1～3 下＝一到三連斬，先打到怪物就能搶先出手</div>
+      <div class="ow-tip-pill">左半邊按住滑動＝走路，推遠或連按兩下＝跑；右半邊點一下＝攻擊，學會新招式就能連砍更多刀；先打到怪物就能搶先出手</div>
     </div>
 
     <!-- 右上即時等距小地圖 -->
@@ -18739,26 +18739,33 @@ function mountOverworldScene(container, opts) {
     { D: 0.36, hit: 0.15, go: 0.4, P: [[0, 4], [0.11, 5]], F: [['f3', -0.05, 0.28, 0.55, 1.2, 2.3, 2.3, 0.1, 1]] },
     { D: 0.42, hit: 0.18, go: 0.45, P: [[0, 2], [0.09, 6], [0.17, 3]], F: [['f3', -0.05, 0.26, 0.7, 1, 2.6, 1, 0.05, 0]] },
     { D: 0.86, hit: 0.47, go: 0.9, P: [[0, 7], [0.2, 8], [0.44, 9], [0.64, 10]], Y: [[0.1, 0], [0.3, 0.55], [0.38, 0.5], [0.47, 0]], F: [['f1', -0.24, 0.22, -0.25, 2.5, 0.9, 0.9, 0, 0], ['f7', -0.05, 0.36, 0.55, 1.35, 3, 3, 0, 0], ['f6', 0.03, 0.45, 1.2, 0.08, 3, 1.7, 0, 0]] },
+    // 第 4 下 萬劍歸宗（短版）：舉劍喚出劍陣 → 劍指 → 下令，五把飛劍斜落。S 每把劍 [和命中差幾秒, 落點前方, 落點高度]
+    { D: 1.0, hit: 0.58, go: -0.35, gap: 2.3, mv: 0.16, nx: 0.3, P: [[0, 'b4'], [0.28, 'b5'], [0.42, 'b6']], F: [], S: [[0, 2.3, 0.6], [0.06, 1.9, 0.25], [0.12, 2.7, 0.35], [0.18, 2.1, 0.8], [0.25, 2.4, 0.3]] },
+    // 第 5 下 軒轅開天（短版）：裂雲、舉起金色巨劍 → 劈到底
+    { D: 1.25, hit: 0.72, go: 0.2, gap: 2.3, mv: 0.3, P: [[0, 'b7'], [0.66, 'b8']], F: [['f6', 0.02, 0.5, 2.4, 0.08, 4.6, 2.3, 0, 0]], G: true },
   ];
+  // 能連砍幾刀跟著長劍學到第幾式：三段劍氣 1、流雲追月 2、七星踏步 3、萬劍歸宗 4、軒轅開天 5（地圖上不扣 MP）
+  const owcMax = () => Math.min(QX.loadB() ? OWC.length : 3, 1 + (skData(store.state.persisted).lv.longsword || 0));
   const OWC_END = 0.28; const owcU = () => SIDE_U * (70 * 1.15 / RIG_H) * (TUNE.heroMap / 100);
   function owcSlash(n, mon, isBoss) {
     const U = owcU(); const h = OWC[n]; const ps = stageMap.tileToScreen(player.tx, player.ty); let dir = owStrike?.dir || (Math.abs(player.fx || 0) > 0.05 ? Math.sign(player.fx) : (player.flip ? -1 : 1)); let sx = h.go * U * dir; let sy = 0;
     const to = (x, y) => [player.tx + x / TILE_W + y / TILE_H, player.ty + y / TILE_H - x / TILE_W];
-    if (mon) { const ms = stageMap.tileToScreen(mon.tx, mon.ty); if (n === 0 || !owStrike?.mon) dir = ms.x >= ps.x ? 1 : -1; sx = ms.x - dir * U * 1.25 - ps.x; sy = ms.y - ps.y; } else if (!owStrike && Math.abs(player.fy || 0) > Math.abs(player.fx || 0) * 2) { sx *= 0.3; sy = Math.sign(player.fy) * h.go * U * 0.6; }
+    if (mon) { const ms = stageMap.tileToScreen(mon.tx, mon.ty); if (n === 0 || !owStrike?.mon) dir = ms.x >= ps.x ? 1 : -1; sx = ms.x - dir * U * (h.gap || 1.25) - ps.x; sy = ms.y - ps.y; } else if (!owStrike && Math.abs(player.fy || 0) > Math.abs(player.fx || 0) * 2) { sx *= 0.3; sy = Math.sign(player.fy) * h.go * U * 0.6; }
     faceTo(dir * 30, 0); player.path = []; player.targetMonster = null; player.animState = 'idle';
     owStrike = { combo: true, n, mon, isBoss, dir, t: 0, q: false, hitDone: false, from: [player.tx, player.ty], to: to(sx, sy) };
-    gameAudio.cue('dash'); gameAudio.cue('swing', h.hit - 0.06, n); if (n === 2) gameAudio.cue('fly', 0.05);
+    gameAudio.cue('dash'); if (n < 3) gameAudio.cue('swing', h.hit - 0.06, n); if (n === 2) gameAudio.cue('fly', 0.05);
+    if (n === 3) { gameAudio.cue('shine', 0.05); h.S.forEach(([q], i) => { gameAudio.cue('swing', h.hit + q - 0.1, i % 3); if (i) gameAudio.cue('blade', h.hit + q, i); }); } if (n === 4) { gameAudio.cue('rise', 0.05); gameAudio.cue('swing', h.hit - 0.08, 2); }
   }
   function owcUpdate(dt) {
-    const s = owStrike; const h = OWC[s.n]; s.t += dt; const e = 1 - (1 - Math.min(1, s.t / h.hit)) ** 2; const x = s.from[0] + (s.to[0] - s.from[0]) * e; const y = s.from[1] + (s.to[1] - s.from[1]) * e;
+    const s = owStrike; const h = OWC[s.n]; s.t += dt; const e = 1 - (1 - Math.min(1, s.t / (h.mv || h.hit))) ** 2; const x = s.from[0] + (s.to[0] - s.from[0]) * e; const y = s.from[1] + (s.to[1] - s.from[1]) * e;
     if (s.t <= h.hit + dt && stageMap.isWalkable(x, y)) { player.tx = x; player.ty = y; }
     if (!s.hitDone && s.t >= h.hit) {
-      s.hitDone = true; if (s.mon) { gameAudio.cue('blade', 0, s.n * 2); gameAudio.cue('heavy'); } if (s.n === 2) gameAudio.cue('boom', 0, 0);
+      s.hitDone = true; if (s.mon) { gameAudio.cue('blade', 0, s.n * 2); gameAudio.cue('heavy'); } if (s.n === 2 || s.n === 4) gameAudio.cue('boom', 0, 0);
     }
-    if (s.q && s.n < 2 && s.t >= Math.min(h.D, h.hit + 0.13)) { const m = s.mon ? null : strikeTarget(); owcSlash(s.n + 1, s.mon || (m ? { ...m.q, tx: m.rs.tx, ty: m.rs.ty } : null), s.isBoss); return; }
+    if (s.q && s.n + 1 < owcMax() && s.t >= Math.min(h.D, h.hit + (h.nx || 0.13))) { const m = s.mon ? null : strikeTarget(); owcSlash(s.n + 1, s.mon || (m ? { ...m.q, tx: m.rs.tx, ty: m.rs.ty } : null), s.isBoss); return; }
     const move = !s.mon && s.t > h.D && (Math.hypot(joyVec.x, joyVec.y) > 0.12 || keys.left || keys.right || keys.up || keys.down);
     if (s.t < h.D + OWC_END && !move) return;
-    const { mon, isBoss, n } = s; owStrike = null; if (!mon) return;
+    const { mon, isBoss, n } = s; const again = s.q; owStrike = null; if (!mon) { if (again && !move) attackPress(); return; }
     store.state.battleCombo = n + 1; savePos(); onEnterBattle(mon, isBoss, 'hero');
   }
   // 先畫特效再畫主角，臉才不會被蓋住
@@ -18766,17 +18773,35 @@ function mountOverworldScene(container, opts) {
     const s = owStrike; const h = OWC[s.n]; const U = owcU(); const H = Math.round(U * 7); let air = 0; if (h.Y) { const Y = h.Y; for (let i = 1; i < Y.length; i += 1) if (s.t >= Y[i - 1][0] && s.t < Y[i][0]) air = Y[i - 1][1] + (Y[i][1] - Y[i - 1][1]) * ((s.t - Y[i - 1][0]) / (Y[i][0] - Y[i - 1][0])); }
     let k = h.P[0][1]; h.P.forEach(([t, q]) => { if (s.t >= t) k = q; }); if (s.t > h.D + OWC_END * 0.55) k = 1;
     c.save(); c.translate(px, py); c.fillStyle = 'rgba(10,25,20,.3)'; c.beginPath(); c.ellipse(0, 1, U * (0.5 - air * 0.25), U * 0.15, 0, 0, 7); c.fill(); c.scale(s.dir, 1); c.imageSmoothingQuality = 'high';
+    owcGrand(c, s, h, U, H, false);
     h.F.forEach(([f, at, life, x, y, w, hh, rot, up]) => {
       const u = (s.t - h.hit - at) / life; if (u < 0 || u > 1) return; const ring = f === 'f6'; const m = ring ? 0.45 + 0.55 * (1 - (1 - u) ** 3) : 0.86 + 0.14 * Math.min(1, u * 4);
       c.save(); c.translate(x * U, -y * U); c.rotate(rot + (ring || f === 'f1' ? 0 : (up ? 1 : -1) * 0.5 * (1 - Math.min(1, u * 3.5)))); c.scale(m, up ? -m : m); c.globalAlpha = Math.min(1, u * 9) * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55); c.drawImage(QX.small(f, H), (-w * U) / 2, (-hh * U) / 2, w * U, hh * U); c.restore();
     });
-    const a = QX.A[k - 1]; c.drawImage(QX.small(`p${k}`, H), a.x * U, -(a.y + air) * U, a.w * U, a.h * U); c.restore();
+    const nb = typeof k === 'string'; const a = nb ? QX.B[k.slice(1) - 1] : QX.A[k - 1]; c.drawImage(QX.small(nb ? k : `p${k}`, H), a.x * U, -(a.y + air) * U, a.w * U, a.h * U); c.restore();
+  }
+  // 第 4、5 下的專屬特效。front＝false 畫在主角後面（劍陣、裂雲、舉起的巨劍），true 畫在怪物前面（落下的飛劍、劈下的巨劍）
+  function owcGrand(c, s, h, U, H, front) {
+    const cl = (v) => Math.max(0, Math.min(1, v)); const pic = (k, w, r, al, ax = 0.5) => { if (al <= 0) return; const m = QX.small(k, H); const hh = (w * m.height) / m.width; c.save(); c.rotate(r); c.globalAlpha = cl(al); c.drawImage(m, -w * ax * U, (-hh * U) / 2, w * U, hh * U); c.restore(); };
+    if (h.S && !front) { const u = s.t / (h.hit + 0.3); if (u < 1) { c.save(); c.translate(-0.1 * U, -2.3 * U); const z = 0.5 + 0.5 * (1 - (1 - cl(s.t / 0.28)) ** 3); c.scale(z, z * 0.62); pic('g2', 2.9, s.t * 1.6, Math.min(s.t * 7, (1 - u) * 4)); c.restore(); } }
+    if (h.S && front) h.S.forEach(([q, x, y]) => {
+      const u = s.t - h.hit - q; const fly = 0.17; if (u < -fly || u > 0.3) return; const e = cl((u + fly) / fly); const r = 0.82; const d = (1 - e) * 3.1; const X = (x - Math.cos(r) * d) * U; const Y = (-y - Math.sin(r) * d) * U; // 劍尖在 X、Y
+      c.save(); c.translate(X, Y); pic('g1', 1.5, r, u < 0 ? Math.min(1, e * 3) : 1 - u / 0.3, 0.97); c.restore();
+      if (u >= 0 && u < 0.2) { const z = (0.7 + u * 4) * U; c.save(); c.globalAlpha = 1 - u / 0.2; c.drawImage(QX.small('f4', H), x * U - z / 2, -y * U - z / 2, z, z); c.restore(); }
+    });
+    if (h.G) {
+      const v = s.t - h.hit; const fall = 0.11; const px = 0.15 * U; const py = -1.75 * U;
+      if (!front) { const al = Math.min(s.t * 5, (0.25 - v) * 4); c.save(); c.translate(0.1 * U, -3.7 * U); const z = 0.6 + 0.4 * cl(s.t / 0.35); c.scale(z, z); pic('g4', 4.4, 0, al); c.restore(); }
+      if (front ? v >= -fall && v < 0.42 : v < -fall) { const e = cl((v + fall) / fall) ** 2; const up = -1.95 - 0.1 * cl(s.t / 0.5); const r = up + (0.27 - up) * e; const g = cl(s.t / 0.38); c.save(); c.translate(px + (0.45 * U - px) * e, py + (-0.75 * U - py) * e); // 從頭頂揮到前方地面
+        if (front && v < 0.05) for (let i = 3; i > 0; i -= 1) pic('g3', 4.1, r - i * 0.2 * Math.min(1, e * 3) * (v < 0 ? 1 : 1 - v / 0.05), 0.2, 0.04);
+        pic('g3', 4.1 * (0.55 + 0.45 * (1 - (1 - g) ** 3)), r, v < 0.12 ? Math.min(1, s.t * 4) : 1 - (v - 0.12) / 0.3, 0.04); c.restore(); }
+    }
   }
   function owcSpark(c) {
-    const s = owStrike; const u = (s.t - OWC[s.n].hit) / 0.24; if (!s.mon || u < 0 || u > 1) return; const U = owcU(); const p = stageMap.tileToScreen(s.mon.tx, s.mon.ty); const z = (s.n === 2 ? 2.3 : 1.4) * U * (0.5 + 0.6 * u);
+    const s = owStrike; const hg = OWC[s.n]; if (hg.S || hg.G) { const g = stageMap.tileToScreen(player.tx, player.ty); const gu = owcU(); c.save(); c.translate(g.x, g.y); c.scale(s.dir, 1); c.imageSmoothingQuality = 'high'; owcGrand(c, s, hg, gu, Math.round(gu * 7), true); c.restore(); } if (s.n === 3) return; const u = (s.t - OWC[s.n].hit) / 0.24; if (!s.mon || u < 0 || u > 1) return; const U = owcU(); const p = stageMap.tileToScreen(s.mon.tx, s.mon.ty); const z = (s.n === 4 ? 3 : s.n === 2 ? 2.3 : 1.4) * U * (0.5 + 0.6 * u);
     c.save(); c.globalAlpha = 1 - u * u; c.drawImage(QX.small('f4', Math.round(U * 7)), p.x - s.dir * U * 0.15 - z / 2, p.y - U * 0.7 - z / 2, z, z); c.restore();
   }
-  const owcPush = (id) => { const s = owStrike; if (!s?.combo || s.mon?.id !== id || !s.hitDone) return 0; const u = s.t - OWC[s.n].hit; return s.dir * (s.n === 2 ? 16 : 7) * Math.exp(-u * 7) * Math.cos(u * 30); };
+  const owcPush = (id) => { const s = owStrike; if (!s?.combo || s.mon?.id !== id || !s.hitDone) return 0; const u = s.t - OWC[s.n].hit; return s.dir * (s.n === 4 ? 22 : s.n === 2 ? 16 : s.n === 3 ? 10 : 7) * Math.exp(-u * (s.n === 3 ? 4 : 7)) * Math.cos(u * 30); };
   function startOwStrike(mon, isBoss) {
     if (owStrike) return;
     const eq = store.state.persisted.equipment || {};
@@ -19806,7 +19831,7 @@ function renderBattleScreen(container, opts) {
   const agiHero = () => heroAgi(store.state.persisted.level); const agiFoe = foeAgi(encounter, floorNo + 1, tn0.foeAgi);
   const isEssay = () => encounter.type === 'sentence_making' || encounter.type === 'phrase_pattern';
   const unitDmg = () => W6_MOB_HP[floorNo] * 0.5 * Math.max(0.4, Math.min(4, (heroPower() / W6_MOB_HP[floorNo]) ** 0.7));
-  const hitDmg = (pow, fast, wrong) => Math.max(1, Math.round(unitDmg() * pow * (fast ? 1.2 : 1) * (ambush ? (opts.combo === 3 ? 1.4 : 1.2) : 1) * (wrong ? 0.5 : 1)));
+  const hitDmg = (pow, fast, wrong) => Math.max(1, Math.round(unitDmg() * pow * (fast ? 1.2 : 1) * (ambush ? (opts.combo >= 3 ? 1.4 : 1.2) : 1) * (wrong ? 0.5 : 1)));
   const heroPower = () => w6Power(heroStats.atk, store.state.persisted.level || 1);
   let wrongCount = 0;
   let battleLocked = false;
@@ -21210,7 +21235,7 @@ function renderBattleScreen(container, opts) {
   // 開戰：地圖上搶先手或被偷襲優先，其他照敏捷（一樣快由主角先）；之後固定一人一次
   {
     const me = opts.first ? opts.first === 'hero' : agiHero() >= agiFoe; const foe = `「${encounter.name}」`;
-    const why = opts.first === 'hero' ? (opts.combo === 3 ? '三連斬！第一下傷害多 40%' : '搶先出手！第一下傷害多 20%') : (opts.first === 'foe' ? `被${foe}從背後偷襲了！` : (me ? '你比較快，先出手！' : `${foe}比較快，先出手！`));
+    const why = opts.first === 'hero' ? (opts.combo >= 3 ? `${['三', '四', '五'][opts.combo - 3]}連斬！第一下傷害多 40%` : '搶先出手！第一下傷害多 20%') : (opts.first === 'foe' ? `被${foe}從背後偷襲了！` : (me ? '你比較快，先出手！' : `${foe}比較快，先出手！`));
     if (me) { firstAsk = false; mountQuestion(); beginCharge(); } else { battleLocked = true; root.classList.remove('is-asking'); setTimeout(foeTurn, 1700); }
     logText = why; say(why, me ? 'me' : 'foe', me ? 1800 : 1500);
   }
@@ -22705,8 +22730,11 @@ const QX = (() => {
     HIT.slice(0, 3).forEach((t, i) => { add(t, 'blade', i * 2); add(t, 'heavy'); add(t, 'don', .6 + i * .2); });
     add(2.12, 'step'); add(2.12, 'sweep', [500, 2600, .5]); add(2.3, 'fly'); L.push([at(2.42), 'rise', at(3.02) - at(2.42)]); [0, 1, 2, 3, 4, 5, 6].forEach((i) => add(2.42 + i * .075, 'pluck', sc[i] * 1)); add(2.8, 'shine');
     add(3.02, 'swing', 2); add(3.02, 'sweep', [2600, 500, .28]); add(3.17, 'boom'); add(3.17, 'blade', 4); add(3.17, 'thunder', 0, .03); add(3.17, 'rumble', 1.3, .1); add(3.3, 'chime'); add(3.6, 'ring', 392); add(4.05, 'step'); add(4.38, 'swing', 0); add(4.5, 'ring', 523.25); return L.filter(([t]) => t < TOT * 2).sort((a, b) => a[0] - b[0]); };
-  const mini = {}; const small = (k, h) => { const id = `${k}:${h}`; if (mini[id]) return mini[id]; let m = k[0] === 'p' ? P[k.slice(1) - 1] : F[k.slice(1)]; let w = m.naturalWidth; let y = m.naturalHeight; while (y > h) { const n = Math.max(h, y / 2); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * n / y)); c.height = Math.round(n); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); m = c; w = c.width; y = c.height; } return (mini[id] = m); };
-  return { A, small, load, ready: () => left === 0, draw, cues, sec: TOT * 2, TOT, hits: HIT.map(at) };
+  // v2.14.0 長劍 B：b1～b8 姿勢（流雲追月 1～3、萬劍歸宗 4～6、軒轅開天 7～8），g1 飛劍、g2 劍陣、g3 巨劍、g4 裂雲。由 kit/swordB.py 產生
+  const B = [{"x":-1.2986,"y":1.5277,"w":1.8296,"h":1.5201,"g":[-0.361,0.947],"t":[-1.301,0.95]},{"x":-0.6892,"y":1.5896,"w":2.0463,"h":1.6026,"g":[0.417,1.343],"t":[1.357,1.343]},{"x":-0.5685,"y":2.0917,"w":1.6646,"h":2.1048,"g":[1.004,1.213],"t":[0.685,2.097]},{"x":-0.4212,"y":2.8999,"w":0.8495,"h":2.9439,"g":[0.101,1.963],"t":[0.149,2.902]},{"x":-1.019,"y":1.9025,"w":1.8537,"h":1.9259,"g":[-0.603,1.214],"t":[-1.025,0.375]},{"x":-0.7099,"y":1.5311,"w":2.4384,"h":1.5442,"g":[0.861,0.973],"t":[1.729,1.333]},{"x":-0.4552,"y":2.5525,"w":0.9148,"h":2.5759,"g":[0.114,1.771],"t":[-0.399,2.559]},{"x":-0.6415,"y":1.2938,"w":2.1392,"h":1.3929,"g":[0.596,0.18],"t":[1.495,-0.096]}];
+  const C = {}; let cLeft = 12; const loadB = () => { if (!C.b1 && typeof Image !== 'undefined') ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'g1', 'g2', 'g3', 'g4'].forEach((n) => { const m = new Image(); m.onload = () => { cLeft -= 1; }; m.src = `art/atk/changjian/${n}.webp`; C[n] = m; }); return cLeft === 0; };
+  const mini = {}; const small = (k, h) => { const id = `${k}:${h}`; if (mini[id]) return mini[id]; let m = C[k] || (k[0] === 'p' ? P[k.slice(1) - 1] : F[k.slice(1)]); let w = m.naturalWidth; let y = m.naturalHeight; while (y > h) { const n = Math.max(h, y / 2); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * n / y)); c.height = Math.round(n); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); m = c; w = c.width; y = c.height; } return (mini[id] = m); };
+  return { A, B, loadB, small, load, ready: () => left === 0, draw, cues, sec: TOT * 2, TOT, hits: HIT.map(at) };
 })();
 const qxUse = (o) => o.type === 'longsword' && o.i === 2 && (o.heroId || 'flame_knight') === 'flame_knight' && QX.load();
 function skQixing2B(x, B, P, o, t) {
@@ -22716,7 +22744,7 @@ function skQixing2B(x, B, P, o, t) {
   QX.draw(x, (t / P.dur) * QX.TOT, { calm: o.calm, size: TUNE.heroFight / 100, bg: () => { x.save(); x.translate(-39, -152); x.scale(1.04, 1.04); B.env.bg(x); x.restore(); }, mob: (hit, al) => { const k = 1.04; x.scale(k, k); x.translate(-B.M.x, -B.M.y - 6); skMon(x, B, o, hit < .2 ? -26 * (1 - hit / .2) : 0, 0, hit, al); } });
   x.restore(); return true;
 }
-if (typeof window !== 'undefined') setTimeout(() => QX.load(), 950);
+if (typeof window !== 'undefined') setTimeout(() => { QX.load(); QX.loadB(); }, 950);
 // 畫整段中的某一刻
 function skFull(x, B, P, o, t) {
   if (o.type === 'longsword' && o.i === 1 && t < P.t1 && (o.heroId || B.env?.heroId) === 'flame_knight' && skLiuyun1B(x, B, P, o, t)) return;
@@ -22819,14 +22847,14 @@ function openSkills({ store, assets, stats, heroId, onClose, onChange }) {
     back.querySelector('.sk-tabs').innerHTML = Object.entries(SK_TREE).map(([k, v]) => `<button type="button" data-t="${k}" aria-pressed="${k === type}"><img src="${assets[`w6_${k}_2`] || ''}" alt="" />${v.name}${k === mine ? '<small>使用中</small>' : (hwTypes().includes(k) ? '' : '<small>這位主角不能用</small>')}</button>`).join('');
     const why = has ? '' : ((skData(p).lv[type] || 0) + 1 < cur ? `要先學會「${T.list[cur - 1][0]}」` : (lv < R.lv ? `升到 Lv.${R.lv} 就能學` : (pts < R.cost ? `還差 ${R.cost - pts} 點技能點` : '')));
     back.querySelector('.sk-main').innerHTML = `<ol class="sk-path">${T.list.map(([n], i) => `<li class="${skHas(p, type, i) ? 'on' : ''} ${skCan(p, type, i) ? 'can' : ''}"><button type="button" data-i="${i}" aria-pressed="${i === cur}"><span class="sk-pic"><img src="${skThumb(type, i, opt())}" alt="" />${skHas(p, type, i) ? '' : '<i>🔒</i>'}</span><em>${SK_NUM[i]}</em><b>${n}</b></button></li>`).join('')}</ol>
-      <section class="sk-info"><div><h3>${SK_NUM[cur]}　${T.list[cur][0]}</h3><p>${T.list[cur][1]}。</p><p class="sk-num"><span>威力 <b>${R.pow} 倍</b></span><span>消耗 <b>${R.mp} MP</b></span><span>需要 <b>Lv.${R.lv}</b></span><span>花費 <b>${R.cost} 點</b></span></p></div>
+      <section class="sk-info"><div><h3>${SK_NUM[cur]}　${T.list[cur][0]}</h3><p>${T.list[cur][1]}。</p><p class="sk-num"><span>威力 <b>${R.pow} 倍</b></span><span>消耗 <b>${R.mp} MP</b></span><span>需要 <b>Lv.${R.lv}</b></span><span>花費 <b>${R.cost} 點</b></span>${type === 'longsword' ? `<span>地圖連砍 <b>${cur + 1} 刀</b></span>` : ''}</p></div>
       <div class="sk-act">${cur ? '<button type="button" class="btn-secondary" data-a="show">看示範</button>' : ''}${has ? '<span class="sk-ok">✔ 已經學會</span>' : `<button type="button" class="btn-primary" data-a="learn" ${can ? '' : 'disabled'}>${can ? `學習（${R.cost} 點）` : '還不能學'}</button>`}<small>${msg || why}</small></div></section>
       <p class="sk-note">每升 1 級得到 2 點。每答對一題回 10 MP，連續答對 5 題再多回 30 MP。技能點可以到勇者協會免費重新分配。${mine && !SK_TREE[mine] ? `你現在拿的是${W6_TYPES[mine][0]}，它的技能之後會開放。` : ''}</p>`;
     msg = '';
     back.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { gameAudio.playClick(); type = b.dataset.t; cur = Math.min(4, (skData(p).lv[type] || 0) + 1); draw(); }));
     back.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { gameAudio.playClick(); cur = Number(b.dataset.i); draw(); }));
     back.querySelector('[data-a=show]')?.addEventListener('click', () => playSkill({ type, i: cur, floor: 1, assets, ...opt(), calm: Boolean(p.tune?.calm), mon: { spriteKind: 'mob_golem', h: 270 } }));
-    back.querySelector('[data-a=learn]')?.addEventListener('click', () => { if (!skCan(p, type, cur)) return; const s = skData(p); s.lv[type] = cur; s.sel[type] = cur; store.save(); gameAudio.playUnlock(); msg = '學會了！戰鬥時選它，答對題目就會放出來。'; onChange?.(); draw(); });
+    back.querySelector('[data-a=learn]')?.addEventListener('click', () => { if (!skCan(p, type, cur)) return; const s = skData(p); s.lv[type] = cur; s.sel[type] = cur; store.save(); gameAudio.playUnlock(); msg = '學會了！戰鬥時選它，答對題目就會放出來。' + (type === 'longsword' ? `地圖上也能連砍 ${cur + 1} 刀了！` : ''); onChange?.(); draw(); });
   };
   draw(); setTimeout(() => { if (back.isConnected) draw(); }, 700); setTimeout(() => { if (back.isConnected && !Object.keys(skThumbs).length) draw(); }, 2200);
 }
@@ -23386,7 +23414,7 @@ function bootApp() {
           <button type="button" class="slot-hold" id="slot-reset"><i></i><span>${cur.id === 'test' ? '按住 1 秒：清空測試進度' : `按住 3 秒：「${cur.name}」重新開始`}</span></button>
           <p>${cur.id === 'test' ? '測試格可以隨意重來，不會影響冒險一和冒險二。所有樓層都已開放。' : '等級、裝備和打過的怪物都會歸零。舊進度會先自動備份，可以在下方「自動備份還原」救回來。'}</p>
         </div>
-        ${cur.id === 'test' ? `<div class="slot-test"><b>測試工具：換上整套裝備</b><div>${['none', 'crude', 'common', 'fine', 'exquisite', 'celestial', 'legendary'].map((t) => `<button type="button" data-gear="${t}">${t === 'none' ? '脫光裝備' : RARITIES[t].fullLabel}</button>`).join('')}</div></div>` : ''}`;
+        ${cur.id === 'test' ? `<div class="slot-test"><b>測試工具：換上整套裝備</b><div>${['none', 'crude', 'common', 'fine', 'exquisite', 'celestial', 'legendary'].map((t) => `<button type="button" data-gear="${t}">${t === 'none' ? '脫光裝備' : RARITIES[t].fullLabel}</button>`).join('')}</div><b style="display:block;margin-top:12px">測試工具：長劍學到第幾式（順便換成長劍）</b><div>${SK_TREE.longsword.list.map((x, i) => `<button type="button" data-sk="${i}" aria-pressed="${(skData(store.state.persisted).lv.longsword || 0) === i}">${(skData(store.state.persisted).lv.longsword || 0) === i ? '✓ ' : ''}${x[0]}・${i + 1} 下</button>`).join('')}</div></div>` : ''}`;
       sec.querySelectorAll('[data-slot]').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.slot === getActiveSlot().id) return;
         gameAudio.playClick();
@@ -23403,6 +23431,13 @@ function bootApp() {
         store.save();
         handleAppearanceChanged();
         gameAudio.playUnlock();
+      }));
+      sec.querySelectorAll('[data-sk]').forEach((b) => b.addEventListener('click', () => {
+        const i = Number(b.dataset.sk); const sk = skData(store.state.persisted); sk.lv.longsword = i; sk.sel.longsword = i;
+        const eq = store.state.persisted.equipment; const ws = eq.weaponSets[eq.activeWeaponSet || 1]; const isL = (m) => EQUIPMENT_CATALOG[m?.itemId]?.w6 === 'longsword';
+        for (let n = 0; n < 200 && !isL(ws.mainHand); n += 1) { const m = rollTierItem('fine', 'weapon'); if (isL(m)) ws.mainHand = m; }
+        store.save(); handleAppearanceChanged(); gameAudio.playUnlock();
+        sec.querySelectorAll('[data-sk]').forEach((q) => { const on = q === b; q.setAttribute('aria-pressed', on); q.textContent = `${on ? '✓ ' : ''}${SK_TREE.longsword.list[q.dataset.sk][0]}・${Number(q.dataset.sk) + 1} 下`; });
       }));
       const hold = sec.querySelector('#slot-reset');
       const ms = cur.id === 'test' ? 1000 : 3000;
