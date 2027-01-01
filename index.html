@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.14.0</title>
+  <title>《勇者傳說》— v2.15.0</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4067,7 +4067,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.14.0';
+const APP_VERSION = 'v2.15.0';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -19461,6 +19461,7 @@ function mountOverworldScene(container, opts) {
           view: player.view,
           flip: player.flip,
           animState: owStrike ? 'idle' : player.animState,
+          worn: hero.id === 'flame_knight' && !owStrike && QX.wear(heroStats.visuals),
           frameIndex: player.animState === 'walk' ? Math.floor((player.walkPhase / (Math.PI * 2)) * 8) : Math.floor(player.frameTime),
           walkPhase: player.walkPhase,
           run: walkRun(player.gait),
@@ -19991,6 +19992,15 @@ function renderBattleScreen(container, opts) {
   // 看短文、看解釋的時候，快答時間不減少
   const calmNow = () => Boolean(sheet) || (encounter.type === 'reading' && (window.matchMedia('(max-width: 760px), (max-height: 500px)').matches ? readPage === 'text' : performance.now() - readAt < 45000));
   const fastBox = root.querySelector('#tb-fast'); const fastFill = fastBox.querySelector('i');
+  // 受傷、倒下、勝利用完整姿勢圖（圖還沒載好就照舊）
+  let knockAt = 0; let wonAt = 0; if (hero.id === 'flame_knight') HPOSE.load(heroStats.visuals);
+  function poseDraw() {
+    if (hero.id !== 'flame_knight') return false; const H = 325 * Math.min(1.1, TUNE.heroFight / 100); const v = heroStats.visuals; const n = performance.now(); const calm = Boolean(store.state.persisted.tune?.calm);
+    if (knockAt) { const u = (n - knockAt) / 1000; if (u < 0.3) return HPOSE.draw(hctx, 200 + u * 120, 440, 3, v, H); const e = Math.min(1, (u - 0.3) / 0.16); return HPOSE.draw(hctx, 255, 440 - (1 - e) * (calm ? 0 : 34), 4, v, H); }
+    if (wonAt && n - wonAt > 260) { const u = (n - wonAt - 260) / 1000; return HPOSE.draw(hctx, 200, 440 - (calm ? 0 : Math.max(0, Math.sin(Math.min(1, u / 0.24) * Math.PI)) * 16), 6, v, H); }
+    if (heroAnimState === 'hit' && heroHitStart) { const u = (n - heroHitStart) / 1000; return HPOSE.draw(hctx, 200 - (calm ? 0 : 26 * Math.exp(-u * 6)), 440, 3, v, H); }
+    return false;
+  }
   function renderSprites() {
     const tn = performance.now(); const dt = Math.min(0.1, (tn - atkLast) / 1000); atkLast = tn; const lim = fastLimit();
     if (!battleLocked && !calmNow() && !document.hidden && !document.querySelector('.ssm-modal-backdrop, .inv-modal-backdrop')) atkT += dt;
@@ -20006,7 +20016,8 @@ function renderBattleScreen(container, opts) {
     }
     placeWide(); hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, hctx.canvas.width, hctx.canvas.height); if (heroWide) hctx.translate(90, 180);
     if (!battleLocked && chargeAt0) chargeFx(hctx, 200, 440, heroIsFig ? 325 * Math.min(1.1, TUNE.heroFight / 100) : 0, (performance.now() - chargeAt0) / 1000, '#7dd3fc', Boolean(store.state.persisted.tune?.calm));
-    if (heroIsFig) rigDraw(hctx, 200, 440, { heroId: hero.id, animState: heroAnimState, visuals: heroStats.visuals, figMove }, (hero.id === 'dino_explorer' ? 285 : 325) * Math.min(1.1, TUNE.heroFight / 100), true);
+    if (hero.id === 'flame_knight') QX.wear(heroStats.visuals);
+    if (heroIsFig && !poseDraw()) rigDraw(hctx, 200, 440, { heroId: hero.id, animState: heroAnimState, visuals: heroStats.visuals, figMove }, (hero.id === 'dino_explorer' ? 285 : 325) * Math.min(1.1, TUNE.heroFight / 100), true);
     if (!heroIsFig) drawLayeredHeroSprite(hctx, 72, 124, {
       heroId: hero.id,
       dir16: 6, // 東南 45° 迎敵，清楚同時展示頭盔、胸甲、盾牌與武器
@@ -20113,7 +20124,7 @@ function renderBattleScreen(container, opts) {
   }
 
   function finishVictory() {
-    battleLocked = true;
+    battleLocked = true; wonAt = performance.now();
     monsterHp = 0;
 
     // 討伐經驗值獎勵（一般怪 +35、菁英 +60、魔王 +150）
@@ -20149,7 +20160,7 @@ function renderBattleScreen(container, opts) {
       if (isEscapedRetry) gameAudio.playRecapture();
       else gameAudio.playVictory(); if (encounter.isFloorBoss && !lvRes.leveledUp) sting('win', 6);
       onWin();
-    }, lvRes.leveledUp ? 1650 : 1000);
+    }, lvRes.leveledUp ? 1650 : 1300);
   }
 
   // 題目畫面回報「答對」：全部答完才輪到選招式；只答對一部分就繼續作答
@@ -21146,7 +21157,7 @@ function renderBattleScreen(container, opts) {
     monsterCounterAttack(270);
   }
   function knockOut() {
-    if (knocked) return; knocked = true; battleLocked = true; sheet?.remove(); sheet = null; sting('rest', 8);
+    if (knocked) return; knocked = true; knockAt = performance.now(); { const tg = root.querySelector('#bs-skill-tag'); if (tg) tg.hidden = true; } battleLocked = true; sheet?.remove(); sheet = null; sting('rest', 8);
     logText = '體力用完了！先回營區休息一下。'; updateBars(); pulseClass(heroCard, 'anim-hero-hurt', 460);
     document.querySelectorAll('.hzp-backdrop').forEach((e) => e.remove());
     setTimeout(() => { if (root.isConnected) opts.onKnock?.(); }, 1500);
@@ -22677,7 +22688,7 @@ if (typeof window !== 'undefined') setTimeout(liuyun1BLoad, 900);
    調整先在「動作工作台」做好再搬過來。時間分兩層：原始秒數 t（0～4.8）和加上打擊停頓、放慢一半後的實際秒數（全長 QX.sec）。
    座標是 1120×630，U＝每公尺 108 單位，GY＝地面。QX.A 是每張姿勢圖的位置（公尺，以骨盆和地面為原點）；g＝握點、t＝劍尖。 */
 const QX = (() => {
-  const A = [{"x":-0.4003,"y":1.9748,"w":1.2684,"h":1.9754,"g":[-0.024,0.891],"t":[0.864,1.203]},{"x":-0.5984,"y":1.6639,"w":1.051,"h":1.6646,"g":[-0.31,0.76],"t":[-0.214,1.662]},{"x":-1.1046,"y":1.3392,"w":1.8984,"h":1.3426,"g":[-0.252,1.066],"t":[-1.104,1.331]},{"x":-1.0743,"y":1.3997,"w":1.7388,"h":1.4032,"g":[-0.156,0.511],"t":[-1.072,0.742]},{"x":-0.6892,"y":2.3022,"w":1.139,"h":2.3056,"g":[-0.177,1.515],"t":[0.344,2.3]},{"x":-0.8212,"y":1.4493,"w":1.4747,"h":1.4527,"g":[0.374,0.844],"t":[-0.489,0.966]},{"x":-0.5406,"y":1.8675,"w":1.9342,"h":1.8681,"g":[0.466,1.062],"t":[1.39,1.248]},{"x":-0.7579,"y":1.7849,"w":1.7141,"h":1.7884,"g":[-0.358,1.584],"t":[0.571,1.601]},{"x":-0.8322,"y":1.43,"w":2.4597,"h":1.4334,"g":[0.685,0.517],"t":[1.622,0.437]},{"x":-0.6286,"y":1.4933,"w":2.3469,"h":1.4967,"g":[0.85,0.514],"t":[1.713,0.097]}];
+  let A = [{"x":-0.4003,"y":1.9748,"w":1.2684,"h":1.9754,"g":[-0.024,0.891],"t":[0.864,1.203]},{"x":-0.5984,"y":1.6639,"w":1.051,"h":1.6646,"g":[-0.31,0.76],"t":[-0.214,1.662]},{"x":-1.1046,"y":1.3392,"w":1.8984,"h":1.3426,"g":[-0.252,1.066],"t":[-1.104,1.331]},{"x":-1.0743,"y":1.3997,"w":1.7388,"h":1.4032,"g":[-0.156,0.511],"t":[-1.072,0.742]},{"x":-0.6892,"y":2.3022,"w":1.139,"h":2.3056,"g":[-0.177,1.515],"t":[0.344,2.3]},{"x":-0.8212,"y":1.4493,"w":1.4747,"h":1.4527,"g":[0.374,0.844],"t":[-0.489,0.966]},{"x":-0.5406,"y":1.8675,"w":1.9342,"h":1.8681,"g":[0.466,1.062],"t":[1.39,1.248]},{"x":-0.7579,"y":1.7849,"w":1.7141,"h":1.7884,"g":[-0.358,1.584],"t":[0.571,1.601]},{"x":-0.8322,"y":1.43,"w":2.4597,"h":1.4334,"g":[0.685,0.517],"t":[1.622,0.437]},{"x":-0.6286,"y":1.4933,"w":2.3469,"h":1.4967,"g":[0.85,0.514],"t":[1.713,0.097]}];
   const PT = [0, .65, 1.05, 1.34, 1.5, 1.79, 2.3, 2.95, 3.17, 4.05]; let U = 108; const GY = 505; const MX = 1035; const END = 4.8;
   const STOP = [[1.05, .05], [1.42, .05], [1.86, .07], [3.17, .17]]; const HIT = [1.22, 1.60, 1.93, 3.17];
   const inv = (t) => t + STOP.reduce((a, [q, d]) => a + (q < t ? d : 0), 0); const TOT = inv(END) + .25; const at = (t) => inv(t) * 2;
@@ -22731,10 +22742,24 @@ const QX = (() => {
     add(2.12, 'step'); add(2.12, 'sweep', [500, 2600, .5]); add(2.3, 'fly'); L.push([at(2.42), 'rise', at(3.02) - at(2.42)]); [0, 1, 2, 3, 4, 5, 6].forEach((i) => add(2.42 + i * .075, 'pluck', sc[i] * 1)); add(2.8, 'shine');
     add(3.02, 'swing', 2); add(3.02, 'sweep', [2600, 500, .28]); add(3.17, 'boom'); add(3.17, 'blade', 4); add(3.17, 'thunder', 0, .03); add(3.17, 'rumble', 1.3, .1); add(3.3, 'chime'); add(3.6, 'ring', 392); add(4.05, 'step'); add(4.38, 'swing', 0); add(4.5, 'ring', 523.25); return L.filter(([t]) => t < TOT * 2).sort((a, b) => a[0] - b[0]); };
   // v2.14.0 長劍 B：b1～b8 姿勢（流雲追月 1～3、萬劍歸宗 4～6、軒轅開天 7～8），g1 飛劍、g2 劍陣、g3 巨劍、g4 裂雲。由 kit/swordB.py 產生
-  const B = [{"x":-1.2986,"y":1.5277,"w":1.8296,"h":1.5201,"g":[-0.361,0.947],"t":[-1.301,0.95]},{"x":-0.6892,"y":1.5896,"w":2.0463,"h":1.6026,"g":[0.417,1.343],"t":[1.357,1.343]},{"x":-0.5685,"y":2.0917,"w":1.6646,"h":2.1048,"g":[1.004,1.213],"t":[0.685,2.097]},{"x":-0.4212,"y":2.8999,"w":0.8495,"h":2.9439,"g":[0.101,1.963],"t":[0.149,2.902]},{"x":-1.019,"y":1.9025,"w":1.8537,"h":1.9259,"g":[-0.603,1.214],"t":[-1.025,0.375]},{"x":-0.7099,"y":1.5311,"w":2.4384,"h":1.5442,"g":[0.861,0.973],"t":[1.729,1.333]},{"x":-0.4552,"y":2.5525,"w":0.9148,"h":2.5759,"g":[0.114,1.771],"t":[-0.399,2.559]},{"x":-0.6415,"y":1.2938,"w":2.1392,"h":1.3929,"g":[0.596,0.18],"t":[1.495,-0.096]}];
+  let B = [{"x":-1.2986,"y":1.5277,"w":1.8296,"h":1.5201,"g":[-0.361,0.947],"t":[-1.301,0.95]},{"x":-0.6892,"y":1.5896,"w":2.0463,"h":1.6026,"g":[0.417,1.343],"t":[1.357,1.343]},{"x":-0.5685,"y":2.0917,"w":1.6646,"h":2.1048,"g":[1.004,1.213],"t":[0.685,2.097]},{"x":-0.4212,"y":2.8999,"w":0.8495,"h":2.9439,"g":[0.101,1.963],"t":[0.149,2.902]},{"x":-1.019,"y":1.9025,"w":1.8537,"h":1.9259,"g":[-0.603,1.214],"t":[-1.025,0.375]},{"x":-0.7099,"y":1.5311,"w":2.4384,"h":1.5442,"g":[0.861,0.973],"t":[1.729,1.333]},{"x":-0.4552,"y":2.5525,"w":0.9148,"h":2.5759,"g":[0.114,1.771],"t":[-0.399,2.559]},{"x":-0.6415,"y":1.2938,"w":2.1392,"h":1.3929,"g":[0.596,0.18],"t":[1.495,-0.096]}];
   const C = {}; let cLeft = 12; const loadB = () => { if (!C.b1 && typeof Image !== 'undefined') ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'g1', 'g2', 'g3', 'g4'].forEach((n) => { const m = new Image(); m.onload = () => { cLeft -= 1; }; m.src = `art/atk/changjian/${n}.webp`; C[n] = m; }); return cLeft === 0; };
-  const mini = {}; const small = (k, h) => { const id = `${k}:${h}`; if (mini[id]) return mini[id]; let m = C[k] || (k[0] === 'p' ? P[k.slice(1) - 1] : F[k.slice(1)]); let w = m.naturalWidth; let y = m.naturalHeight; while (y > h) { const n = Math.max(h, y / 2); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * n / y)); c.height = Math.round(n); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); m = c; w = c.width; y = c.height; } return (mini[id] = m); };
-  return { A, B, loadB, small, load, ready: () => left === 0, draw, cues, sec: TOT * 2, TOT, hits: HIT.map(at) };
+  // v2.15.0 劍跟著裝備換：1 木柄鐵劍（次品、凡品）、2 銀色長劍（預設）、3 金色龍紋劍（天品、傳說）。圖檔是 p1_1.webp、b1_3.webp 這種名字，由 kit/swordA3.py、swordB3.py 產生
+  const AS = { 1: [{"x":-0.4003,"y":1.9748,"w":1.2684,"h":1.9754,"g":[-0.024,0.891],"t":[0.864,1.203]},{"x":-0.5984,"y":1.6639,"w":1.051,"h":1.6646,"g":[-0.31,0.76],"t":[-0.214,1.662]},{"x":-1.1046,"y":1.342,"w":1.8984,"h":1.3454,"g":[-0.252,1.066],"t":[-1.104,1.331]},{"x":-1.0743,"y":1.3997,"w":1.7388,"h":1.4032,"g":[-0.156,0.511],"t":[-1.072,0.742]},{"x":-0.6892,"y":2.3022,"w":1.139,"h":2.3056,"g":[-0.177,1.515],"t":[0.344,2.3]},{"x":-0.8212,"y":1.4493,"w":1.4747,"h":1.4527,"g":[0.374,0.844],"t":[-0.489,0.966]},{"x":-0.5406,"y":1.8675,"w":1.9342,"h":1.8681,"g":[0.466,1.062],"t":[1.39,1.248]},{"x":-0.7579,"y":1.7849,"w":1.7141,"h":1.7884,"g":[-0.358,1.584],"t":[0.571,1.601]},{"x":-0.8322,"y":1.43,"w":2.4597,"h":1.4334,"g":[0.685,0.517],"t":[1.622,0.437]},{"x":-0.6286,"y":1.4933,"w":2.3469,"h":1.4967,"g":[0.85,0.514],"t":[1.713,0.097]}], 2: A, 3: [{"x":-0.4003,"y":1.9748,"w":1.2684,"h":1.9754,"g":[-0.024,0.891],"t":[0.864,1.203]},{"x":-0.5984,"y":1.6639,"w":1.051,"h":1.6646,"g":[-0.31,0.76],"t":[-0.214,1.662]},{"x":-1.1046,"y":1.342,"w":1.8984,"h":1.3454,"g":[-0.252,1.066],"t":[-1.104,1.331]},{"x":-1.0743,"y":1.3997,"w":1.7388,"h":1.4032,"g":[-0.156,0.511],"t":[-1.072,0.742]},{"x":-0.6892,"y":2.3022,"w":1.139,"h":2.3056,"g":[-0.177,1.515],"t":[0.344,2.3]},{"x":-0.8212,"y":1.4493,"w":1.4747,"h":1.4527,"g":[0.374,0.844],"t":[-0.489,0.966]},{"x":-0.5406,"y":1.8675,"w":1.9342,"h":1.8681,"g":[0.466,1.062],"t":[1.39,1.248]},{"x":-0.7579,"y":1.7849,"w":1.7141,"h":1.7884,"g":[-0.358,1.584],"t":[0.571,1.601]},{"x":-0.8322,"y":1.43,"w":2.4597,"h":1.4334,"g":[0.685,0.517],"t":[1.622,0.437]},{"x":-0.6286,"y":1.4933,"w":2.3469,"h":1.4967,"g":[0.85,0.514],"t":[1.713,0.097]}] };
+  const BS = { 1: [{"x":-1.2986,"y":1.5277,"w":1.8296,"h":1.5201,"g":[-0.361,0.947],"t":[-1.301,0.95]},{"x":-0.6892,"y":1.5896,"w":2.0463,"h":1.6026,"g":[0.417,1.343],"t":[1.357,1.343]},{"x":-0.5685,"y":2.0951,"w":1.6749,"h":2.1082,"g":[1.004,1.213],"t":[0.685,2.097]},{"x":-0.4212,"y":2.8999,"w":0.8495,"h":2.9439,"g":[0.101,1.963],"t":[0.149,2.902]},{"x":-1.0259,"y":1.9025,"w":1.8606,"h":1.9259,"g":[-0.603,1.214],"t":[-1.025,0.375]},{"x":-0.7099,"y":1.5311,"w":2.4418,"h":1.5442,"g":[0.861,0.973],"t":[1.729,1.333]},{"x":-0.4552,"y":2.5594,"w":0.9148,"h":2.5828,"g":[0.114,1.771],"t":[-0.399,2.559]},{"x":-0.6415,"y":1.2938,"w":2.1392,"h":1.4032,"g":[0.596,0.18],"t":[1.495,-0.096]}], 2: B, 3: [{"x":-1.2986,"y":1.5277,"w":1.8296,"h":1.5201,"g":[-0.361,0.947],"t":[-1.301,0.95]},{"x":-0.6892,"y":1.5896,"w":2.0463,"h":1.6026,"g":[0.417,1.343],"t":[1.357,1.343]},{"x":-0.5685,"y":2.0951,"w":1.6611,"h":2.1082,"g":[1.004,1.213],"t":[0.685,2.097]},{"x":-0.4212,"y":2.8999,"w":0.8495,"h":2.9439,"g":[0.101,1.963],"t":[0.149,2.902]},{"x":-1.0259,"y":1.9025,"w":1.8606,"h":1.9259,"g":[-0.603,1.214],"t":[-1.025,0.375]},{"x":-0.7099,"y":1.5311,"w":2.4418,"h":1.5442,"g":[0.861,0.973],"t":[1.729,1.333]},{"x":-0.4552,"y":2.5594,"w":0.9148,"h":2.5828,"g":[0.114,1.771],"t":[-0.399,2.559]},{"x":-0.6415,"y":1.2938,"w":2.1392,"h":1.4032,"g":[0.596,0.18],"t":[1.495,-0.096]}] };
+  const alt = {}; let look = 2; let P2 = null; let bs = C;
+  const wear = (v) => { const g = w6Of(v); const l = g?.type === 'longsword' ? W6_LOOK[g.tier] : 2; if (l === look || left || cLeft || typeof Image === 'undefined') return look; P2 = P2 || P;
+    if (l !== 2 && !alt[l]) { const o = { n: 18, P: [], b: {} }; const ld = (u) => { const m = new Image(); m.onload = () => { o.n -= 1; }; m.src = `art/atk/${u}_${l}.webp`; return m; }; for (let k = 1; k <= 10; k += 1) o.P.push(ld(`qixing/p${k}`)); for (let k = 1; k <= 8; k += 1) o.b[`b${k}`] = ld(`changjian/b${k}`); alt[l] = o; }
+    if (l !== 2 && alt[l].n) return look; look = l; A = AS[l]; B = BS[l]; P = l === 2 ? P2 : alt[l].P; bs = l === 2 ? C : alt[l].b; Object.keys(mini).forEach((k) => { if (k[0] === 'p' || k[0] === 'b') delete mini[k]; }); return look; };
+  const mini = {}; const small = (k, h) => { const id = `${k}:${h}`; if (mini[id]) return mini[id]; let m = bs[k] || C[k] || (k[0] === 'p' ? P[k.slice(1) - 1] : F[k.slice(1)]); let w = m.naturalWidth; let y = m.naturalHeight; while (y > h) { const n = Math.max(h, y / 2); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * n / y)); c.height = Math.round(n); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); m = c; w = c.width; y = c.height; } return (mini[id] = m); };
+  return { get A() { return A; }, get B() { return B; }, wear, loadB, small, load, ready: () => left === 0, draw, cues, sec: TOT * 2, TOT, hits: HIT.map(at) };
+})();
+/* v2.15.0 青雲劍仙戰鬥姿勢：3 受傷、4 倒下、6 勝利。_0 空手，_1～_3 對應三種長劍。數字是 [左, 上, 寬, 高]（公尺，以骨盆和地面為原點）。由 kit/poseN.py 產生 */
+const HPOSE = (() => {
+  const N = {"3_0":[-0.281,1.0637,1.1563,1.0755],"3_1":[-0.281,1.0637,1.7159,1.0755],"3_2":[-0.281,1.0637,1.7159,1.0755],"3_3":[-0.281,1.0637,1.7159,1.0755],"4_0":[-1.0886,0.4296,2.0485,0.4849],"6_0":[-0.4358,2.0709,0.8766,2.0858],"6_1":[-0.4358,2.9195,0.8766,2.9344],"6_2":[-0.4358,2.9195,0.8766,2.9344],"6_3":[-0.4358,2.9195,0.8766,2.9344]}; const I = {};
+  const img = (k) => { if (!I[k]) { const m = new Image(); m.src = `art/atk/pose/n${k}.webp`; I[k] = m; } return I[k].complete && I[k].naturalWidth ? I[k] : null; };
+  const key = (n, v) => { const g = w6Of(v); return n === 4 ? '4_0' : `${n}_${g?.type === 'longsword' ? W6_LOOK[g.tier] : 0}`; };
+  return { load: (v) => [3, 4, 6].forEach((n) => img(key(n, v))), draw: (c, x, y, n, v, H, al = 1) => { const k = key(n, v); const m = img(k); if (!m) return false; const a = N[k]; const U = (H * 221.6) / 400; c.save(); c.globalAlpha *= al; c.imageSmoothingQuality = 'high'; c.drawImage(m, x + a[0] * U, y - a[1] * U, a[2] * U, a[3] * U); c.restore(); return true; } };
 })();
 const qxUse = (o) => o.type === 'longsword' && o.i === 2 && (o.heroId || 'flame_knight') === 'flame_knight' && QX.load();
 function skQixing2B(x, B, P, o, t) {
@@ -22858,7 +22883,7 @@ function openSkills({ store, assets, stats, heroId, onClose, onChange }) {
   };
   draw(); setTimeout(() => { if (back.isConnected) draw(); }, 700); setTimeout(() => { if (back.isConnected && !Object.keys(skThumbs).length) draw(); }, 2200);
 }
-if (typeof window !== 'undefined') window.__SK__ = { QX, playSkill, gameAudio, BGM: () => BGM, bgmWant: () => bgmWant(), skCues, basicCues, skBeat, skKeys, skPoseAt, SK_MOVE, checkMoves, TR, TR_SND, MEET_SND, VIEW_SND, playTransition, playSkill, SK_SCENE, SK_TREE, SK_RULE, skBrush, skEnv, skFrame, skFull, skPlan, skData, skPoints, skSpent };
+if (typeof window !== 'undefined') window.__SK__ = { QX, HPOSE, playSkill, gameAudio, BGM: () => BGM, bgmWant: () => bgmWant(), skCues, basicCues, skBeat, skKeys, skPoseAt, SK_MOVE, checkMoves, TR, TR_SND, MEET_SND, VIEW_SND, playTransition, playSkill, SK_SCENE, SK_TREE, SK_RULE, skBrush, skEnv, skFrame, skFull, skPlan, skData, skPoints, skSpent };
 if (typeof window !== 'undefined') window.__SK_PREVIEW__ = { skBrush, skFull, skFrame, skPlan, skEnv, skArt, SK_SCENE, SK_FIN, SK_TREE, SK_W, SK_H, h3dImage, atkSheetImg, ATK_SHEET };
 
 
