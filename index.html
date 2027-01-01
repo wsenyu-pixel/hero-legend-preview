@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.10.0</title>
+  <title>《勇者傳說》— v2.12.1</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -3600,7 +3600,17 @@ html, body, #app, .app-shell, .app-main {
 .bs-qno { font-weight: 800; color: #fff; background: rgba(15,23,42,.78); border-radius: 10px; padding: 3px 12px; font-size: 15px; } .bs-qno:empty { display: none; } .bs-qno b { color: #fde047; font-size: 19px; }
 .bs-atk { display: flex; align-items: center; gap: 6px; margin-top: 4px; } .bs-atk[hidden] { display: none; } .bs-atk small { color: #fecaca; font-weight: 700; font-size: 12px; flex: none; } .bs-atk div { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; } .bs-atk i { display: block; height: 100%; width: 0; background: #f87171; }
 .bs-atk.warn i { background: #fde047; } .bs-atk.warn small { color: #fde047; } .bs-atk.warn { animation: atkwarn .4s infinite alternate; } @keyframes atkwarn { to { opacity: .45; } }
-.sk-bar.wait button:not(:first-child) { opacity: .5; }
+@media (max-width: 760px), (max-height: 500px) { .bs-atkdef { font-size: 11px !important; letter-spacing: -.3px; white-space: nowrap; } .tb-say { max-width: 84%; } }
+.iso-canvas { touch-action: none; }
+.tc-joy { position: absolute; left: 92px; top: calc(100% - 210px); width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); background: rgba(15,23,42,.3); opacity: .38; pointer-events: none; z-index: 5; display: grid; place-items: center; } .tc-joy i { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.85); } .tc-joy.on { opacity: .8; }
+.tc-atk { position: absolute; right: 34px; top: calc(100% - 268px); width: 116px; height: 116px; border-radius: 50%; border: 3px solid rgba(253,224,71,.85); background: rgba(127,29,29,.45); color: #fff; opacity: .5; pointer-events: none; z-index: 5; display: grid; place-content: center; justify-items: center; font-size: 40px; line-height: 1.1; transition: transform .1s, opacity .1s; } .tc-atk small { font-size: 15px; font-weight: 800; } .tc-atk.on { opacity: 1; transform: scale(.9); }
+@media (max-height: 500px), (max-width: 600px) { .tc-joy { left: 70px; top: calc(100% - 128px); width: 92px; height: 92px; margin: -46px 0 0 -46px; } .tc-joy i { width: 40px; height: 40px; } .tc-atk { right: 18px; top: calc(100% - 172px); width: 88px; height: 88px; font-size: 30px; } .tc-atk small { font-size: 13px; } }
+.tb-agi { text-align: right; font-size: 12px; font-weight: 700; color: #bae6fd; margin-top: 3px; }
+.tb-fast { display: flex; align-items: center; gap: 6px; margin-top: 4px; } .tb-fast[hidden] { display: none; } .tb-fast small { color: #fde047; font-weight: 700; font-size: 12px; flex: none; } .tb-fast div { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; } .tb-fast i { display: block; height: 100%; background: #fde047; }
+.tb-say { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%) scale(.85); z-index: 30; max-width: 60%; padding: 8px 24px; border-radius: 14px; background: rgba(15,23,42,.9); border: 2px solid #7dd3fc; color: #fff; font-size: clamp(16px, 2.3vw, 24px); font-weight: 900; text-align: center; width: max-content; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; } .tb-say.on { opacity: 1; transform: translate(-50%, -50%); } .tb-say.foe { border-color: #f87171; } .tb-say.bad { border-color: #fbbf24; color: #fde68a; }
+.fighter-mon.tb-guard .fighter-sprite-wrap::after { content: '🛡️'; position: absolute; left: 2%; top: 50%; transform: translateY(-50%); font-size: 84px; line-height: 1; z-index: 6; filter: drop-shadow(0 0 14px #fbbf24); animation: tbguard .25s ease-out; pointer-events: none; } @keyframes tbguard { from { opacity: 0; transform: translateY(-50%) scale(1.7); } }
+.tb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; } .tb-grid button { position: relative; min-height: 92px; display: grid; align-content: center; justify-items: center; gap: 3px; padding: 10px 8px; border: 2px solid #b88b3a; border-radius: 14px; background: #2a241b; color: #fff6dc; font: inherit; cursor: pointer; } .tb-grid b { font-size: 19px; } .tb-grid span { font-size: 16px; font-weight: 700; color: #fde047; } .tb-grid small { font-size: 14px; color: #a5d8ff; } .tb-grid button:disabled { opacity: .5; cursor: default; } .tb-grid button:not(:disabled):active { background: #8a3b0c; } .tb-grid em { position: absolute; top: -9px; right: 6px; font-style: normal; font-size: 13px; font-weight: 800; background: #16a34a; color: #fff; border-radius: 8px; padding: 1px 8px; }
+@media (max-height: 500px) { .tb-grid button { min-height: 62px; padding: 5px; } .tb-grid b { font-size: 15px; } .tb-grid { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 7px; } }
 .fighter-card.anim-mon-strike .fighter-sprite-wrap { animation: monstrike .62s cubic-bezier(.4,0,.3,1); z-index: 5; } @keyframes monstrike { 0% { transform: none; } 22% { transform: translateX(22px) scale(1.06); } 48% { transform: translateX(calc(-1 * var(--strike, 200px))) scale(1.1); } 62% { transform: translateX(calc(-1 * var(--strike, 200px))) scale(1.05); } 100% { transform: none; } }
 /* === v1.9.0 小遊戲、轉場、遊戲調整 === */
 .stat-pop { position: fixed; left: 50%; top: 14%; transform: translateX(-50%); z-index: 9500; background: rgba(15, 23, 42, 0.95); color: #fff; border: 3px solid #facc15; border-radius: 16px; padding: 10px 24px; font-size: 22px; pointer-events: none; animation: sp-in 0.25s ease-out; } .stat-pop p { margin: 4px 0; } .sp-up { color: #86efac; } .sp-dn { color: #fca5a5; } @keyframes sp-in { from { opacity: 0; transform: translate(-50%, 14px) scale(0.9); } }
@@ -3895,6 +3905,7 @@ html, body, #app, .app-shell, .app-main {
 .kind-order-row button { min-height: 50px; padding: 8px 10px; border: 2px solid #6b5a3a; border-radius: 10px; background: #1c1712; color: #b9ab8b; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .kind-order-row button[aria-pressed="true"] { background: #3d3216; border-color: #f2c14e; color: #fff6dc; }
 .kind-order-row button[aria-pressed="true"]::before { content: '✓ '; color: #fde047; }
+.tune-center { margin-top: 12px; padding: 12px; border: 2px solid #b88b3a; border-radius: 12px; } .tune-center h3 { margin: 0; } .tune-center p { margin: 6px 0; font-size: 15px; line-height: 1.6; } .tune-center label { display: grid; gap: 4px; margin: 8px 0; font-size: 15px; } .tune-center input { min-height: 44px; font-size: 16px; padding: 6px 10px; border-radius: 8px; border: 1px solid #6b5a3a; } .tune-center button { min-height: 44px; }
 .tune-code { width: 100%; margin-top: 8px; font-size: 14px; padding: 8px; border-radius: 8px; background: #0f0c09; color: #fff6dc; border: 1px solid #6b5a3a; }
 /* === v2.5.0 換題後選項外觀一致 === */
 .q-fresh .mc-opt-btn:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.08); }
@@ -3968,15 +3979,26 @@ html, body, #app, .app-shell, .app-main {
 .hzp-backdrop, .hw-pad-root, .battle-shell, .mg-back { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .battle-shell input, .battle-shell textarea { -webkit-user-select: text; user-select: text; }
 .hzp-canvas, .hw-canvas { touch-action: none; -webkit-user-drag: none; outline: none; }
-.hzp-backdrop { padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); }
-.hzp-backdrop > .hzp-modal { width: auto; max-width: 100%; max-height: 100%; padding: 10px 12px; box-sizing: border-box; touch-action: none; } .hzp-backdrop .hzp-head { margin-bottom: 6px; }
-.hzp-backdrop .hzp-canvas { width: min(660px, calc(100dvh - 92px), calc(100vw - 290px)); border-width: 2px; box-sizing: border-box; } .hzp-backdrop .hzp-side { flex: 0 0 216px; } .hzp-backdrop .hzp-cands { grid-template-columns: 1fr 1fr; } .hzp-backdrop .hzp-cands button { height: 66px; min-height: 0; }
-@media (max-width: 760px) and (orientation: portrait), (min-width: 601px) and (max-width: 900px) and (orientation: portrait) {
-  .hzp-backdrop .hzp-body { flex-direction: column; align-items: center; gap: 8px; } .hzp-backdrop .hzp-canvas { width: min(calc(100vw - 40px), calc(100dvh - 226px)); }
-  .hzp-backdrop .hzp-side { flex: none; width: 100%; gap: 6px; } .hzp-backdrop .hzp-tip { display: none; } .hzp-backdrop .hzp-cands { display: flex; gap: 6px; min-height: 58px; overflow: hidden; } .hzp-backdrop .hzp-cands button { flex: 1 1 0; min-width: 0; padding: 0; height: 56px; font-size: 28px; }
-  .hzp-backdrop .hzp-tools { flex-wrap: nowrap; } .hzp-backdrop .hzp-tools button { flex: 1; padding: 0 4px; }
+/* v2.12.1 手寫板：寫字區放到螢幕放得下的最大，候選字固定排成格子，不會疊在一起 */
+.hzp-backdrop > .hzp-modal { --sq: min(calc(100dvh - 84px), calc(100vw - 284px)); width: auto; max-width: 100%; max-height: 100%; padding: 8px 10px; box-sizing: border-box; touch-action: none; border-width: 2px; }
+.hzp-backdrop { padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)); }
+.hzp-backdrop > .hzp-modal .hzp-head { margin-bottom: 4px; }
+.hzp-backdrop .hzp-canvas { width: var(--sq); border-width: 2px; box-sizing: border-box; }
+.hzp-backdrop .hzp-side { flex: 0 0 232px; }
+.hzp-backdrop .hzp-cands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(44px, 68px); gap: 6px; flex: 1; min-height: 0; align-content: start; }
+.hzp-backdrop .hzp-cands button { width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; margin: 0; line-height: 1; font-size: 32px; overflow: hidden; }
+@media (max-width: 900px) and (orientation: portrait) {
+  .hzp-backdrop > .hzp-modal { --sq: min(calc(100vw - 24px), calc(100dvh - 240px)); width: 100%; }
+  .hzp-backdrop .hzp-body { flex-direction: column; align-items: center; gap: 6px; }
+  .hzp-backdrop .hzp-side { flex: none; width: 100%; gap: 6px; } .hzp-backdrop .hzp-tip { display: none; }
+  .hzp-backdrop .hzp-cands { flex: none; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, 54px); } .hzp-backdrop .hzp-cands button { font-size: clamp(26px, 8vw, 34px); }
+  .hzp-backdrop .hzp-tools { flex-wrap: nowrap; } .hzp-backdrop .hzp-tools button { flex: 1; min-height: 44px; padding: 0 4px; white-space: nowrap; }
 }
-@media (max-height: 500px) and (orientation: landscape) { .hzp-backdrop > .hzp-modal { padding: 5px 10px; } .hzp-backdrop .hzp-head { position: absolute; right: 12px; z-index: 2; } .hzp-backdrop .hzp-head strong { display: none; } .hzp-backdrop > .hzp-modal { position: relative; } .hzp-backdrop .hzp-canvas { width: calc(100dvh - 24px); } .hzp-backdrop .hzp-side { flex: 0 0 300px; gap: 6px; } .hzp-backdrop .hzp-tip { min-height: 44px; } .hzp-backdrop .hzp-cands { grid-template-columns: repeat(4, 1fr); min-height: 0; } .hzp-backdrop .hzp-cands button { height: 56px; font-size: 28px; } }
+@media (max-width: 600px) and (orientation: portrait) { .hzp-backdrop { padding-left: 0; padding-right: 0; } .hzp-backdrop > .hzp-modal { --sq: min(calc(100vw - 8px), calc(100dvh - 240px)); padding: 6px 4px; border-width: 0; border-radius: 12px; } .hzp-backdrop > .hzp-modal .hzp-head { padding: 0 6px; } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .hzp-backdrop > .hzp-modal { --sq: calc(100dvh - 16px); position: relative; width: 100%; padding: 4px; border-width: 0; } .hzp-backdrop > .hzp-modal .hzp-head { position: absolute; right: 6px; top: 4px; z-index: 2; margin: 0; } .hzp-backdrop > .hzp-modal .hzp-head strong { display: none; }
+  .hzp-backdrop .hzp-side { flex: 1; gap: 6px; } .hzp-backdrop .hzp-tip { min-height: 44px; padding-right: 52px; display: flex; align-items: center; } .hzp-backdrop .hzp-cands { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(40px, 1fr); align-content: stretch; } .hzp-backdrop .hzp-tools { flex-wrap: nowrap; } .hzp-backdrop .hzp-tools button { flex: 1; min-height: 44px; padding: 0 4px; white-space: nowrap; }
+}
 /* === v2.6.1 主角武器 === */
 .ii-cant { opacity: 0.45; } .tt-who { margin-top: 4px; font-size: 14px; font-weight: 700; color: #bbf7d0; } .tt-who.no { color: #fca5a5; } .ht-weap { font-size: 13px; color: #fde68a; }
 .ec-back-sell { margin-top: 12px; padding: 10px 14px; background: rgba(255, 248, 230, 0.94); color: #2b1a08; border-radius: 12px; display: grid; gap: 8px; } .ec-back-sell > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid #ecd9ae; padding-top: 8px; } .ec-back-sell small { display: block; color: #6b5330; }
@@ -4045,7 +4067,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.10.0';
+const APP_VERSION = 'v2.12.1';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -4216,9 +4238,10 @@ function normalizeZhuyin(str) {
 /* ==== src/core/heroes.js ==== */
 // 6 位可選勇者職業陣容（垂直切片採單人上陣；預留未來多科目夥伴槽位）
 // 前 4 位預設開放；後 2 位依不計分冒險里程碑解鎖（累計討伐數 / 收復州數）
-const SUBJECT_HERO = { zh: 'phoenix_valkyrie', sci: 'flame_knight' };
+// 鳳羽仙姬的新圖還沒做好，國語暫時也用青雲劍仙。做好後把 zh 改回 'phoenix_valkyrie'，下面 slot-zh 和總圖、選關的說明會跟著換
+const SUBJECT_HERO = { zh: 'flame_knight', sci: 'flame_knight' };
 const FUTURE_PARTY_SLOTS = [
-  { id: 'slot-zh', sub: 'zh', subject: '國語', heroId: 'phoenix_valkyrie', label: '鳳羽仙姬', icon: '📖', status: 'active' },
+  { id: 'slot-zh', sub: 'zh', subject: '國語', heroId: SUBJECT_HERO.zh, label: SUBJECT_HERO.zh === 'phoenix_valkyrie' ? '鳳羽仙姬' : '青雲劍仙', icon: '📖', status: 'active' },
   { id: 'slot-sci', sub: 'sci', subject: '自然', heroId: 'flame_knight', label: '青雲劍仙', icon: '🔬', status: 'active' },
   { id: 'slot-math', sub: null, subject: '數學', heroId: null, label: '待加入', icon: '📐', status: 'locked' },
   { id: 'slot-soc', sub: null, subject: '社會', heroId: null, label: '待加入', icon: '🧭', status: 'locked' },
@@ -5057,10 +5080,16 @@ function w6UpgradeSave(p) {
 // === v1.6.0 怪物血量與主角強弱 ===
 const W6_MOB_HP = [100, 220, 450, 850, 1500, 2500];
 const W6_FLOOR_LV = [1, 4, 8, 12, 16, 20];
-function w6MonsterHp(enc, floor) {
+function w6MonsterHp(enc, floor, hits) {
   const base = W6_MOB_HP[Math.max(0, Math.min(5, (floor || 1) - 1))];
-  const k = enc.isFloorBoss ? (enc.bossRank === 1 ? 3 : 6) : (enc.sizeKind === 'big' ? 1.6 : (enc.sizeKind === 'small' ? 0.7 : 1)) * (enc.shiny ? 1.3 : 1);
+  const k = hits ? 0.5 * hits * (enc.isFloorBoss || enc.isBoss ? 1 : (enc.sizeKind === 'big' ? 1.6 : (enc.sizeKind === 'small' ? 0.7 : 1)) * (enc.shiny ? 1.3 : 1)) : enc.isFloorBoss ? (enc.bossRank === 1 ? 3 : 6) : (enc.sizeKind === 'big' ? 1.6 : (enc.sizeKind === 'small' ? 0.7 : 1)) * (enc.shiny ? 1.3 : 1);
   return Math.round((base * k) / 10) * 10;
+}
+// v2.11.0 回合制：敏捷只跟等級有關，開戰時比一次
+const heroAgi = (lv) => 10 + Math.max(1, lv || 1) * 2;
+function foeAgi(enc, floor, plus = 0) {
+  const mood = enc.isBoss || (enc.isFloorBoss && enc.bossRank === 2) ? 6 : (enc.isFloorBoss ? 2 : (enc.sizeKind === 'big' ? -4 : (enc.sizeKind === 'small' ? 4 : 0)));
+  return Math.max(1, 10 + W6_FLOOR_LV[Math.max(0, Math.min(5, (floor || 1) - 1))] * 2 + mood + plus);
 }
 function w6Power(atk, lv) {
   return Math.round(atk * 5 * (1 + 0.08 * (Math.max(1, lv) - 1)));
@@ -9913,6 +9942,7 @@ function hzpRecognize(strokes, limit = 12) {
     .slice(0, limit)
     .map((r) => r.ch);
 }
+if (typeof window !== 'undefined') window.__HZP__ = (o) => openHanziPad(o);
 function hzpShouldUse() {
   if (typeof window === 'undefined') return false;
   return Boolean(window.matchMedia?.('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
@@ -9954,20 +9984,20 @@ function openHanziPad({ title = '寫出這個字', onConfirm, onKeyboard }) {
   let cur = null;
   let timer = null;
   const size = cv.getBoundingClientRect().width || 300;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = size * dpr; cv.height = size * dpr;
   c.scale(dpr, dpr);
 
   function draw() {
     c.fillStyle = '#fffdf5';
     c.fillRect(0, 0, size, size);
-    c.strokeStyle = 'rgba(180,83,9,0.38)';
-    c.lineWidth = 1.5;
+    c.strokeStyle = 'rgba(180,83,9,0.24)';
+    c.lineWidth = 1;
     c.setLineDash([7, 7]);
     c.beginPath(); c.moveTo(size / 2, 0); c.lineTo(size / 2, size); c.moveTo(0, size / 2); c.lineTo(size, size / 2); c.stroke();
     c.setLineDash([]);
-    c.strokeStyle = '#1e293b';
-    c.lineWidth = Math.max(2.6, size * 0.0062);
+    c.strokeStyle = '#0b1220';
+    c.lineWidth = 1.3; // 最細又看得到的粗細；辨識看的是筆畫走向，和粗細無關
     c.lineCap = 'round'; c.lineJoin = 'round';
     strokes.concat(cur ? [cur] : []).forEach((s) => {
       c.beginPath();
@@ -9990,13 +10020,13 @@ function openHanziPad({ title = '寫出這個字', onConfirm, onKeyboard }) {
     }, 160);
   }
   function close() { clearTimeout(timer); back.remove(); }
-  const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const pt = (e) => { const r = cv.getBoundingClientRect(); const k = size / (r.width || size); return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
   cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cv.setPointerCapture?.(e.pointerId); cur = [pt(e)]; draw(); });
   cv.addEventListener('pointermove', (e) => {
     if (!cur) return;
     e.preventDefault();
     const p = pt(e); const l = cur[cur.length - 1];
-    if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2.5) { cur.push(p); draw(); }
+    if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 1.5) { cur.push(p); draw(); }
   });
   const end = () => {
     if (!cur) return;
@@ -13691,7 +13721,7 @@ function createHandwritingPad(container, options = {}) {
   let mode = initialData?.mode || 'draw'; // 'draw' | 'type'
   let penOnly = false;
   let penColor = '#1e293b';
-  let penSize = 2.2;
+  let penSize = 1.4;
   let isEraser = false;
   let strokes = Array.isArray(initialData?.strokes) ? JSON.parse(JSON.stringify(initialData.strokes)) : [];
   let typedText = initialData?.typedText || '';
@@ -13833,7 +13863,7 @@ function createHandwritingPad(container, options = {}) {
     const rect = surfaceWrap.getBoundingClientRect();
     const w = Math.max(120, Math.floor(rect.width || 300));
     const h = height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     logicalW = w;
     logicalH = h;
     canvas.width = Math.floor(w * dpr);
@@ -17194,7 +17224,7 @@ function renderContinentView(container, opts) {
             <h1 class="cm-title">勇者傳說・大陸總圖</h1>
             <p class="cm-sub">${isSci
               ? '目前科目：自然科（主角：青雲劍仙・凌風）。點選「格物學院」或下方按鈕即可進入自然單元挑戰！'
-              : '目前科目：國語科（主角：鳳羽仙姬・若蘭）。點選「荒島王國」或右側科目即可切換冒險！'}</p>
+              : '目前科目：國語科（主角：' + activeHero.name + '）。點選「荒島王國」或右側科目即可切換冒險！'}</p>
           </div>
           <div class="cm-header-btns">
             <button type="button" class="btn-secondary cm-parent-btn" id="cm-open-inv">🎒 裝備/背包</button>
@@ -17248,7 +17278,7 @@ function renderContinentView(container, opts) {
         <div class="side-card party-slots-card">
           <div class="side-card-head">
             <h2>📚 選擇冒險科目</h2>
-            <span>點選科目自動切換主角</span>
+            <span>點選科目就能切換</span>
           </div>
           <div class="party-slots-row">
             ${FUTURE_PARTY_SLOTS.map((slot) => {
@@ -17545,7 +17575,7 @@ function mountOverworldScene(container, opts) {
         <button type="button" class="ow-floor-btn" id="ow-floor-btn" title="選關卡"><b class="fb-f">${effectiveStage.floor}F・選關卡</b><span class="fb-full">${owEscHtml(getStageZoneLabel(effectiveStage))} ▾</span></button>
       </div>
       <div class="ow-quest-pill" id="ow-quest-label"></div>
-      <div class="ow-tip-pill">點地面走過去，連點兩下用跑的</div>
+      <div class="ow-tip-pill">左半邊按住滑動＝走路，推遠或連按兩下＝跑；右半邊點 1～3 下＝一到三連斬，先打到怪物就能搶先出手</div>
     </div>
 
     <!-- 右上即時等距小地圖 -->
@@ -17560,20 +17590,9 @@ function mountOverworldScene(container, opts) {
       </div>
     </div>
 
-    <!-- 左下可開關虛擬搖桿/方向鍵 -->
-    <div class="ow-dpad-drawer">
-      <button type="button" class="ow-pad-toggle" id="ow-pad-toggle" aria-label="搖桿或方向鍵" title="搖桿或方向鍵">🕹️</button>
-      <div class="ow-joystick-base hidden" id="ow-joystick" aria-label="虛擬搖桿">
-        <div class="ow-joystick-knob" id="ow-joystick-knob"></div>
-      </div>
-      <div class="ow-dpad hidden" id="ow-dpad" aria-label="十字方向鍵">
-        <button type="button" class="dpad-btn dpad-up" data-dir="up">▲</button>
-        <button type="button" class="dpad-btn dpad-left" data-dir="left">◀</button>
-        <button type="button" class="dpad-btn dpad-center" aria-hidden="true">✦</button>
-        <button type="button" class="dpad-btn dpad-right" data-dir="right">▶</button>
-        <button type="button" class="dpad-btn dpad-down" data-dir="down">▼</button>
-      </div>
-    </div>
+    <!-- v2.11.0 左半邊按住＝移動，右半邊點一下＝攻擊；兩個圖示只是提示 -->
+    <div class="tc-joy" id="tc-joy" aria-hidden="true"><i id="tc-knob"></i></div>
+    <div class="tc-atk" id="tc-atk" aria-hidden="true">⚔️<small>攻擊</small></div>
 
     <!-- 經典明亮版暗黑 2 底部雙球 HUD：左紅生命球（HP）＋快捷腰帶＋右藍魔法球（MP） -->
     <div class="d2-bottom-hud">
@@ -17645,10 +17664,9 @@ function mountOverworldScene(container, opts) {
   const zoneLabelEl = root.querySelector('#ow-zone-label');
   const questLabelEl = root.querySelector('#ow-quest-label');
   const toastEl = root.querySelector('#ow-toast');
-  const joyBase = root.querySelector('#ow-joystick');
-  const joyKnob = root.querySelector('#ow-joystick-knob');
-  const dpadEl = root.querySelector('#ow-dpad');
-  const padToggleBtn = root.querySelector('#ow-pad-toggle');
+  const joyBase = root.querySelector('#tc-joy');
+  const joyKnob = root.querySelector('#tc-knob');
+  const atkIcon = root.querySelector('#tc-atk');
   const floorPicker = root.querySelector('#ow-floor-picker');
 
   let viewW = 1000;
@@ -17679,7 +17697,7 @@ function mountOverworldScene(container, opts) {
     targetPortal: false,
   };
 
-  if (typeof window !== 'undefined') window.__OW_PLAYER__ = player;
+  if (typeof window !== 'undefined') { window.__OW_PLAYER__ = player; window.__OW_ROAM__ = () => roamState; }
   let heroStats = getEffectiveHeroStats();
   let clickRipple = null; let keyRun = false; let keyTap = { d: '', t: 0 };
   let lootLabelsCache = [];
@@ -17688,7 +17706,7 @@ function mountOverworldScene(container, opts) {
   let camX = startScreen.x;
   let camY = startScreen.y;
 
-  let encounterCooldown = 0.9;
+  let encounterCooldown = 0.9; let bumpFree = null;
   let fountainCooldown = 0;
   let lastSaveAt = 0;
   let animTime = 0;
@@ -17713,7 +17731,7 @@ function mountOverworldScene(container, opts) {
   if (stageProg.bossOn) placeBosses(); else if (!stageProg.finished && roomTotal()) setTimeout(() => { if (!destroyed && !stageProg.bossOn) spawnBosses(); }, 900);
 
   const keys = { up: false, down: false, left: false, right: false };
-  let joyVec = { x: 0, y: 0 };
+  let joyVec = { x: 0, y: 0 }; let joyRun = false;
   let activeJoyPointer = null;
 
   function showToast(msg, ms = 2700) {
@@ -18677,6 +18695,7 @@ function mountOverworldScene(container, opts) {
 
   walkSheet(hero.id, 'f'); walkSheet(hero.id, 'b'); sideSheet(hero.id);
   function faceTo(sx, sy) {
+    player.fx = sx; player.fy = sy;
     player.dir16 = vectorToDir16(sx, sy); player.dir32 = h3dVectorToDir32(sx, sy); 
     if (Math.abs(sx) > Math.abs(sy) * 0.12) player.flip = sx < 0; // 幾乎垂直時，沿用原本的左右
     const k = heroView(player.dir32, player.view).key;
@@ -18702,6 +18721,62 @@ function mountOverworldScene(container, opts) {
     legendary: { c1: '#fde047', c2: '#f97316', glow: 'rgba(251,191,36,0.96)',  sc: 1.65, sparks: 20, dual: true,  shock: true  },
   };
   let owStrike = null;
+  // v2.11.0 右半邊（或空白鍵）：前面有怪物就砍，沒有就原地空揮
+  function strikeTarget() {
+    const a = stageMap.tileToScreen(player.tx, player.ty);
+    const m = getVisibleMonsters().map((q) => { const rs = roamState[q.id]; const b = stageMap.tileToScreen(rs.tx, rs.ty); return { q, rs, d: Math.hypot(player.tx - rs.tx, player.ty - rs.ty), front: player.fx === undefined || (b.x - a.x) * player.fx + (b.y - a.y) * player.fy > 0 }; }).filter((o) => o.d <= 1.5 || (o.d <= 2.6 && o.front)).sort((x, y) => x.d - y.d)[0];
+    return m || null;
+  }
+  function attackPress() {
+    if (owStrike?.combo) { owStrike.q = true; return; }
+    if (owStrike || destroyed || encounterCooldown > 5) return; const m = strikeTarget();
+    if (m) startOwStrike({ ...m.q, tx: m.rs.tx, ty: m.rs.ty }, false); else startOwStrike(null, false);
+  }
+  /* === v2.12.0 地圖三連斬（B 躍空三式）===
+     點 1、2、3 下接 1、2、3 刀：上撩 → 前衝橫斬 → 躍起重劈。姿勢和特效用七星踏步的圖，只有青雲劍仙拿長劍時使用，其他武器照舊。
+     D 長度、hit 命中、go 往前幾公尺、P 換姿勢 [秒, 圖]、Y 離地 [秒, 公尺]、F 特效 [圖, 和命中差幾秒, 長度, 前方, 高度, 寬, 高, 角度, 上下翻]（公尺） */
+  const OWC = [
+    { D: 0.36, hit: 0.15, go: 0.4, P: [[0, 4], [0.11, 5]], F: [['f3', -0.05, 0.28, 0.55, 1.2, 2.3, 2.3, 0.1, 1]] },
+    { D: 0.42, hit: 0.18, go: 0.45, P: [[0, 2], [0.09, 6], [0.17, 3]], F: [['f3', -0.05, 0.26, 0.7, 1, 2.6, 1, 0.05, 0]] },
+    { D: 0.86, hit: 0.47, go: 0.9, P: [[0, 7], [0.2, 8], [0.44, 9], [0.64, 10]], Y: [[0.1, 0], [0.3, 0.55], [0.38, 0.5], [0.47, 0]], F: [['f1', -0.24, 0.22, -0.25, 2.5, 0.9, 0.9, 0, 0], ['f7', -0.05, 0.36, 0.55, 1.35, 3, 3, 0, 0], ['f6', 0.03, 0.45, 1.2, 0.08, 3, 1.7, 0, 0]] },
+  ];
+  const OWC_END = 0.28; const owcU = () => SIDE_U * (70 * 1.15 / RIG_H) * (TUNE.heroMap / 100);
+  function owcSlash(n, mon, isBoss) {
+    const U = owcU(); const h = OWC[n]; const ps = stageMap.tileToScreen(player.tx, player.ty); let dir = owStrike?.dir || (Math.abs(player.fx || 0) > 0.05 ? Math.sign(player.fx) : (player.flip ? -1 : 1)); let sx = h.go * U * dir; let sy = 0;
+    const to = (x, y) => [player.tx + x / TILE_W + y / TILE_H, player.ty + y / TILE_H - x / TILE_W];
+    if (mon) { const ms = stageMap.tileToScreen(mon.tx, mon.ty); if (n === 0 || !owStrike?.mon) dir = ms.x >= ps.x ? 1 : -1; sx = ms.x - dir * U * 1.25 - ps.x; sy = ms.y - ps.y; } else if (!owStrike && Math.abs(player.fy || 0) > Math.abs(player.fx || 0) * 2) { sx *= 0.3; sy = Math.sign(player.fy) * h.go * U * 0.6; }
+    faceTo(dir * 30, 0); player.path = []; player.targetMonster = null; player.animState = 'idle';
+    owStrike = { combo: true, n, mon, isBoss, dir, t: 0, q: false, hitDone: false, from: [player.tx, player.ty], to: to(sx, sy) };
+    gameAudio.cue('dash'); gameAudio.cue('swing', h.hit - 0.06, n); if (n === 2) gameAudio.cue('fly', 0.05);
+  }
+  function owcUpdate(dt) {
+    const s = owStrike; const h = OWC[s.n]; s.t += dt; const e = 1 - (1 - Math.min(1, s.t / h.hit)) ** 2; const x = s.from[0] + (s.to[0] - s.from[0]) * e; const y = s.from[1] + (s.to[1] - s.from[1]) * e;
+    if (s.t <= h.hit + dt && stageMap.isWalkable(x, y)) { player.tx = x; player.ty = y; }
+    if (!s.hitDone && s.t >= h.hit) {
+      s.hitDone = true; if (s.mon) { gameAudio.cue('blade', 0, s.n * 2); gameAudio.cue('heavy'); } if (s.n === 2) gameAudio.cue('boom', 0, 0);
+    }
+    if (s.q && s.n < 2 && s.t >= Math.min(h.D, h.hit + 0.13)) { const m = s.mon ? null : strikeTarget(); owcSlash(s.n + 1, s.mon || (m ? { ...m.q, tx: m.rs.tx, ty: m.rs.ty } : null), s.isBoss); return; }
+    const move = !s.mon && s.t > h.D && (Math.hypot(joyVec.x, joyVec.y) > 0.12 || keys.left || keys.right || keys.up || keys.down);
+    if (s.t < h.D + OWC_END && !move) return;
+    const { mon, isBoss, n } = s; owStrike = null; if (!mon) return;
+    store.state.battleCombo = n + 1; savePos(); onEnterBattle(mon, isBoss, 'hero');
+  }
+  // 先畫特效再畫主角，臉才不會被蓋住
+  function owcDraw(c, px, py) {
+    const s = owStrike; const h = OWC[s.n]; const U = owcU(); const H = Math.round(U * 7); let air = 0; if (h.Y) { const Y = h.Y; for (let i = 1; i < Y.length; i += 1) if (s.t >= Y[i - 1][0] && s.t < Y[i][0]) air = Y[i - 1][1] + (Y[i][1] - Y[i - 1][1]) * ((s.t - Y[i - 1][0]) / (Y[i][0] - Y[i - 1][0])); }
+    let k = h.P[0][1]; h.P.forEach(([t, q]) => { if (s.t >= t) k = q; }); if (s.t > h.D + OWC_END * 0.55) k = 1;
+    c.save(); c.translate(px, py); c.fillStyle = 'rgba(10,25,20,.3)'; c.beginPath(); c.ellipse(0, 1, U * (0.5 - air * 0.25), U * 0.15, 0, 0, 7); c.fill(); c.scale(s.dir, 1); c.imageSmoothingQuality = 'high';
+    h.F.forEach(([f, at, life, x, y, w, hh, rot, up]) => {
+      const u = (s.t - h.hit - at) / life; if (u < 0 || u > 1) return; const ring = f === 'f6'; const m = ring ? 0.45 + 0.55 * (1 - (1 - u) ** 3) : 0.86 + 0.14 * Math.min(1, u * 4);
+      c.save(); c.translate(x * U, -y * U); c.rotate(rot + (ring || f === 'f1' ? 0 : (up ? 1 : -1) * 0.5 * (1 - Math.min(1, u * 3.5)))); c.scale(m, up ? -m : m); c.globalAlpha = Math.min(1, u * 9) * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55); c.drawImage(QX.small(f, H), (-w * U) / 2, (-hh * U) / 2, w * U, hh * U); c.restore();
+    });
+    const a = QX.A[k - 1]; c.drawImage(QX.small(`p${k}`, H), a.x * U, -(a.y + air) * U, a.w * U, a.h * U); c.restore();
+  }
+  function owcSpark(c) {
+    const s = owStrike; const u = (s.t - OWC[s.n].hit) / 0.24; if (!s.mon || u < 0 || u > 1) return; const U = owcU(); const p = stageMap.tileToScreen(s.mon.tx, s.mon.ty); const z = (s.n === 2 ? 2.3 : 1.4) * U * (0.5 + 0.6 * u);
+    c.save(); c.globalAlpha = 1 - u * u; c.drawImage(QX.small('f4', Math.round(U * 7)), p.x - s.dir * U * 0.15 - z / 2, p.y - U * 0.7 - z / 2, z, z); c.restore();
+  }
+  const owcPush = (id) => { const s = owStrike; if (!s?.combo || s.mon?.id !== id || !s.hitDone) return 0; const u = s.t - OWC[s.n].hit; return s.dir * (s.n === 2 ? 16 : 7) * Math.exp(-u * 7) * Math.cos(u * 30); };
   function startOwStrike(mon, isBoss) {
     if (owStrike) return;
     const eq = store.state.persisted.equipment || {};
@@ -18710,19 +18785,21 @@ function mountOverworldScene(container, opts) {
     const meta = mh ? getItemMeta(mh) : null;
     const wType = EQUIPMENT_CATALOG[mh?.itemId]?.w6 || (hero.id === 'phoenix_valkyrie' ? 'featherfan' : 'longsword');
     const rar = normalizeRarity(meta?.rarity || 'common');
-    const mtx = mon.tx ?? (roamState[mon.id]?.tx ?? player.tx);
-    const mty = mon.ty ?? (roamState[mon.id]?.ty ?? player.ty);
+    const fx = player.fx ?? (player.flip ? -1 : 1); const fy = player.fy ?? 0; const fl = 74 / Math.max(0.01, Math.hypot(fx, fy));
+    const mtx = mon ? (mon.tx ?? (roamState[mon.id]?.tx ?? player.tx)) : player.tx + (fx * fl) / TILE_W + (fy * fl) / TILE_H;
+    const mty = mon ? (mon.ty ?? (roamState[mon.id]?.ty ?? player.ty)) : player.ty + (fy * fl) / TILE_H - (fx * fl) / TILE_W;
     const ps = stageMap.tileToScreen(player.tx, player.ty);
     const ms = stageMap.tileToScreen(mtx, mty);
-    faceTo(ms.x - ps.x, ms.y - ps.y);
+    if (mon) faceTo(ms.x - ps.x, ms.y - ps.y);
     player.path = [];
     player.targetMonster = null;
     player.animState = 'idle';
+    if (wType === 'longsword' && hero.id === 'flame_knight' && QX.load()) { owcSlash(0, mon ? { ...mon, tx: mtx, ty: mty } : null, isBoss); return; }
     gameAudio.cue('blade', 0, 0.9);
-    owStrike = { mon, isBoss, mtx, mty, t: 0, dur: 0.62, hitDone: false, wType, rar };
+    owStrike = { mon, isBoss, mtx, mty, t: 0, dur: mon ? 0.62 : 0.42, hitDone: false, wType, rar };
   }
   function drawOwStrike(c) {
-    if (!owStrike) return;
+    if (!owStrike) return; if (owStrike.combo) { owcSpark(c); return; }
     const s = owStrike;
     const tv = OW_TIER_VFX[s.rar] || OW_TIER_VFX.common;
     const ps = stageMap.tileToScreen(player.tx, player.ty);
@@ -18774,7 +18851,7 @@ function mountOverworldScene(container, opts) {
       }
       c.restore();
     }
-    if (s.t >= 0.24) {
+    if (s.mon && s.t >= 0.24) {
       const ik = Math.max(0, Math.min(1, (s.t - 0.24) / 0.36));
       const ip = 1 - (1 - ik) ** 3;
       c.save(); c.globalAlpha = 1 - ik; c.translate(ms.x, ms.y - 26);
@@ -18809,17 +18886,19 @@ function mountOverworldScene(container, opts) {
       clickRipple.life -= dt * 1.8;
       if (clickRipple.life <= 0) clickRipple = null;
     }
+    if (owStrike?.combo) { owcUpdate(dt); return; }
     if (owStrike) {
       owStrike.t += dt;
       if (!owStrike.hitDone && owStrike.t >= 0.24) {
         owStrike.hitDone = true;
-        gameAudio.playClick();
+        if (owStrike.mon) gameAudio.playClick();
       }
       if (owStrike.t >= owStrike.dur) {
         const { mon, isBoss } = owStrike;
         owStrike = null;
+        if (!mon) return;
         savePos();
-        onEnterBattle(mon, isBoss);
+        onEnterBattle(mon, isBoss, 'hero');
       }
       return;
     }
@@ -18837,7 +18916,7 @@ function mountOverworldScene(container, opts) {
       player.targetLootDrop = null;
       player.targetChest = false;
       player.targetPortal = false;
-      wantRun = Math.hypot(joyVec.x, joyVec.y) > 0.12 ? (Math.hypot(joyVec.x, joyVec.y) > 0.9 ? 1 : 0) : (keyRun ? 1 : 0);
+      wantRun = Math.hypot(joyVec.x, joyVec.y) > 0.12 ? (joyRun || Math.hypot(joyVec.x, joyVec.y) > 0.9 ? 1 : 0) : (keyRun ? 1 : 0);
       const v = walkSpeed(player.gait) / walkDist(sx, sy);
       const vx = ((sx / TILE_W + sy / TILE_H) * v);
       const vy = ((sy / TILE_H - sx / TILE_W) * v);
@@ -18999,14 +19078,20 @@ function mountOverworldScene(container, opts) {
     }
 
     // 碰觸怪物開戰
+    if (!bumpFree) bumpFree = new Set(getVisibleMonsters().filter((m) => Math.hypot(player.tx - roamState[m.id].tx, player.ty - roamState[m.id].ty) < 1.7).map((m) => m.id));
     if (encounterCooldown <= 0) {
       const visList = getVisibleMonsters();
     for (let i = 0; i < visList.length; i += 1) {
         const m = visList[i];
         if ((prog.monsterStatus[m.id] || 'alive') === 'defeated') continue;
         const rs = roamState[m.id];
-        if (Math.hypot(player.tx - rs.tx, player.ty - rs.ty) < 0.85) {
-          startOwStrike({ ...m, tx: rs.tx, ty: rs.ty }, false);
+        const near = Math.hypot(player.tx - rs.tx, player.ty - rs.ty); if (bumpFree.has(m.id)) { if (near > 1.7) bumpFree.delete(m.id); continue; }
+        if (near < 0.85) {
+          // v2.11.0 沒有揮劍就碰到：怪物在背後＝被偷襲，在前面＝照敏捷
+          const a = stageMap.tileToScreen(player.tx, player.ty); const b = stageMap.tileToScreen(rs.tx, rs.ty); const vx = b.x - a.x; const vy = b.y - a.y;
+          const behind = player.fx !== undefined && vx * player.fx + vy * player.fy < -0.2 * Math.hypot(vx, vy) * Math.hypot(player.fx, player.fy);
+          player.path = []; player.targetMonster = null; player.animState = 'idle'; encounterCooldown = 9; if (behind) gameAudio.playEnemyHit(); savePos();
+          onEnterBattle({ ...m, tx: rs.tx, ty: rs.ty }, false, behind ? 'foe' : '');
           return;
         }
       }
@@ -19279,7 +19364,7 @@ function mountOverworldScene(container, opts) {
       drawables.push({
         depth: rs.tx + rs.ty,
         draw: () => {
-          drawMonsterSprite16(ctx, p.x, p.y, {
+          drawMonsterSprite16(ctx, p.x + owcPush(m.id), p.y, {
             spriteKind: m.spriteKind,
             dir16: rs.dir16,
             frameIndex: Math.floor(animTime * 6 + m.order),
@@ -19335,6 +19420,7 @@ function mountOverworldScene(container, opts) {
     drawables.push({
       depth: player.tx + player.ty + 0.05,
       draw: () => {
+        if (owStrike?.combo) { owcDraw(ctx, hpScreen.x, hpScreen.y); return; }
         let lx = 0; let ly = 0;
         if (owStrike) {
           const ms = stageMap.tileToScreen(owStrike.mtx, owStrike.mty);
@@ -19404,20 +19490,21 @@ function mountOverworldScene(container, opts) {
     drawMinimap();
   }
 
+  // v2.11.0 看裝備、技能、設定等功能時，整張地圖（主角和怪物）都停住
+  function mapPaused() { return root.classList.contains('more-open') || Boolean(document.querySelector('[class*="backdrop"], .fp-back, .ec-back, .sk-back, .rb-back, .rw-back, .mg-back')); }
   function loop(now) {
     if (destroyed) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000));
     lastFrameAt = now;
-    update(dt);
+    if (!mapPaused()) update(dt);
     render();
     rafId = requestAnimationFrame(loop);
   }
 
   // ===== 點擊地圖互動 =====
-  let tapAt = 0; let tapX = 0; let tapY = 0;
-  canvas.addEventListener('pointerdown', (e) => {
-    const tapNow = performance.now(); const two = tapNow - tapAt < 350 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 90; tapAt = two ? 0 : tapNow; tapX = e.clientX; tapY = e.clientY;
-    if (two) { player.running = true; player.walkAt = 0; } else if (player.running) player.walkAt = tapNow + 350;
+  // 點到寶箱、掉落物、傳送門、建築、石碑才有反應，回傳 true；其他地方交給搖桿和攻擊
+  const tapObject = (e) => {
+    player.running = false; player.walkAt = 0;
     const rect = canvas.getBoundingClientRect();
     const wx = e.clientX - rect.left - viewW / 2 + camX;
     const wy = e.clientY - rect.top - viewH / 2 + camY;
@@ -19428,7 +19515,7 @@ function mountOverworldScene(container, opts) {
       if (wx >= lc.wx1 - 6 && wx <= lc.wx2 + 6 && wy >= lc.wy1 - 8 && wy <= lc.wy2 + 8) {
         gameAudio.playClick();
         startMoveToTile(lc.drop.tx, lc.drop.ty, { lootDrop: lc.drop });
-        return;
+        return true;
       }
     }
 
@@ -19438,7 +19525,7 @@ function mountOverworldScene(container, opts) {
       if (Math.hypot(wx - cp.x, wy - (cp.y - 16)) < 38) {
         gameAudio.playClick();
         startMoveToTile(stageMap.chest.tx, stageMap.chest.ty, { isChest: true });
-        return;
+        return true;
       }
     }
 
@@ -19448,32 +19535,7 @@ function mountOverworldScene(container, opts) {
       if (Math.hypot(wx - pp.x, wy - (pp.y - 22)) < 42) {
         gameAudio.playClick();
         startMoveToTile(stageMap.portal.tx, stageMap.portal.ty, { isPortal: true });
-        return;
-      }
-    }
-
-    // 4. 魔王 Boss
-    if (isFinalBossReady() && encounters.boss && stageMap.bossTile) {
-      const bt = stageMap.getTile(stageMap.bossTile.tx, stageMap.bossTile.ty);
-      const bp = stageMap.tileToScreen(stageMap.bossTile.tx, stageMap.bossTile.ty, bt ? bt.elev : 2);
-      if (Math.hypot(wx - bp.x, wy - (bp.y - 42)) < 60) {
-        gameAudio.playClick();
-        startMoveToTile(stageMap.bossTile.tx, stageMap.bossTile.ty, { monster: encounters.boss, isBoss: true });
-        return;
-      }
-    }
-
-    // 5. 本層存活/逃跑怪物
-    const visList = getVisibleMonsters();
-    for (let i = 0; i < visList.length; i += 1) {
-      const m = visList[i];
-      if ((prog.monsterStatus[m.id] || 'alive') === 'defeated') continue;
-      const rs = roamState[m.id];
-      const mp = stageMap.tileToScreen(rs.tx, rs.ty);
-      if (Math.hypot(wx - mp.x, wy - (mp.y - 24)) < 36) {
-        gameAudio.playClick();
-        startMoveToTile(rs.tx, rs.ty, { monster: { ...m, tx: rs.tx, ty: rs.ty }, isBoss: false });
-        return;
+        return true;
       }
     }
 
@@ -19484,7 +19546,7 @@ function mountOverworldScene(container, opts) {
         gameAudio.playClick();
         const d = Math.hypot(player.tx - o.tx, player.ty - o.ty);
         if (d < 3.4) { savePos(); opts.onOpenHall?.(o.kind); } else startMoveToTile(o.tx + 2, o.ty + 2, { hall: o.kind });
-        return;
+        return true;
       }
     }
 
@@ -19495,7 +19557,7 @@ function mountOverworldScene(container, opts) {
         gameAudio.playClick();
         if (Math.hypot(player.tx - o.tx, player.ty - o.ty) < 2.2) openStele(i);
         else startMoveToTile(o.tx, o.ty, { stele: i });
-        return;
+        return true;
       }
     }
 
@@ -19505,20 +19567,18 @@ function mountOverworldScene(container, opts) {
       if (Math.hypot(wx - ph.x, wy - (ph.y - 38)) < 50) {
         gameAudio.playClick();
         onOpenParentHouse();
-        return;
+        return true;
       }
     }
 
-    // 7. 一般點擊地面 → A* 尋路
-    const tile = stageMap.screenToTile(wx, wy);
-    startMoveToTile(tile.tx, tile.ty);
-  });
+      return false;
+  };
 
   // 手機版選單：借用頂部列原本的按鈕
   const setMore = (on) => { root.classList.toggle('more-open', on); root.querySelector('#belt-more').setAttribute('aria-expanded', String(on)); };
   const closeMore = () => setMore(false);
   root.querySelector('#belt-more').addEventListener('click', () => { gameAudio.playClick(); setMore(!root.classList.contains('more-open')); });
-  const tip = root.querySelector('.ow-tip-pill'); if (store.state.persisted.tipSeen) tip.remove(); else setTimeout(() => { tip.classList.add('off'); store.state.persisted.tipSeen = 1; }, 12000);
+  const tip = root.querySelector('.ow-tip-pill'); if (store.state.persisted.tipSeen === 2) tip.remove(); else setTimeout(() => { tip.classList.add('off'); store.state.persisted.tipSeen = 2; }, 15000);
   root.querySelectorAll('[data-tap]').forEach((b) => b.addEventListener('click', () => { closeMore(); document.getElementById(b.dataset.tap)?.click(); }));
   root.querySelector('#belt-skill').addEventListener('click', () => { closeMore(); opts.onOpenSkills?.(); });
   ['#belt-skill', '#belt-more'].forEach((q) => root.querySelector(q).classList.toggle('has-pt', skAny(store.state.persisted)));
@@ -19547,6 +19607,7 @@ function mountOverworldScene(container, opts) {
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if ((e.key === 'm' || e.key === 'M') && !document.querySelector('[class*="backdrop"], .fp-back, .ec-back, .sk-back, .mg-back')) { setMore(!root.classList.contains('more-open')); return; }
     if (e.key === 'Escape') closeMore();
+if (e.key === ' ' && !mapPaused()) { e.preventDefault(); if (!e.repeat) attackPress(); return; }
     if (['ArrowUp', 'w', 'W'].includes(e.key)) { keys.up = true; e.preventDefault(); }
     if (['ArrowDown', 's', 'S'].includes(e.key)) { keys.down = true; e.preventDefault(); }
     if (['ArrowLeft', 'a', 'A'].includes(e.key)) { keys.left = true; e.preventDefault(); }
@@ -19564,41 +19625,26 @@ function mountOverworldScene(container, opts) {
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('resize', resize);
 
-  padToggleBtn.addEventListener('click', () => {
-    gameAudio.playClick();
-    if (padMode === 'hidden') padMode = 'joystick';
-    else if (padMode === 'joystick') padMode = 'dpad';
-    else padMode = 'hidden';
-    joyBase.classList.toggle('hidden', padMode !== 'joystick');
-    dpadEl.classList.toggle('hidden', padMode !== 'dpad');
-    padToggleBtn.textContent = padMode === 'hidden' ? '🕹️' : padMode === 'joystick' ? '➕' : '✕';
+  // 左半邊：按哪裡，搖桿就在哪裡；推到底或連按兩下＝跑
+  let joyPtr = null; let joyAt = [0, 0]; let joyDown = 0; let joyMoved = false; let joyLast = 0;
+  const JOY_R = 48;
+  const joyEnd = () => { joyPtr = null; joyRun = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = ''; joyBase.classList.remove('on'); joyBase.style.left = ''; joyBase.style.top = ''; };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || document.querySelector('[class*="backdrop"], .fp-back, .ec-back, .sk-back, .rb-back, .rw-back, .mg-back')) return;
+    const rect = root.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+    if (x >= rect.width / 2) { if (owStrike || strikeTarget() || !tapObject(e)) { atkIcon.classList.add('on'); setTimeout(() => atkIcon.classList.remove('on'), 160); attackPress(); } return; }
+    if (joyPtr !== null) return;
+    const n = performance.now(); joyRun = n - joyLast < 380; joyLast = n; joyPtr = e.pointerId; joyAt = [e.clientX, e.clientY]; joyDown = n; joyMoved = false;
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* 忽略 */ }
+    joyBase.style.left = `${x}px`; joyBase.style.top = `${y}px`; joyBase.classList.add('on');
   });
-
-  const updateJoy = (e) => {
-    const rect = joyBase.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const maxR = rect.width * 0.36;
-    let dx = e.clientX - cx;
-    let dy = e.clientY - cy;
-    const dist = Math.hypot(dx, dy);
-    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyVec = { x: dx / maxR, y: dy / maxR };
-  };
-  joyBase.addEventListener('pointerdown', (e) => { e.preventDefault(); activeJoyPointer = e.pointerId; joyBase.setPointerCapture?.(e.pointerId); updateJoy(e); });
-  joyBase.addEventListener('pointermove', (e) => { if (activeJoyPointer === e.pointerId) updateJoy(e); });
-  const endJoy = (e) => { if (activeJoyPointer !== e.pointerId) return; activeJoyPointer = null; joyKnob.style.transform = 'translate(0,0)'; joyVec = { x: 0, y: 0 }; };
-  joyBase.addEventListener('pointerup', endJoy);
-  joyBase.addEventListener('pointercancel', endJoy);
-
-  dpadEl.querySelectorAll('.dpad-btn[data-dir]').forEach((btn) => {
-    const dir = btn.dataset.dir;
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); dirTap(dir); keys[dir] = true; });
-    btn.addEventListener('pointerup', () => { keys[dir] = false; keyRun = false; });
-    btn.addEventListener('pointerleave', () => { keys[dir] = false; });
-    btn.addEventListener('pointercancel', () => { keys[dir] = false; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== joyPtr) return; let dx = e.clientX - joyAt[0]; let dy = e.clientY - joyAt[1]; const d = Math.hypot(dx, dy);
+    if (d > 8) joyMoved = true; if (d > JOY_R) { dx *= JOY_R / d; dy *= JOY_R / d; }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; joyVec = joyMoved ? { x: dx / JOY_R, y: dy / JOY_R } : { x: 0, y: 0 };
   });
+  canvas.addEventListener('pointerup', (e) => { if (e.pointerId !== joyPtr) return; const tap = !joyMoved && performance.now() - joyDown < 300; joyEnd(); if (tap) tapObject(e); });
+  canvas.addEventListener('pointercancel', (e) => { if (e.pointerId === joyPtr) joyEnd(); });
 
   root.querySelector('#belt-hp').addEventListener('click', () => useQuickPotion('potion_hp'));
   root.querySelector('#belt-mp').addEventListener('click', () => useQuickPotion('potion_mp'));
@@ -19661,7 +19707,7 @@ function mountOverworldScene(container, opts) {
 
 /* ==== src/components/battle-screen.js ==== */
 // 回合制戰鬥畫面（呼應參考圖 1：上方全寬對戰舞台＋下方寬敞作答區）
-// 規則：不計分；答對打出重擊、答錯擦傷(-8 HP)＋顯示漸進提示＋怪物每回合反擊(勇者HP最低留1)；
+// v2.11.0 起改成回合制，下面兩行是舊規則。規則：不計分；答對打出重擊、答錯擦傷(-8 HP)＋顯示漸進提示＋怪物每回合反擊(勇者HP最低留1)；
 // 同一戰累積答錯 3 次 → 武器揮空＋怪物逃跑並留在州地圖上！
 
 
@@ -19753,14 +19799,16 @@ function renderBattleScreen(container, opts) {
 
   let heroStats = getTotalStats();
   let monsterHp = encounter.maxHp || 100;
-  const hpMax = w6MonsterHp(encounter, stageConfig?.floor || 1);
-  // 一隻怪物有好幾題：每答完一題，血條少一段；最後一題答完才打倒
-  const qTotal = Math.max(1, opts.qTotal || 1); let qIdx = Math.min(qTotal - 1, opts.qStart || 0); const lastQ = () => qIdx >= qTotal - 1; const canSkill = () => qTotal === 1 || qIdx > 0;
-  const hpAll = (v) => ((qTotal - qIdx - 1) * 100 + v) / qTotal;
-  const hpShow = (v) => { const a = hpAll(v); return Math.max(a > 0 ? 1 : 0, Math.round((hpMax * a) / 100)); };
+  const hits = Math.max(1, opts.qTotal || 1); const hpMax = w6MonsterHp(encounter, stageConfig?.floor || 1, hits);
+  // v2.11.0 回合制：foeHp 是怪物真正的血量；每回合一題，題目由 qIdx 往後取
+  let foeHp = Math.max(1, Math.round(hpMax * Math.min(1, opts.foeLeft || 1))); let qIdx = opts.qStart || 0; let turnNo = 1; let ambush = opts.first === 'hero'; let firstAsk = true; let fastOk = false;
+  const floorNo = Math.max(0, Math.min(5, (stageConfig?.floor || 1) - 1)); const tn0 = tuneData(store.state.persisted);
+  const agiHero = () => heroAgi(store.state.persisted.level); const agiFoe = foeAgi(encounter, floorNo + 1, tn0.foeAgi);
+  const isEssay = () => encounter.type === 'sentence_making' || encounter.type === 'phrase_pattern';
+  const unitDmg = () => W6_MOB_HP[floorNo] * 0.5 * Math.max(0.4, Math.min(4, (heroPower() / W6_MOB_HP[floorNo]) ** 0.7));
+  const hitDmg = (pow, fast, wrong) => Math.max(1, Math.round(unitDmg() * pow * (fast ? 1.2 : 1) * (ambush ? (opts.combo === 3 ? 1.4 : 1.2) : 1) * (wrong ? 0.5 : 1)));
   const heroPower = () => w6Power(heroStats.atk, store.state.persisted.level || 1);
   let wrongCount = 0;
-  const maxWrong = 3;
   let battleLocked = false;
   let combo = 0;
   let currentHint = '';
@@ -19783,7 +19831,7 @@ function renderBattleScreen(container, opts) {
     if (!lost) {
       const pp = store.state.persisted; if (!quizClock.wrong) pp.streak = (pp.streak || 0) + 1; else pp.streak = 0;
       const mp = 10 + ecTrait(pp, 'mp') + (pp.streak && pp.streak % 5 === 0 ? 30 : 0); store.state.mpGain = mp;
-      const day = lastQ() ? ecRight(store.state.persisted) : null;
+      const day = ecRight(store.state.persisted);
       if (day) store.state.dayNotice = day.ripe ? { kind: 'wave', title: '過了一個遊戲日！', text: '銀行有定存到期了，去領利息吧。' } : { kind: 'wave', title: '過了一個遊戲日！', text: '定存又多一天，商行的價格也更新了。' };
     }
     if (!lost) { const t = w6Of(heroStats.visuals)?.type; const L = lqData(store.state.persisted); if (t) L.weapons[t] = (L.weapons[t] || 0) + 1; }
@@ -19795,7 +19843,7 @@ function renderBattleScreen(container, opts) {
   let heroMove = null; // 進行中的招式 { move, start, dur }
   let heroHitStart = 0;
   let figMove = null; // 其他主將的出招進度
-  BGM.boss = encounter.isFloorBoss ? encounter.bossRank : 0; BGM.asking = () => Boolean(chargeAt0) && !battleLocked; let chargeAt0 = 0; let atkT = 0; let atkLast = performance.now(); let knocked = false; let readAt = 0; let readPage = 'text';
+  BGM.boss = encounter.isFloorBoss ? encounter.bossRank : 0; BGM.asking = () => Boolean(chargeAt0) && !battleLocked; let chargeAt0 = 0; let atkT = 0; let atkLast = performance.now(); let knocked = false; let lastSk = 0; let readAt = 0; let readPage = 'text';
   const heroIsFig = FIG_HEROES.includes(hero.id);
   let monIsHit = false;
   let monHitTimer = 0;
@@ -19814,12 +19862,6 @@ function renderBattleScreen(container, opts) {
 
       <div class="battle-stage-top">
         <div class="bs-tag">${bsEscHtml(stageConfig?.label ? `${stageConfig.label}・${encounter.sectionTitle}` : encounter.sectionTitle)}</div>
-        <div class="bs-escape-pips" aria-label="防逃跑護印">
-          <span class="bs-pip-label">逃跑防線</span>
-          <span class="bs-pip" data-pip="1">🛡️</span>
-          <span class="bs-pip" data-pip="2">🛡️</span>
-          <span class="bs-pip" data-pip="3">🛡️</span>
-        </div>
         <div class="bs-top-btns">
           <button type="button" class="bs-pot-btn hp" id="bs-pot-hp" title="喝紅藥水 (1)">🧪 <span id="bs-hp-cnt">0</span></button>
           <button type="button" class="bs-pot-btn mp" id="bs-pot-mp" title="喝藍藥水 (2)">💧 <span id="bs-mp-cnt">0</span></button>
@@ -19828,18 +19870,20 @@ function renderBattleScreen(container, opts) {
         </div>
       </div>
 
+      <div class="tb-say" id="tb-say" role="status"></div>
       <div class="battle-fighters">
         <!-- 左側：勇者放大版 5 層多圖層紙娃娃 ＋ Lv/HP/MP ＋ ATK/DEF -->
         <div class="fighter-card fighter-hero" id="fighter-hero">
           <div class="fighter-hp-box">
             <div class="fighter-name-row">
               <strong><span class="bs-lv-pill" id="bs-lv-pill">Lv.${store.state.persisted.level || 1}</span> ${bsEscHtml(hero.job || hero.name)}</strong>
-              <span class="bs-atkdef" id="bs-atkdef">攻擊 ${heroStats.atk}・防禦 ${heroStats.def}</span>
+              <span class="bs-atkdef" id="bs-atkdef">攻擊 ${heroStats.atk}・防禦 ${heroStats.def}・敏捷 ${agiHero()}</span>
             </div>
             <div class="bar-label-row"><small>HP</small><span id="bs-hero-hp-txt">${prog.heroHp}/100</span></div>
             <div class="hp-bar-track"><div class="hp-bar-fill hero-fill" id="bs-hero-hp-bar" style="width:${prog.heroHp}%"></div></div>
             <div class="bar-label-row mp-row"><small>MP</small><span id="bs-hero-mp-txt">${prog.heroMp}/100</span></div>
             <div class="hp-bar-track"><div class="hp-bar-fill mp-fill" id="bs-hero-mp-bar" style="width:${prog.heroMp}%"></div></div>
+            <div class="tb-fast" id="tb-fast" hidden><small>⚡ 快答</small><div><i></i></div></div>
           </div>
           <div class="fighter-sprite-wrap ${heroIsFig ? 'hero3d-wrap' : ''}">
             <canvas id="bs-hero-canvas" width="${heroIsFig ? 480 : 150}" height="${heroIsFig ? 480 : 140}"></canvas>
@@ -19860,10 +19904,10 @@ function renderBattleScreen(container, opts) {
           <div class="fighter-hp-box">
             <div class="fighter-name-row">
               <strong>${bsEscHtml(encounter.name)}</strong>
-              <span id="bs-mon-hp-txt">${hpMax}/${hpMax} HP</span>
+              <span id="bs-mon-hp-txt">${foeHp}/${hpMax} HP</span>
             </div>
-            <div class="hp-bar-track"><div class="hp-bar-fill mon-fill" id="bs-mon-hp-bar" style="width:${monsterHp}%"></div></div>
-            <div class="bs-atk" id="bs-atk"><small>攻擊</small><div><i id="bs-atk-fill"></i></div></div>
+            <div class="hp-bar-track"><div class="hp-bar-fill mon-fill" id="bs-mon-hp-bar" style="width:${(foeHp / hpMax) * 100}%"></div></div>
+            <div class="tb-agi">敏捷 ${agiFoe}</div>
           </div>
           <div class="fighter-sprite-wrap ${isBoss ? 'boss-sprite-wrap' : ''} ${monIsMob ? 'mob-wrap' : ''} ${encounter.isFloorBoss || (isBoss && monIsMob) ? 'is-big' : ''} ${encounter.isFloorBoss ? (encounter.bossRank === 1 ? 'is-mid' : 'is-end') : ''}">
             <canvas id="bs-mon-canvas" width="${monIsMob ? 480 : 160}" height="${monIsMob ? 480 : 140}"></canvas>
@@ -19884,19 +19928,10 @@ function renderBattleScreen(container, opts) {
   container.appendChild(root);
 
   const stageEl = root.querySelector('#battle-stage');
-  // v2.0.0 招式列：先選好，答對就放出來
   const skBar = root.querySelector('#sk-bar');
   function skType() { const t = w6Of(heroStats.visuals)?.type; return SK_TREE[t] ? t : null; }
   function skPick() { const t = skType(); if (!t) return 0; const p = store.state.persisted; const i = skData(p).sel[t] || 0; return skHas(p, t, i) ? i : 0; }
-  let skKey = '';
-  function drawSkBar() {
-    const t = skType(); skBar.hidden = !t; if (!t) return;
-    const p = store.state.persisted; const mp = store.ensureProgress(lessonId).heroMp; const cur = canSkill() ? skPick() : 0; skBar.classList.toggle('wait', !canSkill());
-    const key = [t, canSkill(), mp, cur, p.level, skData(p).lv[t] || 0].join(); if (key === skKey) return; skKey = key;
-    skBar.innerHTML = SK_TREE[t].list.map(([n], i) => { const has = skHas(p, t, i); const lack = has && mp < SK_RULE[i].mp; return `<button type="button" data-i="${i}" class="${has ? '' : 'lock'} ${lack ? 'lack' : ''}" aria-pressed="${i === cur}" ${has ? '' : 'aria-disabled="true"'}><b>${n}</b><small>${has ? (SK_RULE[i].mp ? `${SK_RULE[i].mp} MP${lack ? '（不夠）' : ''}` : '不用 MP') : (skCan(p, t, i) ? '可以學了' : `🔒 Lv.${SK_RULE[i].lv}`)}</small></button>`; }).join('') + '<button type="button" class="sk-more" aria-label="換招式"><b>換招</b><small>▾</small></button>';
-    skBar.querySelector('.sk-more').addEventListener('click', () => { gameAudio.playClick(); skBar.classList.toggle('open'); });
-    skBar.querySelectorAll('button:not(.sk-more)').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.i); if (!canSkill() && i) { gameAudio.playWarning(); logText = '第 1 題先用一般招式，第 2 題就能用技能！'; updateBars(); return; } if (!skHas(p, t, i)) { gameAudio.playWarning(); logText = `「${SK_TREE[t].list[i][0]}」還沒學會。回到地圖，打開「技能」就能學。`; updateBars(); return; } gameAudio.playClick(); skBar.classList.remove('open'); skData(p).sel[t] = i; store.save(); drawSkBar(); const tag = root.querySelector('#bs-skill-tag'); if (tag) tag.textContent = SK_TREE[t].list[i][0]; }));
-  }
+  skBar.hidden = true;
   const fxCanvas = root.querySelector('#battle-fx-canvas');
   const fx = createSkillFxController(stageEl, fxCanvas);
   const heroCard = root.querySelector('#fighter-hero');
@@ -19926,15 +19961,15 @@ function renderBattleScreen(container, opts) {
   const onBattleResize = () => fx?.resize?.();
   window.addEventListener('resize', onBattleResize);
 
-  const atkEvery = () => { const s = tuneData(store.state.persisted).atk; return s * (encounter.type === 'sentence_making' ? 4 : (({ multiple_choice: 1, dictation: 2.2, sentence_order: 2.5, cloze: 3, reading: 3 })[encounter.type] || 1.6)); };
-  // 看短文、看解釋的時候，怪物不攻擊
+  // 快答：在時間內答對，傷害多兩成。手寫、閱讀和長題給比較多時間
+  const fastLimit = () => (isEssay() ? 0 : 12 * (({ multiple_choice: 1, dictation: 2.2, sentence_order: 2.5, cloze: 3, reading: 3 })[encounter.type] || 1.6));
+  // 看短文、看解釋的時候，快答時間不減少
   const calmNow = () => Boolean(sheet) || (encounter.type === 'reading' && (window.matchMedia('(max-width: 760px), (max-height: 500px)').matches ? readPage === 'text' : performance.now() - readAt < 45000));
-  const atkBox = root.querySelector('#bs-atk'); const atkFill = root.querySelector('#bs-atk-fill');
+  const fastBox = root.querySelector('#tb-fast'); const fastFill = fastBox.querySelector('i');
   function renderSprites() {
-    const tn = performance.now(); const dt = Math.min(0.1, (tn - atkLast) / 1000); atkLast = tn; const every = atkEvery();
-    atkBox.hidden = !every;
-    if (every && !battleLocked && !calmNow() && !document.hidden && !document.querySelector('.ssm-modal-backdrop, .inv-modal-backdrop')) { atkT += dt; if (atkT >= every) { atkT = 0; monsterStrike(); } }
-    atkFill.style.width = `${every ? Math.min(100, (atkT / every) * 100) : 0}%`; atkBox.classList.toggle('warn', Boolean(every) && !battleLocked && every - atkT < 3);
+    const tn = performance.now(); const dt = Math.min(0.1, (tn - atkLast) / 1000); atkLast = tn; const lim = fastLimit();
+    if (!battleLocked && !calmNow() && !document.hidden && !document.querySelector('.ssm-modal-backdrop, .inv-modal-backdrop')) atkT += dt;
+    fastBox.hidden = battleLocked || !lim || atkT >= lim; if (!fastBox.hidden) fastFill.style.width = `${100 - (atkT / lim) * 100}%`;
     spriteFrame += 0.14;
     if (heroAnimTimer > 0) {
       heroAnimTimer -= 1;
@@ -19945,7 +19980,7 @@ function renderBattleScreen(container, opts) {
       if (monHitTimer <= 0) monIsHit = false;
     }
     placeWide(); hctx.setTransform(1, 0, 0, 1, 0, 0); hctx.clearRect(0, 0, hctx.canvas.width, hctx.canvas.height); if (heroWide) hctx.translate(90, 180);
-    if (!battleLocked && chargeAt0) chargeFx(hctx, 200, 440, heroIsFig ? 325 * Math.min(1.1, TUNE.heroFight / 100) : 0, (performance.now() - chargeAt0) / 1000, canSkill() && skType() && skPick() ? SK_TREE[skType()].col : '#7dd3fc', Boolean(store.state.persisted.tune?.calm));
+    if (!battleLocked && chargeAt0) chargeFx(hctx, 200, 440, heroIsFig ? 325 * Math.min(1.1, TUNE.heroFight / 100) : 0, (performance.now() - chargeAt0) / 1000, '#7dd3fc', Boolean(store.state.persisted.tune?.calm));
     if (heroIsFig) rigDraw(hctx, 200, 440, { heroId: hero.id, animState: heroAnimState, visuals: heroStats.visuals, figMove }, (hero.id === 'dino_explorer' ? 285 : 325) * Math.min(1.1, TUNE.heroFight / 100), true);
     if (!heroIsFig) drawLayeredHeroSprite(hctx, 72, 124, {
       heroId: hero.id,
@@ -19982,13 +20017,12 @@ function renderBattleScreen(container, opts) {
     preloadBattleArt();
     const lvPill = root.querySelector('#bs-lv-pill');
     if (lvPill) lvPill.textContent = `Lv.${store.state.persisted.level || 1}`;
-    root.querySelector('#bs-atkdef').textContent = `攻擊 ${heroStats.atk}・防禦 ${heroStats.def}`;
+    root.querySelector('#bs-atkdef').textContent = `攻擊 ${heroStats.atk}・防禦 ${heroStats.def}・敏捷 ${agiHero()}`;
     const skillTag = root.querySelector('#bs-skill-tag');
     if (skillTag) {
       const sp = h3dVariantSpec(getSkillSpec(hero, heroStats.visuals?.weapon, pNow.heroMp >= 12), heroStats.visuals);
-      skillTag.textContent = skType() ? SK_TREE[skType()].list[canSkill() ? skPick() : 0][0] : sp.name;
+      skillTag.textContent = skType() ? SK_TREE[skType()].list[lastSk][0] : sp.name;
     }
-    drawSkBar();
     root.querySelector('#bs-hero-hp-txt').textContent = `${pNow.heroHp}/100`;
     root.querySelector('#bs-hero-hp-bar').style.width = `${Math.max(1, pNow.heroHp)}%`;
     root.querySelector('#bs-hero-mp-txt').textContent = `${pNow.heroMp}/100`;
@@ -19996,17 +20030,10 @@ function renderBattleScreen(container, opts) {
     root.querySelector('#bs-hp-cnt').textContent = store.countPotions('potion_hp');
     root.querySelector('#bs-mp-cnt').textContent = store.countPotions('potion_mp');
 
-    const mHp = Math.max(0, Math.round(monsterHp));
-    root.querySelector('#bs-mon-hp-txt').textContent = `${hpShow(mHp)}/${hpMax} HP`;
-    root.querySelector('#bs-mon-hp-bar').style.width = `${hpAll(mHp)}%`;
-    root.querySelector('#bs-qno').innerHTML = qTotal > 1 ? `第 <b>${qIdx + 1}</b>／${qTotal} 題` : '';
+    root.querySelector('#bs-mon-hp-txt').textContent = `${foeHp}/${hpMax} HP`;
+    root.querySelector('#bs-mon-hp-bar').style.width = `${(foeHp / hpMax) * 100}%`;
+    root.querySelector('#bs-qno').innerHTML = `第 <b>${turnNo}</b> 回合`;
     logEl.textContent = logText;
-
-    root.querySelectorAll('.bs-pip').forEach((pip) => {
-      const idx = Number(pip.dataset.pip);
-      pip.classList.toggle('broken', idx <= wrongCount);
-      pip.textContent = idx <= wrongCount ? '💨' : '🛡️';
-    });
 
     if (currentHint && currentHint !== hintShut) {
       hintBanner.textContent = `💡 提示：${currentHint}`;
@@ -20025,26 +20052,39 @@ function renderBattleScreen(container, opts) {
     setTimeout(() => el.classList.remove(cls), ms);
   }
 
-  function monsterCounterAttack(delayMs = 460, power = 1) {
+  function monsterCounterAttack(delayMs = 270) {
     setTimeout(() => {
-      if ((battleLocked && monsterHp <= 0) || knocked || !root.isConnected) return;
-      const baseDmg = encounter.counterDamage || 14;
-      // 主角比怪物弱，反擊比較痛；比怪物強，幾乎不痛
-      const gap = W6_MOB_HP[Math.max(0, Math.min(5, (stageConfig?.floor || 1) - 1))] / Math.max(1, heroPower());
-      const reduced = Math.max(2, Math.round(power * baseDmg * Math.max(0.35, Math.min(1.9, gap ** 0.7)) * (40 / (40 + heroStats.def * 0.5))));
-      const dealt = power < 1 ? Math.max(4, reduced) : reduced; const left = store.damageHero(lessonId, dealt);
+      if (knocked || !root.isConnected) return;
+      // 主角比怪物弱就比較痛；防禦越高，扣得越少
+      const gap = W6_MOB_HP[floorNo] / Math.max(1, heroPower());
+      const dealt = Math.max(2, Math.round((tuneData(store.state.persisted).foeAtk / 100) * (encounter.counterDamage || 14) * Math.max(0.35, Math.min(1.9, gap ** 0.7)) * (40 / (40 + heroStats.def * 0.5))));
+      const left = store.damageHero(lessonId, dealt);
       heroAnimState = 'hit';
       heroAnimTimer = 26;
       heroMove = null;
       heroHitStart = performance.now();
       gameAudio.playEnemyHit();
-      if (power === 1) pulseClass(monCard, 'anim-mon-lunge', 360);
       pulseClass(heroCard, 'anim-hero-hurt', 460);
       fx?.triggerEnemyCounter({ dmgText: `-${dealt} HP` });
-      if (power < 1 && !battleLocked) logText = `「${encounter.name}」攻擊過來了！快回答題目反擊！`;
+      logText = `「${encounter.name}」打中你，扣 ${dealt} 點體力！`;
       updateBars();
-      if (left <= 1) knockOut();
+      if (left <= 1) { knockOut(); return; }
+      setTimeout(() => { if (root.isConnected && !knocked) heroTurn(); }, 1150);
     }, delayMs);
+  }
+
+  // 大字提示：輪到誰、為什麼傷害變小
+  let sayTimer = 0; const sayEl = root.querySelector('#tb-say');
+  function say(text, kind = '', ms = 1300) { clearTimeout(sayTimer); sayEl.textContent = text; sayEl.className = `tb-say ${kind}`; void sayEl.offsetWidth; sayEl.classList.add('on'); sayTimer = setTimeout(() => sayEl.classList.remove('on'), ms); }
+  function showStage() { root.classList.remove('is-asking'); if (stageEl.getBoundingClientRect().top < 0) stageEl.scrollIntoView({ block: 'start' }); fx?.resize?.(); }
+  function foeTurn() {
+    if (!root.isConnected || knocked) return;
+    say(`「${encounter.name}」的回合`, 'foe'); logText = `「${encounter.name}」要攻擊了！`; updateBars();
+    setTimeout(() => { if (root.isConnected && !knocked) monsterStrike(); }, 750);
+  }
+  function heroTurn() {
+    if (firstAsk) { firstAsk = false; battleLocked = false; currentHint = ''; atkT = 0; Object.assign(quizClock, { start: performance.now(), last: performance.now() }); logText = '輪到你了！先回答題目。'; beginCharge(); mountQuestion(); updateBars(); } else nextQuestion();
+    say('輪到你了！', 'me', 1000);
   }
 
   function finishVictory() {
@@ -20087,25 +20127,33 @@ function renderBattleScreen(container, opts) {
     }, lvRes.leveledUp ? 1650 : 1000);
   }
 
-  function triggerHit(dmg, customMsg, skipCounter = false) {
-    combo += 1;
-    // 有技能樹的武器用選好的招式；MP 不夠就改用第一式。其他武器維持原本的做法
-    const skT = skType(); let skI = canSkill() ? skPick() : 0; if (skI && !store.consumeMp(lessonId, SK_RULE[skI].mp)) skI = 0;
-    const isArcane = skT || !canSkill() ? false : store.consumeMp(lessonId, 12);
+  // 題目畫面回報「答對」：全部答完才輪到選招式；只答對一部分就繼續作答
+  function triggerHit(dmg, customMsg, allDone = false) {
+    if (battleLocked) return;
+    if (!allDone) { gameAudio.playClick(); logText = '答對一部分了，繼續！'; updateBars(); return; }
+    battleLocked = true; combo += 1; const lim = fastLimit(); quizTouch(); fastOk = !lim || (atkT <= lim && !quizClock.away);
+    { const q = store.ensureStageProgress(stageConfig?.id || ''); q.right = (q.right || 0) + 1; } quizEnd(false); if (store.state.mpGain) { store.healMp(lessonId, store.state.mpGain); store.state.mpGain = 0; }
+    gameAudio.playHeal(); currentHint = ''; logText = '答對了！選一個攻擊方式。'; updateBars();
+    setTimeout(() => { if (root.isConnected && !knocked) pickMove(); }, 700);
+  }
+  // 答對後選攻擊方式：一般攻擊不用 MP，招式越強耗越多
+  function pickMove() {
+    showStage(); const t = skType(); const p = store.state.persisted; const mp = store.ensureProgress(lessonId).heroMp;
+    const list = t ? SK_TREE[t].list.map(([n], i) => ({ i, n: i ? n : '一般攻擊', sub: i ? '' : n, mp: SK_RULE[i].mp, pow: SK_RULE[i].pow, has: skHas(p, t, i), lv: SK_RULE[i].lv })) : [{ i: 0, n: '一般攻擊', sub: '', mp: 0, pow: 1, has: true }, { i: 0, arcane: true, n: '強力招式', sub: '', mp: 12, pow: 1.5, has: true }];
+    qHost.innerHTML = `<div class="bq-card tb-pick"><div class="bq-head"><span class="bq-label">答對了！選擇攻擊方式</span><span class="bq-sub">${fastOk ? (isEssay() ? '⚡ 寫作完成，傷害多 20%！' : '⚡ 答得快，傷害多 20%！') : 'MP 每答對一題會補回來。'}</span></div><div class="tb-grid">${list.map((m, k) => { const lack = mp < m.mp; const d = hitDmg(m.pow, fastOk); return `<button type="button" data-k="${k}" ${!m.has || lack ? 'disabled' : ''} class="${m.has ? '' : 'lock'}"><b>${m.n}</b><span>${m.has ? `傷害 ${d.toLocaleString()}` : '還沒學會'}</span><small>${!m.has ? `🔒 Lv.${m.lv} 可以學` : (m.mp ? `${m.mp} MP${lack ? '，不夠' : ''}` : '不用 MP')}</small>${m.has && !lack && d >= foeHp ? '<em>能打倒</em>' : ''}</button>`; }).join('')}</div></div>`;
+    qHost.querySelectorAll('.tb-grid button').forEach((b) => b.addEventListener('click', () => {
+      const m = list[Number(b.dataset.k)]; if (b.disabled || qHost.dataset.busy) return;
+      if (m.mp && !store.consumeMp(lessonId, m.mp)) { gameAudio.playWarning(); return; }
+      qHost.dataset.busy = '1'; gameAudio.playClick(); qHost.innerHTML = ''; attack(m.i, Boolean(m.arcane), hitDmg(m.pow, fastOk), false);
+    }));
+  }
+  function attack(skI, isArcane, showDmg, wrong) {
+    lastSk = skI; ambush = false; const skT = skType();
     const spec = h3dVariantSpec(getSkillSpec(hero, heroStats.visuals?.weapon, isArcane), heroStats.visuals);
-    const atkBonus = Math.round(heroStats.atk * 0.25);
-    const totalDmg = isArcane ? dmg + atkBonus + 8 : dmg;
-    const leftShow = hpShow(monsterHp);
-    monsterHp = Math.max(0, monsterHp - totalDmg);
-    const solved = monsterHp <= 0; const isKill = solved && lastQ();
-    // 整題答對一定打倒；打出多少傷害看等級和武器，可以遠遠超過怪物的血量
-    const power = Math.round(heroPower() * (isArcane ? 1.5 : 1) * SK_RULE[skI].pow * (0.94 + Math.random() * 0.12));
-    const weak = isKill && power < leftShow;
-    const showDmg = isKill ? Math.max(leftShow, power) : Math.max(1, leftShow - hpShow(monsterHp));
-    const crush = isKill && !encounter.isFloorBoss && showDmg >= hpMax * 3;
-    const hitWord = crush ? '壓倒性勝利！' : (weak ? '拚盡全力！' : (isArcane || skI === 4 ? '奧義！' : '重擊！'));
-    if (solved) { battleLocked = true; root.classList.remove('is-asking'); if (stageEl.getBoundingClientRect().top < 0) stageEl.scrollIntoView({ block: 'start' }); fx?.resize?.(); quizTouch(); { const q = store.ensureStageProgress(stageConfig?.id || ''); q.right = (q.right || 0) + 1; } quizEnd(false); if (store.state.mpGain) { store.healMp(lessonId, store.state.mpGain); store.state.mpGain = 0; } }
-    const comboNow = combo;
+    const isKill = showDmg >= foeHp; const crush = isKill && !encounter.isFloorBoss && showDmg >= hpMax * 3;
+    const hitWord = wrong ? '被擋住了！' : (crush ? '壓倒性勝利！' : (isArcane || skI === 4 ? '奧義！' : (fastOk ? '快速重擊！' : '重擊！')));
+    if (wrong) { monCard.classList.add('tb-guard'); say('招式被看穿了！傷害減半', 'bad', 2600); }
+    const comboNow = Math.max(1, combo);
 
     // 命中瞬間：扣血條、數字、震動、怪物受擊與反擊都等光效打到才發生
     const land = (heard = false) => {
@@ -20120,19 +20168,12 @@ function renderBattleScreen(container, opts) {
         artOnly: hasArt,
         dmgText: `${isArcane ? '✨ ' : ''}-${showDmg.toLocaleString()} ${hitWord}`,
       });
-      logText = customMsg || `${skI ? SK_TREE[skT].list[skI][0] : spec.name}${isArcane ? '（耗 12 MP）' : ''}！造成 ${showDmg.toLocaleString()} 點傷害！`;
+      logText = wrong ? `招式被看穿了！只造成 ${showDmg.toLocaleString()} 點傷害。` : `${skI ? SK_TREE[skT].list[skI][0] : (isArcane ? spec.name : '一般攻擊')}！造成 ${showDmg.toLocaleString()} 點傷害！`;
       if (crush) monCard.classList.add('anim-mon-crush');
       currentHint = '';
-      updateBars();
       stageEl.classList.remove('is-arcane-cast');
-      const learn = quizClock.wrong && !quizClock.told && (encounter.lq?.key); // 答錯過才答對：先看完整解釋
-      if (isKill) {
-        if (learn) setTimeout(() => { if (root.isConnected) openSheet(finishVictory); }, 800); else finishVictory();
-      } else if (solved) {
-        setTimeout(() => { if (!root.isConnected) return; if (learn) openSheet(nextQuestion); else nextQuestion(); }, 900);
-      } else if (!skipCounter) {
-        monsterCounterAttack(520);
-      }
+      foeHp = Math.max(0, foeHp - showDmg); updateBars(); setTimeout(() => monCard.classList.remove('tb-guard'), 700);
+      if (foeHp <= 0) finishVictory(); else { opts.onHurt?.(foeHp / hpMax); setTimeout(foeTurn, 1150); }
     };
 
     const travel = fx?.getArtTravel?.(spec) || 0;
@@ -20141,7 +20182,7 @@ function renderBattleScreen(container, opts) {
       const big = encounter.isFloorBoss ? (encounter.bossRank === 1 ? 397 : 488) : (encounter.sizeKind === 'big' ? 330 : (encounter.sizeKind === 'small' ? 285 : 305));
       updateBars(); if (skI === 4) sting('ultimate', 9);
       playSkill({ type: skT, i: skI, heroId: hero.id, visuals: heroStats.visuals, floor: monFloor, calm: Boolean(store.state.persisted.tune?.calm), mon: { spriteKind: monIsMob ? encounter.spriteKind : 'mob_golem', shiny: encounter.shiny, h: big }, onEnd: (heard) => land(heard) });
-      return isKill;
+      chargeAt0 = 0; return;
     }
     const voiced = hasArt && spec.w6; const shots = startHeroMove(isArcane, spec.primaryColor || '#7dd3fc', voiced); if (voiced) gameAudio.playCues(basicCues(spec.w6.type, shots[shots.length - 1], travel, spec.w6));
     if (isArcane) {
@@ -20165,9 +20206,8 @@ function renderBattleScreen(container, opts) {
       });
     }
     const landAt = shots[shots.length - 1] + travel;
-    if (landAt > 0) setTimeout(() => land(), landAt);
+    chargeAt0 = 0; if (landAt > 0) setTimeout(() => land(), landAt);
     else land();
-    return isKill;
   }
 
   // 開始出招動畫，回傳每發光效的放出時間（毫秒）。沒有 3D 圖的職業立即放出。
@@ -20183,37 +20223,17 @@ function renderBattleScreen(container, opts) {
       return [wait + (heroIsFig ? 90 : 0)];
   }
 
-  function triggerWrong(hint1, hint2, msgPrefix = '武器揮空只擦傷') {
+  // 題目畫面回報「答錯」：這一題結束，看解釋，再用一般攻擊打出一半的傷害。造句和短語可以改到對為止
+  function triggerWrong(hint1, hint2) {
     if (battleLocked) return;
-    combo = 0;
-    wrongCount += 1;
-    quizClock.wrong = true;
-    if (encounter.lq) encounter.lq.bad = 1;
-    const grazeDmg = Math.max(6, 8 + Math.floor(heroStats.atk * 0.1));
-    monsterHp = Math.max(1, monsterHp - grazeDmg);
-
-    currentHint = wrongCount === 1 ? (hint1 || hint2 || '再仔細看一次題目喔！') : (hint2 || hint1 || '加油，再檢查一次！');
-
-    if (wrongCount >= maxWrong) {
-      battleLocked = true;
-      quizEnd(true);
-      logText = `💨 連錯 3 次！武器揮空，「${encounter.name}」溜回地圖上囉！`;
-      gameAudio.playMissAndFlee();
-      pulseClass(heroCard, 'anim-hero-whiff', 420);
-      pulseClass(monCard, 'anim-mon-flee', 900);
-      fx?.triggerMissFlee();
-      updateBars();
-      setTimeout(() => onFlee(), 1250);
-      return;
-    }
-
-    gameAudio.playWarning();
-    pulseClass(heroCard, 'anim-hero-whiff', 360);
-    fx?.triggerHitFlash();
-    logText = `${msgPrefix}（-${Math.max(1, Math.round((hpMax * grazeDmg) / 100))}），怪物準備反擊！再錯 ${maxWrong - wrongCount} 次牠就會逃跑！`;
-    updateBars();
-    monsterCounterAttack(440);
-    if (wrongCount === 2) { quizClock.told = true; setTimeout(() => { if (root.isConnected && !knocked && !battleLocked) openSheet(); }, 900); }
+    if (isEssay()) { currentHint = hint1 || hint2 || ''; hintShut = ''; gameAudio.playWarning(); logText = '再改一下就可以出招了！'; updateBars(); return; }
+    battleLocked = true; combo = 0; fastOk = false; quizClock.wrong = true; if (encounter.lq) encounter.lq.bad = 1; store.state.persisted.streak = 0; quizEnd(true);
+    gameAudio.playWarning(); pulseClass(heroCard, 'anim-hero-whiff', 360); logText = '答錯了！先看看解釋。'; updateBars();
+    const go = () => { if (!root.isConnected || knocked) return; qHost.innerHTML = ''; currentHint = ''; showStage(); attack(0, false, hitDmg(1, false, true), true); };
+    setTimeout(() => {
+      if (!root.isConnected || knocked) return;
+      if (lqExplain(encounter)) openSheet(go); else { currentHint = hint2 || hint1 || ''; hintShut = ''; updateBars(); setTimeout(go, 2600); }
+    }, 900);
   }
 
   function useBattlePotion(itemId) {
@@ -20243,13 +20263,13 @@ function renderBattleScreen(container, opts) {
     qHost.innerHTML = `
       <div class="bq-card">
         <div class="bq-head">
-          <span class="bq-label">${bsEscHtml(item.label)}・答對 1 格發動重擊！</span>
+          <span class="bq-label">${bsEscHtml(item.label)}</span>
           <span class="bq-sub">國字點一下空格就能手寫；注音請點選拼盤</span>
         </div>
         <div class="bq-inline-sentence" id="bq-sentence"></div>
         <div class="bq-msg" id="bq-msg"></div>
         <div class="bq-actions">
-          <button type="button" class="btn-primary bq-atk-btn" id="bq-submit">⚔️ 出招攻擊！</button>
+          <button type="button" class="btn-primary bq-atk-btn" id="bq-submit">✔ 確定答案</button>
         </div>
       </div>
     `;
@@ -20435,7 +20455,7 @@ function renderBattleScreen(container, opts) {
         <div class="bq-dict-boxes" id="bq-dict-boxes"></div>
         <div class="bq-msg" id="bq-msg"></div>
         <div class="bq-actions">
-          <button type="button" class="btn-primary bq-atk-btn" id="bq-submit">⚔️ 出招攻擊！</button>
+          <button type="button" class="btn-primary bq-atk-btn" id="bq-submit">✔ 確定答案</button>
         </div>
       </div>
     `;
@@ -20680,7 +20700,7 @@ function renderBattleScreen(container, opts) {
         <div class="bq-inline-sentence" id="wb-sentence"></div>
         <div class="bq-msg" id="bq-msg"></div>
         <div class="bq-actions">
-          <button type="button" class="btn-primary bq-atk-btn" id="wb-submit">⚔️ 出招攻擊！</button>
+          <button type="button" class="btn-primary bq-atk-btn" id="wb-submit">✔ 確定答案</button>
         </div>
       </div>
     `;
@@ -20785,7 +20805,7 @@ function renderBattleScreen(container, opts) {
       <div class="bq-card">
         <div class="bq-head">
           <span class="bq-label">${bsEscHtml(item.label)}</span>
-          <span class="bq-sub">答對就出招；答錯會有提示，怪物也會反擊！</span>
+          <span class="bq-sub">答對就能選招式；答錯只能用一般攻擊，傷害減半。</span>
         </div>
         <div class="mc-prompt">${bsEscHtml(item.prompt)}</div>
         <div class="mc-options-grid">
@@ -21083,15 +21103,14 @@ function renderBattleScreen(container, opts) {
   function nextQuestion() {
     if (!root.isConnected || knocked) return;
     qIdx += 1; opts.onStep?.(qIdx); Object.assign(encounter, opts.nextQuiz(qIdx));
-    monsterHp = 100; wrongCount = 0; currentHint = ''; battleLocked = false;
+    monsterHp = 100; currentHint = ''; battleLocked = false; turnNo += 1; delete qHost.dataset.busy;
     activePads.forEach((p) => p.destroy?.()); activePads = [];
     Object.assign(quizClock, { start: performance.now(), last: performance.now(), away: false, wrong: Boolean(encounter.lq?.bad), done: false, told: false });
     root.querySelector('.bs-tag').textContent = stageConfig?.label ? `${stageConfig.label}・${encounter.sectionTitle}` : encounter.sectionTitle;
-    logText = lastQ() ? '最後一題！答對就能打倒牠！' : `第 ${qIdx + 1} 題！可以用技能了！`;
-    if (qTotal === 2) logText = '第 2 題！可以用技能，答對就能打倒牠！';
+    logText = '輪到你了！先回答題目。';
     atkT = 0; beginCharge(); mountQuestion(); updateBars();
   }
-  // 等待作答時：主角聚氣，怪物每隔一段時間攻擊一次
+  // 等待作答時：主角聚氣
   function beginCharge() {
     chargeAt0 = performance.now();
     if (heroIsFig) figMove = { start: performance.now(), wait: 1e9 };
@@ -21099,7 +21118,7 @@ function renderBattleScreen(container, opts) {
   function monsterStrike() {
     const a = monCard.getBoundingClientRect(); const b = heroCard.getBoundingClientRect(); monCard.style.setProperty('--strike', `${Math.round(b.right - a.left - b.width * 0.15)}px`);
     pulseClass(monCard, 'anim-mon-strike', 620);
-    monsterCounterAttack(270, 0.6);
+    monsterCounterAttack(270);
   }
   function knockOut() {
     if (knocked) return; knocked = true; battleLocked = true; sheet?.remove(); sheet = null; sting('rest', 8);
@@ -21110,7 +21129,7 @@ function renderBattleScreen(container, opts) {
   // v2.6.0 句子重組：照順序點句子
   function renderSentenceOrder() {
     const { lines, mix } = encounter.payload; let pick = []; let ok = 0;
-    qHost.innerHTML = `<div class="bq-card"><div class="bq-head"><span class="bq-label">句子重組</span><span class="bq-sub">照事情發生的順序，一句一句點。點錯可以再點一次取消。</span></div><div class="od-list"></div><div class="bq-msg" id="bq-msg"></div><div class="bq-actions"><button type="button" class="btn-secondary" id="od-reset">重新排</button><button type="button" class="btn-primary bq-atk-btn" id="od-go">⚔️ 出招攻擊！</button></div></div>`;
+    qHost.innerHTML = `<div class="bq-card"><div class="bq-head"><span class="bq-label">句子重組</span><span class="bq-sub">照事情發生的順序，一句一句點。點錯可以再點一次取消。</span></div><div class="od-list"></div><div class="bq-msg" id="bq-msg"></div><div class="bq-actions"><button type="button" class="btn-secondary" id="od-reset">重新排</button><button type="button" class="btn-primary bq-atk-btn" id="od-go">✔ 確定答案</button></div></div>`;
     const list = qHost.querySelector('.od-list'); const msg = qHost.querySelector('#bq-msg');
     const draw = () => {
       list.innerHTML = mix.map((x, i) => { const n = pick.indexOf(i); return `<button type="button" class="od-btn ${n >= 0 ? 'on' : ''} ${n >= 0 && n < ok ? 'fixed' : ''}" data-i="${i}" aria-pressed="${n >= 0}"><b>${n >= 0 ? n + 1 : ''}</b><span>${bsEscHtml(x)}</span></button>`; }).join('');
@@ -21129,7 +21148,7 @@ function renderBattleScreen(container, opts) {
   // 短文填詞：四個空格，六個詞語
   function renderCloze() {
     const { parts, bank } = encounter.payload; const ans = parts.filter((x, i) => i % 2); const got = ans.map(() => ''); const done = ans.map(() => false); let cur = 0;
-    qHost.innerHTML = `<div class="bq-card"><div class="bq-head"><span class="bq-label">短文填詞</span><span class="bq-sub">先點空格，再點下面的詞語。有兩個詞語用不到。</span></div><div class="cz-text"></div><div class="word-bank-row cz-bank"></div><div class="bq-msg" id="bq-msg"></div><div class="bq-actions"><button type="button" class="btn-primary bq-atk-btn" id="cz-go">⚔️ 出招攻擊！</button></div></div>`;
+    qHost.innerHTML = `<div class="bq-card"><div class="bq-head"><span class="bq-label">短文填詞</span><span class="bq-sub">先點空格，再點下面的詞語。有兩個詞語用不到。</span></div><div class="cz-text"></div><div class="word-bank-row cz-bank"></div><div class="bq-msg" id="bq-msg"></div><div class="bq-actions"><button type="button" class="btn-primary bq-atk-btn" id="cz-go">✔ 確定答案</button></div></div>`;
     const text = qHost.querySelector('.cz-text'); const row = qHost.querySelector('.cz-bank'); const msg = qHost.querySelector('#bq-msg');
     const next = () => { const i = got.findIndex((x) => !x); if (i >= 0) cur = i; };
     const draw = () => {
@@ -21188,8 +21207,15 @@ function renderBattleScreen(container, opts) {
   else if (encounter.type === 'phrase_pattern') renderPhrasePattern();
   else if (encounter.type === 'sentence_making') renderSentenceBoss();
   }
-  mountQuestion(); beginCharge();
+  // 開戰：地圖上搶先手或被偷襲優先，其他照敏捷（一樣快由主角先）；之後固定一人一次
+  {
+    const me = opts.first ? opts.first === 'hero' : agiHero() >= agiFoe; const foe = `「${encounter.name}」`;
+    const why = opts.first === 'hero' ? (opts.combo === 3 ? '三連斬！第一下傷害多 40%' : '搶先出手！第一下傷害多 20%') : (opts.first === 'foe' ? `被${foe}從背後偷襲了！` : (me ? '你比較快，先出手！' : `${foe}比較快，先出手！`));
+    if (me) { firstAsk = false; mountQuestion(); beginCharge(); } else { battleLocked = true; root.classList.remove('is-asking'); setTimeout(foeTurn, 1700); }
+    logText = why; say(why, me ? 'me' : 'foe', me ? 1800 : 1500);
+  }
 
+  if (typeof window !== 'undefined') window.__TB__ = { right: () => triggerHit(monsterHp, '', true), wrong: () => triggerWrong('提示一', '提示二'), get: () => ({ foeHp, hpMax, turnNo, locked: battleLocked, fastOk, agiFoe, type: encounter.type, ans: encounter.lq?.ans ?? encounter.payload?.item?.options?.[encounter.payload?.item?.answerIndex], hp: store.ensureProgress(lessonId).heroHp, mp: store.ensureProgress(lessonId).heroMp }), set: (k, v) => { if (k === 'lv') store.state.persisted.level = v; else store.ensureProgress(lessonId)[k] = v; updateBars(); } };
   root.querySelector('#bs-retreat').addEventListener('click', () => {
     if (battleLocked && monsterHp <= 0) return; // 怪物已倒下，等結算
     gameAudio.playClick();
@@ -21958,8 +21984,17 @@ function playTransition(floor, mid, pick, meet) {
 /* ==== 遊戲調整 ====
    最高權限（art/config.js 的 admin: true）可以改；一般玩家一律用 config.tune，只能改音量和減少閃光。 */
 const CFG = (typeof window !== 'undefined' && window.HL_CONFIG) || {}; const IS_ADMIN = CFG.admin === true;
+/* v2.11.0 設定中心：config.js 的 center 是 Google 試算表的網址。自己用的連結寫入，分享版每次打開時讀取；讀不到就用上次讀到的 */
+const CENTER = typeof CFG.center === 'string' && CFG.center.startsWith('http') ? CFG.center : ''; const CENTER_CACHE = 'hero_center_tune'; const CENTER_KEY = 'hero_center_key';
+if (CENTER && !IS_ADMIN) {
+  try { const c = JSON.parse(localStorage.getItem(CENTER_CACHE) || 'null'); if (c && typeof c === 'object') CFG.tune = c; } catch { /* 忽略 */ }
+  fetch(CENTER).then((q) => q.json()).then((d) => { if (!d || !d.tune || typeof d.tune !== 'object') return; CFG.tune = d.tune; try { localStorage.setItem(CENTER_CACHE, JSON.stringify(d.tune)); } catch { /* 忽略 */ } const st = window.__EDU_QUEST_DEBUG__?.store; if (st) tuneData(st.state.persisted); }).catch(() => {});
+}
+async function centerSend(key, tune) {
+  const q = await fetch(CENTER, { method: 'POST', body: JSON.stringify({ key, tune }) }); return q.json();
+}
 const TUNE = { speed: 70, run: 200, heroMap: 100, heroFight: 100 };
-const TUNE_FACTORY = { heroMap: 100, heroFight: 100, speed: 70, run: 200, count: 20, mobQ: 2, midQ: 3, bossQ: 5, atk: 15, calm: false, off: '', order: 'random', subject: 'zh', zhOffF: '', sciOffR: '', sciOffT: '', midW: 1, midG: 0, bossW: 1, bossG: 1, pCrude: 10, pCommon: 25, pFine: 30, pExq: 20, pCel: 10, pLeg: 5 };
+const TUNE_FACTORY = { heroMap: 100, heroFight: 100, speed: 70, run: 200, count: 20, mobQ: 2, midQ: 3, bossQ: 5, foeAtk: 100, foeAgi: 0, calm: false, off: '', order: 'random', subject: 'zh', zhOffF: '', sciOffR: '', sciOffT: '', midW: 1, midG: 0, bossW: 1, bossG: 1, pCrude: 10, pCommon: 25, pFine: 30, pExq: 20, pCel: 10, pLeg: 5 };
 const LOOT_TIERS = [['crude', 'pCrude', '次品・斑駁'], ['common', 'pCommon', '凡品・素鋼'], ['fine', 'pFine', '精品・藍芒'], ['exquisite', 'pExq', '極品・翠金'], ['celestial', 'pCel', '天品・紫金'], ['legendary', 'pLeg', '傳說・神兵']];
 const LOOT_GEAR_SLOTS = ['helm', 'armor', 'shield', 'gloves', 'belt', 'boots', 'amulet', 'ring'];
 function lootPickRarity(t) {
@@ -22670,7 +22705,8 @@ const QX = (() => {
     HIT.slice(0, 3).forEach((t, i) => { add(t, 'blade', i * 2); add(t, 'heavy'); add(t, 'don', .6 + i * .2); });
     add(2.12, 'step'); add(2.12, 'sweep', [500, 2600, .5]); add(2.3, 'fly'); L.push([at(2.42), 'rise', at(3.02) - at(2.42)]); [0, 1, 2, 3, 4, 5, 6].forEach((i) => add(2.42 + i * .075, 'pluck', sc[i] * 1)); add(2.8, 'shine');
     add(3.02, 'swing', 2); add(3.02, 'sweep', [2600, 500, .28]); add(3.17, 'boom'); add(3.17, 'blade', 4); add(3.17, 'thunder', 0, .03); add(3.17, 'rumble', 1.3, .1); add(3.3, 'chime'); add(3.6, 'ring', 392); add(4.05, 'step'); add(4.38, 'swing', 0); add(4.5, 'ring', 523.25); return L.filter(([t]) => t < TOT * 2).sort((a, b) => a[0] - b[0]); };
-  return { load, ready: () => left === 0, draw, cues, sec: TOT * 2, TOT, hits: HIT.map(at) };
+  const mini = {}; const small = (k, h) => { const id = `${k}:${h}`; if (mini[id]) return mini[id]; let m = k[0] === 'p' ? P[k.slice(1) - 1] : F[k.slice(1)]; let w = m.naturalWidth; let y = m.naturalHeight; while (y > h) { const n = Math.max(h, y / 2); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * n / y)); c.height = Math.round(n); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, c.width, c.height); m = c; w = c.width; y = c.height; } return (mini[id] = m); };
+  return { A, small, load, ready: () => left === 0, draw, cues, sec: TOT * 2, TOT, hits: HIT.map(at) };
 })();
 const qxUse = (o) => o.type === 'longsword' && o.i === 2 && (o.heroId || 'flame_knight') === 'flame_knight' && QX.load();
 function skQixing2B(x, B, P, o, t) {
@@ -23152,7 +23188,7 @@ function bootApp() {
               <b>${s.floor}F　${s.lessonNo}<i class="fp-lv ${(store.state.persisted.level || 1) >= W6_FLOOR_LV[s.floor - 1] ? 'ok' : ''}">建議 Lv.${W6_FLOOR_LV[s.floor - 1]}</i></b><strong>${s.lessonTitle}</strong>
               <small>${here ? `打到一半：${down}／${tuneData(store.state.persisted).count}，按這裡繼續` : (sp.clears ? `已打倒大魔王 ${sp.clears} 次` : '還沒打倒大魔王')}</small></button>`;
         }).join('')}</div>
-        <p class="fp-note">國語科主角為「鳳羽仙姬・若蘭」。每一層都可以直接挑戰；換到別層以後，原本那層的怪物會全部回來，題目也會重新出。</p>`;
+        <p class="fp-note">國語科主角為「${getHeroById(SUBJECT_HERO.zh).name}」。每一層都可以直接挑戰；換到別層以後，原本那層的怪物會全部回來，題目也會重新出。</p>`;
     }
     back.innerHTML = `<div class="fp-box" role="dialog" aria-modal="true" aria-label="選擇關卡">${bodyHtml}</div>`;
     document.body.appendChild(back);
@@ -23481,11 +23517,11 @@ function bootApp() {
     const make = (tab, html) => { const s = document.createElement('section'); s.className = 'ssm-section tune-panel'; s.dataset.tab = tab; s.innerHTML = html; card.before(s); return s; };
     modal.querySelectorAll(':scope > section, :scope > .ssm-status').forEach((e) => { e.dataset.tab = 'save'; });
     make('sound', `${row('mus', '音樂音量', 0, 100, 5, '拉到最左邊就只留音效。答題時音樂會自動變小聲。')}${row('sfx', '音效音量', 0, 100, 5, '招式、命中和按鈕的聲音。放開時會試播一聲。')}<label class="tune-chk"><input type="checkbox" id="tune-calm" /> 減少閃光和畫面震動</label>`);
-    const R = { heroMap: ['主角大小：地圖上', (v) => `${v}%`], heroFight: ['主角大小：戰鬥中', (v) => `${v}%`], speed: ['走路速度', (v) => v], run: ['奔跑速度', (v) => v], count: ['每層怪物數量', (v) => `${v} 隻`], mobQ: ['一般怪物題數', (v) => `${v} 題`], midQ: ['小頭目題數', (v) => `${v} 題`], bossQ: ['大魔王題數', (v) => `${v} 題`], atk: ['怪物多久攻擊一次', (v) => (v ? `${v} 秒` : '不攻擊')] };
+    const R = { heroMap: ['主角大小：地圖上', (v) => `${v}%`], heroFight: ['主角大小：戰鬥中', (v) => `${v}%`], speed: ['走路速度', (v) => v], run: ['奔跑速度', (v) => v], count: ['每層怪物數量', (v) => `${v} 隻`], mobQ: ['一般怪物的血量', (v) => `約 ${v} 下`], midQ: ['小頭目的血量', (v) => `約 ${v} 下`], bossQ: ['大魔王的血量', (v) => `約 ${v} 下`], foeAtk: ['怪物攻擊力', (v) => `${v}%`], foeAgi: ['怪物敏捷', (v) => (v ? `${v > 0 ? '+' : ''}${v}` : '照原本')] };
     const show = () => { Object.keys(R).forEach((k) => { const e = $(`#tune-${k}`); if (e) { e.value = t[k]; $(`#tune-${k}-v`).textContent = R[k][1](t[k]); } }); };
     if (IS_ADMIN) {
-      make('game', `${row('heroMap', R.heroMap[0], 70, 160, 5, '關掉設定就看得到新的大小。100% 是原本的大小。')}${row('heroFight', R.heroFight[0], 70, 150, 5, '絕招最大到 150%。答題畫面最大到 110%，再大會被血條擋住。')}${row('speed', R.speed[0], 40, 160, 10, '點一下地面用走的。')}${row('run', R.run[0], 100, 320, 10, '連點兩下地面用跑的，搖桿推到底也是跑。')}${row('count', R.count[0], 5, 100, 5, '已經打倒的會保留。每打倒 3 隻玩一次小遊戲。')}${row('mobQ', R.mobQ[0], 1, 5, 1, '下一場戰鬥開始生效。')}${row('midQ', R.midQ[0], 1, 10, 1, '第一隻小頭目的最後一題是造句。')}${row('bossQ', R.bossQ[0], 1, 15, 1, '最後一題是造句或寫作。')}${row('atk', R.atk[0], 0, 60, 5, '要手寫的題目，等待時間會自動加長。拉到最左邊就不會主動攻擊。')}
-        <div class="tune-act"><button type="button" class="btn-primary" id="tune-copy">複製設定</button><button type="button" class="btn-secondary" id="tune-save">存成這台的預設值</button><button type="button" class="btn-secondary" id="tune-def">恢復成預設值</button><button type="button" class="btn-secondary" id="tune-fac">改回原廠設定</button></div><p class="tune-now" id="tune-now" role="status"></p><textarea class="tune-code" id="tune-code" rows="3" readonly hidden aria-label="設定碼"></textarea>`);
+      make('game', `${row('heroMap', R.heroMap[0], 70, 160, 5, '關掉設定就看得到新的大小。100% 是原本的大小。')}${row('heroFight', R.heroFight[0], 70, 150, 5, '絕招最大到 150%。答題畫面最大到 110%，再大會被血條擋住。')}${row('speed', R.speed[0], 40, 160, 10, '搖桿輕推用走的。')}${row('run', R.run[0], 100, 320, 10, '搖桿推到底，或連按兩下用跑的。')}${row('count', R.count[0], 5, 100, 5, '已經打倒的會保留。每打倒 3 隻玩一次小遊戲。')}${row('mobQ', R.mobQ[0], 1, 5, 1, '同等級的主角，答對後用一般攻擊大約打幾下會倒。下一場戰鬥開始生效。')}${row('midQ', R.midQ[0], 1, 10, 1, '第一隻小頭目會考一題造句。')}${row('bossQ', R.bossQ[0], 1, 15, 1, '大魔王會考一題造句或寫作。')}${row('foeAtk', R.foeAtk[0], 50, 200, 10, '100% 是原本的攻擊力。')}${row('foeAgi', R.foeAgi[0], -20, 20, 2, '越高，怪物越容易先出手。開戰後一定是一人一次輪流。')}
+        <div class="tune-act"><button type="button" class="btn-primary" id="tune-copy">複製設定</button><button type="button" class="btn-secondary" id="tune-save">存成這台的預設值</button><button type="button" class="btn-secondary" id="tune-def">恢復成預設值</button><button type="button" class="btn-secondary" id="tune-fac">改回原廠設定</button></div>${CENTER ? '<div class="tune-center"><h3>分享版的設定</h3><p>按一下，朋友用的分享版就會換成這裡的設定。朋友下次打開遊戲時生效。</p><label>試算表裡的密碼<input type="password" id="center-key" autocomplete="off" /></label><button type="button" class="btn-primary" id="center-go">套用到分享版</button><p id="center-msg" role="status"></p></div>' : ''}<p class="tune-now" id="tune-now" role="status"></p><textarea class="tune-code" id="tune-code" rows="3" readonly hidden aria-label="設定碼"></textarea>`);
       const sciR = SCI_ROUNDS(); const sciT = SCI_TYPES();
       make('kinds', `
         <div class="ssm-section-head"><h3>測驗科目</h3></div>
@@ -23596,10 +23632,19 @@ function bootApp() {
         store.save(); gameAudio.playClick(); lootShow();
       });
       const count = () => { store.save(); if (store.state.view === 'state_map') render(); };
-      const now = (msg = '') => { const d = tuneDef(); $('#tune-fac').hidden = !tuneCustom; $('#tune-now').innerHTML = `${msg ? `<b>${msg}</b><br>` : ''}這台的預設值：${Object.keys(R).map((k) => `${R[k][0].replace('每層怪物數量', '怪物').replace('怪物多久攻擊一次', '攻擊間隔')} ${R[k][1](d[k])}`).join('、')}。`; };
+      const now = (msg = '') => { const d = tuneDef(); $('#tune-fac').hidden = !tuneCustom; $('#tune-now').innerHTML = `${msg ? `<b>${msg}</b><br>` : ''}這台的預設值：${Object.keys(R).map((k) => `${R[k][0].replace('每層怪物數量', '怪物')} ${R[k][1](d[k])}`).join('、')}。`; };
       const back = () => { Object.assign(t, tuneDef()); tuneData(store.state.persisted); $('#tune-calm').checked = t.calm; show(); kinds(); lootShow(); count(); };
       Object.keys(R).forEach((k) => { const e = $(`#tune-${k}`); e.addEventListener('input', () => { if (k === 'count') $('#tune-count-v').textContent = `${e.value} 隻`; else { t[k] = Number(e.value); tuneLive(t); show(); } }); e.addEventListener('change', () => { t[k] = Number(e.value); show(); if (k === 'count') count(); else store.save(); }); });
-      $('#tune-copy').addEventListener('click', async () => { const c = {}; TUNE_KEYS.forEach((k) => { if (k !== 'calm') c[k] = t[k]; }); const box = $('#tune-code'); box.hidden = false; box.value = `勇者傳說設定 ${JSON.stringify(c)}`; box.select(); let ok = false; try { await navigator.clipboard.writeText(box.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch { /* 忽略 */ } } now(ok ? '✔ 已複製。貼給 Claude，就能套用到一般連結。' : '請長按下面的文字，自己複製。'); });
+      $('#tune-copy').addEventListener('click', async () => { const c = {}; TUNE_KEYS.forEach((k) => { if (k !== 'calm') c[k] = t[k]; }); const box = $('#tune-code'); box.hidden = false; box.value = `勇者傳說設定 ${JSON.stringify(c)}`; box.select(); let ok = false; try { await navigator.clipboard.writeText(box.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch { /* 忽略 */ } } now(ok ? '✔ 已複製。貼給 Claude，就能套用到分享版。' : '請長按下面的文字，自己複製。'); });
+      if (CENTER) {
+        const inp = $('#center-key'); const msg = $('#center-msg'); const go = $('#center-go'); try { inp.value = localStorage.getItem(CENTER_KEY) || ''; } catch { /* 忽略 */ }
+        go.addEventListener('click', async () => {
+          if (!inp.value.trim()) { msg.textContent = '請先輸入試算表裡的密碼。'; return; } go.disabled = true; msg.textContent = '正在套用…';
+          const c = {}; TUNE_KEYS.forEach((k) => { if (k !== 'calm') c[k] = t[k]; });
+          try { const d = await centerSend(inp.value.trim(), c); if (d.ok) { try { localStorage.setItem(CENTER_KEY, inp.value.trim()); } catch { /* 忽略 */ } msg.textContent = '✔ 分享版已經換成這裡的設定。'; } else msg.textContent = d.error === 'key' ? '密碼不對，請和試算表裡的比對。' : '試算表沒有存成功，請再試一次。'; } catch { msg.textContent = '連不上設定中心，請檢查網路再試一次。'; }
+          go.disabled = false;
+        });
+      }
       $('#tune-save').addEventListener('click', () => { const ok = tuneSetDefault(t); store.save(); now(ok ? '✔ 已存成預設值，三個存檔格都會使用' : '這台裝置的空間不足，沒有存成功'); });
       $('#tune-def').addEventListener('click', () => { back(); now('✔ 已恢復成預設值'); });
       $('#tune-fac').addEventListener('click', () => { tuneSetDefault(null); back(); now('✔ 已改回原廠設定'); });
@@ -23785,7 +23830,8 @@ function bootApp() {
         onOpenRead: () => openReviewBook({ store, floor: activeStage.floor }),
         onOpenSkills: () => openSkills({ store, assets, stats: () => getHeroTotalStats(getHeroById(store.state.persisted.selectedHeroId)), heroId: store.state.persisted.selectedHeroId, onChange: () => { document.querySelector('#belt-skill')?.classList.toggle('has-pt', skAny(store.state.persisted)); } }),
         onOpenHall: (kind) => openHall(kind, { store, assets, onChange: () => { syncTopHud(); activeScene?.updateAppearance?.(); } }),
-        onEnterBattle: (encounter, isBoss) => {
+        onEnterBattle: (encounter, isBoss, first = '') => {
+          store.state.battleFirst = first;
           store.state.activeEncounterId = encounter.id;
           store.state.activeIsBoss = Boolean(isBoss);
           store.state.activeEncounterCoords = { tx: encounter.tx, ty: encounter.ty };
@@ -23813,13 +23859,14 @@ function bootApp() {
       const customScope = lqSubject === 'sci' || lqOff.size > 0 || lqZhOffF.size > 0;
       const essay = !customScope && (baseEnc.isBoss || (baseEnc.isFloorBoss && (baseEnc.bossRank === 2 || String(baseEnc.id).endsWith('-1'))));
       if (store.state.view !== lastView) lqDrop(store.state.persisted, spq, baseEnc.id);
-      const nq = qTotal - (essay ? 1 : 0); const readIdx = !customScope && baseEnc.isFloorBoss && !baseEnc.isBoss && nq > 0 && lqOn('read') ? Math.min(1, nq - 1) : -1;
+      spq.fh = spq.fh || {}; const nq = qTotal - (essay ? 1 : 0); const readIdx = !customScope && baseEnc.isFloorBoss && !baseEnc.isBoss && nq > 0 && lqOn('read') ? Math.min(1, nq - 1) : -1;
       const battleKn = lqSubject === 'sci' ? [] : lqActiveZhFloors(activeStage.floor).flatMap((fl) => floorKnowledge(fullEnc, fl));
       const quizAt = (i) => {
-        if (essay && i >= qTotal - 1) return null;
+        if (essay && i === qTotal - 1) return null;
         const q = lqAssign(store.state.persisted, spq, activeStage.floor, i ? `${baseEnc.id}#${i + 1}` : baseEnc.id, battleKn, i === readIdx); store.save(); return q;
       };
-      const qStart = Math.min(qTotal - 1, spq.qi[baseEnc.id] || 0); const quiz = quizAt(qStart);
+      const first = store.state.battleFirst || ''; store.state.battleFirst = ''; const combo = store.state.battleCombo || 0; store.state.battleCombo = 0;
+      const qStart = spq.qi[baseEnc.id] || 0; const quiz = quizAt(qStart);
       if (quiz) store.save();
       const encWithCoords = { ...baseEnc, ...(quiz || { payload: lqEssay(store.state.persisted, spq, baseEnc) }), ...(store.state.activeEncounterCoords ? { tx: store.state.activeEncounterCoords.tx, ty: store.state.activeEncounterCoords.ty } : {}) };
       activeBattle = renderBattleScreen(mainEl, {
@@ -23831,16 +23878,17 @@ function bootApp() {
         stageConfig: activeStage,
         qTotal, qStart,
         nextQuiz: (i) => quizAt(i) || { type: baseEnc.type, payload: lqEssay(store.state.persisted, spq, baseEnc), sectionTitle: baseEnc.sectionTitle, subtitle: baseEnc.subtitle, lq: undefined, lqId: undefined },
+        first, combo, foeLeft: spq.fh[baseEnc.id], onHurt: (v) => { spq.fh[baseEnc.id] = v; store.save(); },
         onStep: (i) => { spq.qi[baseEnc.id] = i; store.save(); },
         onKnock: () => {
           store.healHero(lessonId, 100); delete spq.floorPos; store.save();
-          store.state.waveNotice = { kind: 'wave', title: '回到營區了！', text: '體力補滿了。怪物還在原地，答對的題數也有保留，再去挑戰吧！' };
+          store.state.waveNotice = { kind: 'wave', title: '回到營區了！', text: '體力補滿了。怪物還在原地，牠受的傷也有保留，再去挑戰吧！' };
           store.state.view = 'state_map'; render(); setTimeout(() => { const wn = store.state.waveNotice; store.state.waveNotice = null; if (wn) showBigNotice(wn); }, 600);
         },
         onOpenInventory: toggleInventory,
         onStatsChange: syncTopHud,
         onWin: () => {
-          delete spq.qi[baseEnc.id]; if (spq.es) delete spq.es[baseEnc.id];
+          delete spq.fh[baseEnc.id]; delete spq.qi[baseEnc.id]; if (spq.es) delete spq.es[baseEnc.id];
           if (encWithCoords.isBoss) {
             store.markStageCleared(activeStage.id);
             store.markBossDefeated(lessonId, HEROES);
@@ -23860,7 +23908,7 @@ function bootApp() {
           render();
         },
         onFlee: () => {
-          delete spq.qi[baseEnc.id]; if (spq.es) delete spq.es[baseEnc.id];
+          delete spq.fh[baseEnc.id]; delete spq.qi[baseEnc.id]; if (spq.es) delete spq.es[baseEnc.id];
           if (!encWithCoords.isBoss) {
             store.markStageMonsterEscaped(activeStage.id, encWithCoords.id);
             store.markMonsterEscaped(lessonId, encWithCoords.id, { tx: encWithCoords.tx, ty: encWithCoords.ty });
