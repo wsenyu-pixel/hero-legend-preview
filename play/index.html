@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《勇者傳說》— v2.9.0</title>
+  <title>《勇者傳說》— v2.10.0</title>
 <meta name="claude:search" content="《勇者傳說》是給國小高年級的國語複習冒險遊戲。玩家操作仙俠主角在等距地圖探索，遇到怪物就回答注音、改錯字、造句等題目來出招。有裝備背包、三十種武器招式、六層場景，以及可以賺錢、存定存、買房和投資的商店街。適合手機與平板觸控，也稱 hero legend、education RPG。" />
   <meta name="description" content="《勇者傳說》2:1 等距斜視角分層冒險、16 方向多圖層紙娃娃精靈、10×4 網格拖曳背包、招式特效與自動存檔備份。" />
   <style>
@@ -4045,7 +4045,7 @@ window.HERO_LEGEND_STAGES_JSON = {"schemaVersion":1,"worlds":[{"id":"w-g5s1","na
 /* ==== src/core/version.js ==== */
 // 應用程式版本與存檔架構常數（供持久化、遷移與設定彈窗共用）
 const APP_TITLE = '勇者傳說';
-const APP_VERSION = 'v2.9.0';
+const APP_VERSION = 'v2.10.0';
 const SAVE_SCHEMA_VERSION = 5;
 const SAVE_KEY = 'hero_legend_save';
 const LEGACY_SAVE_KEYS = ['edu_quest_v3'];
@@ -10451,16 +10451,17 @@ function rigTorso(ctx, img, rg, key, sway, flare, cx, lift = 0) {
 }
 // 走路速度（每秒像素）。上下方向因為視角被壓扁，距離要還原一部分
 function walkDist(dx, dy) { return Math.hypot(dx, dy * 1.4); }
-function walkSpeed(gait) { return TUNE.speed * (0.65 + 0.35 * gait); }
-// 速度夠快才用跑步的姿勢
-function walkRun(gait) { return gait * Math.max(0, Math.min(1, (TUNE.speed - 140) / 110)); }
+function walkSpeed(gait) { return TUNE.speed + (Math.max(TUNE.run, TUNE.speed) - TUNE.speed) * gait; } // gait：0＝走、1＝跑
+const walkRun = (gait) => gait;
 const rigSwing = (rg, run) => Math.min(0.74, rg.A * (1.12 + 0.75 * run));
 // 腳步每前進 1 弧度，身體要移動幾像素，踩地的腳才不會滑
-function heroStride(heroId, run) {
+function heroStride(heroId, run, view) {
+  const big = (TUNE.heroMap || 100) / 100; const sh = view === 's' && sideSheet(heroId);
+  if (sh) return ((run > 0.5 ? sh.step[1] : sh.step[0]) * SIDE_U * (70 * 1.15 / RIG_H) * big) / (Math.PI * 2);
   const rg = (window.HERO_LEGEND_RIG || {})[heroId];
   if (!rg) return 14;
   const H = (heroId === 'dino_explorer' ? 62 : 70) * 1.15;
-  return ((RIG_H - 6 - rg.hip[1]) / RIG_H) * H * rigSwing(rg, run);
+  return ((RIG_H - 6 - rg.hip[1]) / RIG_H) * H * rigSwing(rg, run) * big * (view === 's' ? 1 : 1 + 0.8 * run); // 正面、背面跑步時一步跨大一點，腳才不會動太快
 }
 // === v1.9.0 真人走法：大腿帶動衣襬、手肘會彎、肩膀和骨盆反方向轉 ===
 // 下半身的布（腰帶以下）先畫一層會撐開的底，再在前面畫一條跟著大腿轉的布，看起來就是大腿在動
@@ -10611,6 +10612,50 @@ function walkDraw(ctx, sh, rg, S, view, v, phase, W, headTop, ringAt) {
   gearDraw(ctx, th.armor, 'torso', view, S.torso); gearDraw(ctx, th.belt, 'waist', view, S.waist); headTop(true);
   if (!back) { weapon(); (dual ? [wk, ok] : [wk]).forEach((k) => { if (W6_HOLD[w6Of(v)?.type]?.fist) return; const q = hands[k]; ctx.save(); ctx.beginPath(); ctx.arc(q[0], q[1], 15, 0, 7); ctx.clip(); ctx.drawImage(im, i * w, 0, w, h, ox, -top, w, h); ctx.restore(); }); }
   ['L', 'R'].forEach((k) => { const q = hands[k]; const s = k === 'L' ? -1 : 1; gearDraw(ctx, th.gloves, 'bracer', view, { x: q[0] - 2 * s, y: q[1] - 6, h: 78 }, { mirror: s < 0 }); ringAt(q, s > 0 ? 'ring' : 'ring2'); if (k !== wk && th.shield) rigIcon(ctx, `g6_shield_${th.shield}`, q[0] + S.shield.dx, q[1] + S.shield.dy, S.shield.w, 0.86); });
+}
+/* === v2.10.0 左右走路、奔跑的完整動作圖（Gemini 照 3D 假人畫，8 格一圈） ===
+   圖：art/walk/side_<主角>.webp，8 欄 × 6 列，每格 336×336，1 單位＝0.7 像素（全身 400 單位）；骨盆在格子正中央，腳底在 y＝(60＋400)×0.7。
+   列：0 走路全身、1 靠近我們的手臂、2 頭和頭髮；3～5 奔跑，順序相同。先畫全身，再穿鎧甲，再把頭髮和手臂蓋回去。
+   SIDE_POSE：每格的關節位置（單位；x 從骨盆算起、y 頭頂 0 地面 400），由假人直接算出：
+   [骨盆, 脖子, 頭, 頭的朝上方向, 近手, 遠手, 近手肘, 遠手肘, 近腳踝, 遠腳踝, 近膝, 遠膝, 近肩, 遠手看不看得到]。idle 是站立時的同一組，用來換算 HERO_SOCKETS 的掛點。 */
+const SIDE_U = 221.6; const SIDE_CELL = 336; const SIDE_K = 0.7;
+const SIDE_POSE = { flame_knight: {"idle":[[0.0,202.4],[16.2,77.5],[21.1,60.1],[0.27,0.961],[-6.1,208.6],[32.7,214.0],[-32.2,137.5],[5.5,141.7],[-41.0,377.2],[47.8,377.4],[-10.5,285.1],[48.0,281.2],[-3.9,85.8],0],"walk":[[[0.0,198.8],[23.8,75.1],[29.7,58.0],[0.263,0.965],[85.2,186.1],[3.6,213.7],[26.4,135.4],[-14.6,138.4],[-69.2,362.9],[71.2,372.1],[-20.4,279.0],[50.5,277.3],[18.3,80.3],0],[[0.0,197.5],[26.0,74.3],[32.3,57.3],[0.293,0.956],[78.5,188.2],[1.6,212.2],[22.5,135.4],[-13.2,136.1],[-71.5,341.9],[34.4,372.2],[6.3,283.8],[49.6,276.4],[19.5,79.5],0],[[0.0,189.7],[26.8,66.5],[33.3,49.6],[0.297,0.955],[40.7,194.8],[26.1,200.7],[2.1,128.5],[-1.2,128.3],[-21.7,317.8],[-1.8,371.3],[58.5,263.5],[18.0,276.4],[15.8,72.6],0],[[0.0,190.9],[24.5,67.3],[30.5,50.2],[0.282,0.959],[15.1,202.5],[61.6,190.3],[-10.9,130.2],[14.4,128.7],[45.5,342.1],[-32.7,363.7],[76.6,250.3],[11.4,277.3],[9.5,74.8],1],[[0.0,198.8],[23.8,75.2],[29.7,58.1],[0.267,0.964],[0.2,213.3],[86.1,184.5],[-17.0,138.0],[26.7,134.6],[71.2,372.1],[-64.5,359.2],[50.6,277.3],[-3.8,283.6],[6.2,83.1],1],[[0.0,197.5],[26.0,74.3],[32.3,57.4],[0.275,0.961],[-2.7,211.9],[79.8,187.5],[-15.9,135.6],[23.5,134.9],[35.3,370.6],[-73.8,342.1],[52.2,275.0],[3.5,283.6],[8.5,81.3],1],[[0.0,189.7],[26.8,66.5],[33.2,49.6],[0.324,0.946],[18.6,201.5],[44.3,194.4],[-5.2,128.1],[4.9,128.5],[0.8,367.5],[-21.8,317.8],[29.4,274.8],[58.5,263.5],[12.6,72.6],1],[[0.0,190.9],[24.8,67.3],[30.8,50.3],[0.294,0.956],[54.5,193.6],[19.2,202.5],[11.1,129.3],[-7.8,130.4],[-33.5,364.4],[45.5,342.1],[9.2,277.3],[76.5,250.2],[15.3,72.9],0]],"run":[[[0.0,211.6],[54.5,101.2],[65.1,86.7],[0.384,0.923],[134.8,172.2],[-23.7,157.2],[66.3,169.8],[-34.1,100.6],[-144.3,280.2],[119.0,361.2],[-47.3,280.1],[63.7,281.5],[65.1,116.6],1],[[0.0,236.8],[49.7,122.3],[59.5,107.1],[0.384,0.923],[97.1,183.9],[45.0,209.8],[21.7,167.4],[-6.0,154.0],[-34.1,316.9],[-20.2,362.1],[62.7,309.9],[61.3,309.4],[41.8,127.0],1],[[0.0,196.9],[57.9,89.5],[69.3,75.5],[0.384,0.923],[18.1,146.1],[96.8,187.8],[-23.2,95.1],[43.0,137.7],[89.7,311.9],[-119.1,316.1],[99.5,215.4],[-31.1,275.2],[31.6,81.6],1],[[0.0,188.1],[55.9,80.1],[67.0,66.0],[0.384,0.923],[-15.7,137.2],[124.0,165.7],[-33.2,79.5],[63.0,139.4],[113.1,317.0],[-133.2,296.8],[93.9,221.9],[-43.8,259.1],[25.6,70.1],1],[[0.0,211.7],[51.1,99.1],[61.2,84.2],[0.384,0.923],[-21.5,160.5],[135.1,168.6],[-37.4,106.6],[68.7,164.4],[119.2,361.4],[-144.3,280.2],[63.8,281.7],[-47.3,279.9],[20.0,90.8],1],[[0.0,236.8],[49.0,122.1],[58.7,106.8],[0.384,0.923],[51.1,215.0],[91.6,179.4],[-3.5,162.2],[17.0,157.9],[-20.2,362.1],[-1.4,315.6],[61.4,309.5],[89.3,281.2],[33.8,126.5],1],[[0.0,196.9],[52.3,84.1],[62.5,69.2],[0.384,0.923],[104.4,178.1],[23.1,139.9],[39.7,143.9],[-25.0,94.2],[-119.1,316.1],[79.3,311.9],[-31.2,275.1],[99.1,216.9],[55.0,96.1],0],[[0.0,188.1],[53.9,77.1],[64.4,62.4],[0.384,0.923],[127.5,156.9],[-11.9,132.8],[60.0,144.3],[-33.4,77.8],[-133.2,296.8],[115.1,317.5],[-43.8,259.1],[93.4,222.9],[63.3,91.8],1]]} };
+const SIDE_STEP = { flame_knight: [1.333, 5.62] }; // 一圈往前幾公尺：走路、奔跑
+const sideSheets = {};
+function sideSheet(id) {
+  if (!SIDE_POSE[id]) return null; const c = sideSheets[id]; if (c) return c.ok ? c : null;
+  const o = (sideSheets[id] = { ok: false, step: SIDE_STEP[id], pose: SIDE_POSE[id], dyed: {} }); const im = new Image(); im.onload = () => { o.im = im; o.ok = true; }; im.src = `../art/walk/side_${id}.webp`; return null;
+}
+// 穿上胸甲時衣服換色，和 walkDye 同一套規則；脖子以上不換
+function sideDye(sh, id, theme) {
+  const th = G6_THEMES[theme]; if (!th) return sh.im; if (sh.dyed.key === theme) return sh.dyed.im;
+  const W = sh.im.naturalWidth; const H = sh.im.naturalHeight; const c = document.createElement('canvas'); c.width = W; c.height = H; const y = c.getContext('2d', { willReadFrequently: true }); let S; y.drawImage(sh.im, 0, 0); try { S = y.getImageData(0, 0, W, H).data; } catch { return sh.im; }
+  y.globalCompositeOperation = 'color'; y.fillStyle = `hsl(${th[1]},${Math.min(92, th[2] * 62)}%,50%)`; y.fillRect(0, 0, W, H);
+  y.globalCompositeOperation = th[3] >= 1 ? 'screen' : 'multiply'; const g = Math.round(th[3] >= 1 ? 26 + (th[3] - 1) * 190 : 130 + th[3] * 110); y.fillStyle = `rgb(${g},${g},${g})`; y.fillRect(0, 0, W, H);
+  const q = y.getImageData(0, 0, W, H); const D = q.data; const C = SIDE_CELL; const cloth = WALK_CLOTH[id];
+  for (let i = 0; i < D.length; i += 4) { D[i + 3] = S[i + 3]; if (!S[i + 3]) continue; const X = (i / 4) % W; const Y = Math.floor(i / 4 / W); const row = Math.floor(Y / C); const f = sh.pose[row < 3 ? 'walk' : 'run'][Math.floor(X / C)]; const u = ((Y % C) / SIDE_K - 60) - f[2][1]; const near = Math.abs((X % C - C / 2) / SIDE_K - f[2][0]) < 34; if ((near && u < -10) || !cloth(S[i], S[i + 1], S[i + 2])) { D[i] = S[i]; D[i + 1] = S[i + 1]; D[i + 2] = S[i + 2]; } }
+  y.globalCompositeOperation = 'source-over'; y.putImageData(q, 0, 0); sh.dyed = { key: theme, im: c }; return c; // 只留目前這一套，省記憶體
+}
+function sideWalkDraw(ctx, sh, rg, S, v, phase, run, ringAt) {
+  const th = v.themes || {}; const T = Math.PI * 2; const i = Math.floor((((phase % T) + T) % T) / T * 8) % 8; const f = sh.pose[run > 0.5 ? 'run' : 'walk'][i]; const f0 = sh.pose.idle; const row = run > 0.5 ? 3 : 0; const im = sideDye(sh, rg.id, th.armor);
+  const C = SIDE_CELL; const Z = C / SIDE_K; const cell = (r) => ctx.drawImage(im, i * C, (row + r) * C, C, C, -Z / 2, -60, Z, Z); const OX = S.neck.x - f0[1][0]; // 站立掛點的 x 換成「從骨盆算起」
+  const ang = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]); const HW = W6_HOLD[w6Of(v)?.type] || {};
+  // 掛點跟著一段骨頭：from＝站立時的骨頭起點，to＝這一格的起點，a＝轉多少
+  const on = (from, to, a, fn) => { ctx.save(); ctx.translate(to[0], to[1]); ctx.rotate(-a); ctx.translate(-from[0], -from[1]); fn(); ctx.restore(); }; const at = (s) => ({ ...s, x: s.x - OX, rot: s.rot });
+  const body = ang(f[0], f[1]) - ang(f0[0], f0[1]); const lean = Math.atan2(Math.sin(body), Math.cos(body));
+  const hand = (k) => { const h = f[4 + k]; const a = ang(f[6 + k], h); return [h, Math.atan2(Math.sin(a), Math.cos(a))]; };
+  const weapon = (k) => { const [h, a] = hand(k); ctx.save(); ctx.translate(h[0], h[1]); ctx.rotate(-a * (HW.fist ? 1 : 0.4)); rigWeapon(ctx, v, [0, 0], 0, null, rg, 1); ctx.restore(); };
+  const bracer = (k, o) => { const [h, a] = hand(k); on([0, 0], h, a, () => gearDraw(ctx, th.gloves, 'bracer', 's', { ...S.bracer, x: -2, y: -6 }, o)); };
+  const boot = (k, o) => { const a = ang(f[10 + k], f[8 + k]); on([0, 377], f[8 + k], a, () => gearDraw(ctx, th.boots, 'boots', 's', { ...S.boots, x: 4 }, o)); };
+  if (HW.dual || HW.bow) weapon(1); if (th.shield) { const [h] = hand(1); rigIcon(ctx, `g6_shield_${th.shield}`, h[0] + 6, h[1] - 10, S.shield.w, 0.72); }
+  cell(0); if (f[13]) bracer(1, { alpha: 0.92 }); boot(1, { alpha: 0.92 }); boot(0);
+  on(f0[0], f[0], lean, () => { gearDraw(ctx, th.armor, 'torso', 's', { ...at(S.torso), x: S.torso.x - OX + 5 }); gearDraw(ctx, th.belt, 'waist', 's', at(S.waist), { wide: 0.12 }); });
+  if (th.armor || th.belt) cell(2);
+  const up = Math.atan2(f[3][0], f[3][1]) - Math.atan2(f0[3][0], f0[3][1]); on(f0[2], f[2], -up, () => { if (th.amulet) rigIcon(ctx, `g6_amulet_${th.amulet}`, S.neck.x - OX, S.neck.y, S.neck.w, 0.6, -0.12, 0); gearDraw(ctx, th.helm, 'head', 's', { ...at(S.head), x: S.head.x - OX + 21 }); });
+  if (!HW.bow && !HW.fist) weapon(0); // 先畫武器，再畫手臂，手指才會握在外面
+  if (th.armor || th.belt || !HW.bow) { cell(1); }
+  if (th.armor) { const a = ang(f[12], f[6]); on(f0[0], f[0], lean, () => { const q = at(S.pad); ctx.translate(q.x + 5, q.y); ctx.rotate(lean - Math.atan2(Math.sin(a), Math.cos(a)) * 0.45); gearDraw(ctx, th.armor, 'pad', 's', { ...S.pad, x: 0, y: 0 }); }); }
+  bracer(0); if (HW.fist) weapon(0); ringAt(f[4], 'ring');
 }
 /* ==== v2.4.0 出招動作系統 ====
    關鍵格只寫「看得到的事」，關節由骨架推算，六位主角共用同一份動作：
@@ -11046,7 +11091,8 @@ function rigDraw(ctx, x, y, opts, H, battle) {
   };
   const ringAt = (at, key) => { const r = th[key]; const g = G6_THEMES[r]; if (!g) return; const c = `hsl(${g[1]},${Math.min(95, g[2] * 80 + 15)}%,68%)`; ctx.save(); ctx.globalAlpha *= 0.75; const q = ctx.createRadialGradient(at[0], at[1], 2, at[0], at[1], 30); q.addColorStop(0, c); q.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(at[0], at[1], 30, 0, 7); ctx.fill(); ctx.restore(); rigIcon(ctx, `g6_ring_${r}`, at[0], at[1] + 2, 34); };
   const breathe = walking ? 0 : Math.sin(now / 420) * 1.6;
-  if (view === 's') {
+  const side = view === 's' && walking && !acting ? sideSheet(id) : null;
+  if (side) { ctx.translate(0, -RIG_H + 2); sideWalkDraw(ctx, side, rg, S, v, p, run, ringAt); } else if (view === 's') {
     const hip = rg.hip;
     const L = RIG_H - 6 - hip[1];
     const legs = [[c, -s], [-c, s]].map(([cc, ss]) => {
@@ -17499,7 +17545,7 @@ function mountOverworldScene(container, opts) {
         <button type="button" class="ow-floor-btn" id="ow-floor-btn" title="選關卡"><b class="fb-f">${effectiveStage.floor}F・選關卡</b><span class="fb-full">${owEscHtml(getStageZoneLabel(effectiveStage))} ▾</span></button>
       </div>
       <div class="ow-quest-pill" id="ow-quest-label"></div>
-      <div class="ow-tip-pill">點地面走過去，點怪物開始戰鬥</div>
+      <div class="ow-tip-pill">點地面走過去，連點兩下用跑的</div>
     </div>
 
     <!-- 右上即時等距小地圖 -->
@@ -17620,7 +17666,8 @@ function mountOverworldScene(container, opts) {
     dir32: (savedPos?.dir16 ?? 4) * 2, // 目前方位（0~32）
     view: 's', // 目前的視角：f 正面、s 側面、b 背面
     flip: (savedPos?.dir16 ?? 4) > 8,
-    gait: 1, // 0＝走、1＝跑
+    gait: 0, // 0＝走、1＝跑
+    running: false, walkAt: 0, // 連點兩下＝跑；walkAt：單點後多久改回走路
     walkPhase: 0, // 腳步進度，只由實際走過的距離推動
     animState: 'idle',
     frameTime: 0,
@@ -17632,8 +17679,9 @@ function mountOverworldScene(container, opts) {
     targetPortal: false,
   };
 
+  if (typeof window !== 'undefined') window.__OW_PLAYER__ = player;
   let heroStats = getEffectiveHeroStats();
-  let clickRipple = null;
+  let clickRipple = null; let keyRun = false; let keyTap = { d: '', t: 0 };
   let lootLabelsCache = [];
 
   const startScreen = stageMap.tileToScreen(player.tx, player.ty);
@@ -18582,7 +18630,7 @@ function mountOverworldScene(container, opts) {
       player.targetPortal = Boolean(targetOpts.isPortal);
       player.targetStele = targetOpts.stele ?? null;
       player.targetHall = targetOpts.hall || null;
-      clickRipple = { tx: goalTx, ty: goalTy, life: 1 };
+      clickRipple = { tx: goalTx, ty: goalTy, life: 1, run: player.running && !player.walkAt };
     }
   }
 
@@ -18627,7 +18675,7 @@ function mountOverworldScene(container, opts) {
     store.setStageFloorPos(stageId, player.tx, player.ty, player.dir16);
   }
 
-  walkSheet(hero.id, 'f'); walkSheet(hero.id, 'b');
+  walkSheet(hero.id, 'f'); walkSheet(hero.id, 'b'); sideSheet(hero.id);
   function faceTo(sx, sy) {
     player.dir16 = vectorToDir16(sx, sy); player.dir32 = h3dVectorToDir32(sx, sy); 
     if (Math.abs(sx) > Math.abs(sy) * 0.12) player.flip = sx < 0; // 幾乎垂直時，沿用原本的左右
@@ -18752,7 +18800,8 @@ function mountOverworldScene(container, opts) {
     checkRoom();
     player.frameTime += dt * 4.5;
     const walkFrom = stageMap.tileToScreen(player.tx, player.ty, 0);
-    let wantRun = 1;
+    if (player.walkAt && performance.now() > player.walkAt) { player.walkAt = 0; player.running = false; }
+    let wantRun = player.running ? 1 : 0;
     if (encounterCooldown > 0) encounterCooldown -= dt;
     if (fountainCooldown > 0) fountainCooldown -= dt;
     if (portalAdvanceCooldown > 0) portalAdvanceCooldown -= dt;
@@ -18788,7 +18837,7 @@ function mountOverworldScene(container, opts) {
       player.targetLootDrop = null;
       player.targetChest = false;
       player.targetPortal = false;
-      if (Math.hypot(joyVec.x, joyVec.y) > 0.12 && Math.hypot(sx, sy) < 0.72) wantRun = 0;
+      wantRun = Math.hypot(joyVec.x, joyVec.y) > 0.12 ? (Math.hypot(joyVec.x, joyVec.y) > 0.9 ? 1 : 0) : (keyRun ? 1 : 0);
       const v = walkSpeed(player.gait) / walkDist(sx, sy);
       const vx = ((sx / TILE_W + sy / TILE_H) * v);
       const vy = ((sy / TILE_H - sx / TILE_W) * v);
@@ -18800,7 +18849,6 @@ function mountOverworldScene(container, opts) {
       if (stageMap.isWalkable(player.tx, nty)) player.ty = nty;
     } else if (player.path.length > 0) {
       faceAlongPath();
-      if (player.gait < 0.5 && pathLeft() < 150) wantRun = 0;
       let left = walkSpeed(player.gait) * dt;
       while (left > 0 && player.path.length > 0) {
         const next = player.path[0];
@@ -18818,7 +18866,7 @@ function mountOverworldScene(container, opts) {
       }
       player.animState = 'walk';
     } else {
-      player.animState = 'idle';
+      player.animState = 'idle'; if (!player.walkAt) player.running = false;
       if (player.targetLootDrop) {
         const d = player.targetLootDrop;
         player.targetLootDrop = null;
@@ -18863,7 +18911,7 @@ function mountOverworldScene(container, opts) {
     const walked = walkDist(walkTo.x - walkFrom.x, walkTo.y - walkFrom.y);
     player.gait += (wantRun - player.gait) * Math.min(1, dt * 7);
     if (player.animState === 'walk') {
-      if (walked > 0.12) { player.walkPhase += walked / heroStride(hero.id, walkRun(player.gait)); player.still = 0; }
+      if (walked > 0.12) { player.walkPhase += walked / heroStride(hero.id, walkRun(player.gait), player.view); player.still = 0; }
       else { player.still = (player.still || 0) + dt; if (player.still > 0.08) player.animState = 'idle'; }
     }
 
@@ -19015,8 +19063,8 @@ function mountOverworldScene(container, opts) {
       const rScale = 0.5 + (1 - clickRipple.life) * 0.7;
       ctx.save();
       ctx.globalAlpha = Math.max(0, clickRipple.life);
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = clickRipple.run ? '#fb923c' : '#fde047';
+      ctx.lineWidth = clickRipple.run ? 5 : 3;
       ctx.beginPath();
       ctx.moveTo(rp.x, rp.y - (TILE_H / 2) * rScale);
       ctx.lineTo(rp.x + (TILE_W / 2) * rScale, rp.y);
@@ -19366,7 +19414,10 @@ function mountOverworldScene(container, opts) {
   }
 
   // ===== 點擊地圖互動 =====
+  let tapAt = 0; let tapX = 0; let tapY = 0;
   canvas.addEventListener('pointerdown', (e) => {
+    const tapNow = performance.now(); const two = tapNow - tapAt < 350 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 90; tapAt = two ? 0 : tapNow; tapX = e.clientX; tapY = e.clientY;
+    if (two) { player.running = true; player.walkAt = 0; } else if (player.running) player.walkAt = tapNow + 350;
     const rect = canvas.getBoundingClientRect();
     const wx = e.clientX - rect.left - viewW / 2 + camX;
     const wy = e.clientY - rect.top - viewH / 2 + camY;
@@ -19488,7 +19539,10 @@ function mountOverworldScene(container, opts) {
     });
   }
 
+  const dirTap = (d) => { const n = performance.now(); if (keyTap.d === d && n - keyTap.t < 320) keyRun = true; keyTap = { d, t: n }; };
+  const DIR_KEY = { ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
   const onKeyDown = (e) => {
+    if (e.key === 'Shift') keyRun = true; if (DIR_KEY[e.key] && !e.repeat) dirTap(DIR_KEY[e.key]);
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if ((e.key === 'm' || e.key === 'M') && !document.querySelector('[class*="backdrop"], .fp-back, .ec-back, .sk-back, .mg-back')) { setMore(!root.classList.contains('more-open')); return; }
@@ -19499,10 +19553,12 @@ function mountOverworldScene(container, opts) {
     if (['ArrowRight', 'd', 'D'].includes(e.key)) { keys.right = true; e.preventDefault(); }
   };
   const onKeyUp = (e) => {
+    if (e.key === 'Shift') keyRun = false;
     if (['ArrowUp', 'w', 'W'].includes(e.key)) keys.up = false;
     if (['ArrowDown', 's', 'S'].includes(e.key)) keys.down = false;
     if (['ArrowLeft', 'a', 'A'].includes(e.key)) keys.left = false;
     if (['ArrowRight', 'd', 'D'].includes(e.key)) keys.right = false;
+    if (!keys.up && !keys.down && !keys.left && !keys.right && !e.shiftKey) keyRun = false;
   };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -19538,8 +19594,8 @@ function mountOverworldScene(container, opts) {
 
   dpadEl.querySelectorAll('.dpad-btn[data-dir]').forEach((btn) => {
     const dir = btn.dataset.dir;
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[dir] = true; });
-    btn.addEventListener('pointerup', () => { keys[dir] = false; });
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); dirTap(dir); keys[dir] = true; });
+    btn.addEventListener('pointerup', () => { keys[dir] = false; keyRun = false; });
     btn.addEventListener('pointerleave', () => { keys[dir] = false; });
     btn.addEventListener('pointercancel', () => { keys[dir] = false; });
   });
@@ -21902,8 +21958,8 @@ function playTransition(floor, mid, pick, meet) {
 /* ==== 遊戲調整 ====
    最高權限（art/config.js 的 admin: true）可以改；一般玩家一律用 config.tune，只能改音量和減少閃光。 */
 const CFG = (typeof window !== 'undefined' && window.HL_CONFIG) || {}; const IS_ADMIN = CFG.admin === true;
-const TUNE = { speed: 100, heroMap: 100, heroFight: 100 };
-const TUNE_FACTORY = { heroMap: 100, heroFight: 100, speed: 100, count: 20, mobQ: 2, midQ: 3, bossQ: 5, atk: 15, calm: false, off: '', order: 'random', subject: 'zh', zhOffF: '', sciOffR: '', sciOffT: '', midW: 1, midG: 0, bossW: 1, bossG: 1, pCrude: 10, pCommon: 25, pFine: 30, pExq: 20, pCel: 10, pLeg: 5 };
+const TUNE = { speed: 70, run: 200, heroMap: 100, heroFight: 100 };
+const TUNE_FACTORY = { heroMap: 100, heroFight: 100, speed: 70, run: 200, count: 20, mobQ: 2, midQ: 3, bossQ: 5, atk: 15, calm: false, off: '', order: 'random', subject: 'zh', zhOffF: '', sciOffR: '', sciOffT: '', midW: 1, midG: 0, bossW: 1, bossG: 1, pCrude: 10, pCommon: 25, pFine: 30, pExq: 20, pCel: 10, pLeg: 5 };
 const LOOT_TIERS = [['crude', 'pCrude', '次品・斑駁'], ['common', 'pCommon', '凡品・素鋼'], ['fine', 'pFine', '精品・藍芒'], ['exquisite', 'pExq', '極品・翠金'], ['celestial', 'pCel', '天品・紫金'], ['legendary', 'pLeg', '傳說・神兵']];
 const LOOT_GEAR_SLOTS = ['helm', 'armor', 'shield', 'gloves', 'belt', 'boots', 'amulet', 'ring'];
 function lootPickRarity(t) {
@@ -21938,13 +21994,15 @@ function tuneSyncLq(t) {
   lqSciOffR = lqSciOffRSet(t);
   lqSciOffT = lqSciOffTSet(t);
 }
-function tuneLive(t) { TUNE.speed = t.speed; TUNE.heroMap = t.heroMap; TUNE.heroFight = t.heroFight; }
+function tuneLive(t) { TUNE.speed = t.speed; TUNE.run = t.run; TUNE.heroMap = t.heroMap; TUNE.heroFight = t.heroFight; }
 function tuneData(p) {
-  const t = (p.tune = p.tune || {}); if (!IS_ADMIN) { const c = CFG.tune || {}; TUNE_KEYS.forEach((k) => { if (k === 'calm') { if (!tuneOk(k, t[k])) t[k] = false; } else if (k === 'subject' || k === 'sciOffR') { if (!tuneOk(k, t[k])) t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; } else t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; }); tuneLive(t); tuneSyncLq(t); return t; } const d = tuneDef(); const fresh = tuneCustom?.at && t.defAt !== tuneCustom.at;
+  if (tuneCustom && tuneCustom.run === undefined) { tuneCustom.speed = TUNE_FACTORY.speed; tuneCustom.run = TUNE_FACTORY.run; }
+  const t = (p.tune = p.tune || {}); if (t.run === undefined && t.speed !== undefined) t.speed = TUNE_FACTORY.speed; // v2.10.0 以前只有一個速度，改成走路、奔跑兩個
+  if (!IS_ADMIN) { const c = CFG.tune || {}; TUNE_KEYS.forEach((k) => { if (k === 'calm') { if (!tuneOk(k, t[k])) t[k] = false; } else if (k === 'subject' || k === 'sciOffR') { if (!tuneOk(k, t[k])) t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; } else t[k] = tuneOk(k, c[k]) ? c[k] : TUNE_FACTORY[k]; }); tuneLive(t); tuneSyncLq(t); return t; } const d = tuneDef(); const fresh = tuneCustom?.at && t.defAt !== tuneCustom.at;
   TUNE_KEYS.forEach((k) => { if (fresh || !tuneOk(k, t[k])) t[k] = d[k]; }); if (fresh) t.defAt = tuneCustom.at;
   if (!t.speed) t.speed = d.speed; if (!t.count) t.count = d.count; if (!t.mobQ) t.mobQ = d.mobQ; tuneLive(t); tuneSyncLq(t); return t;
 }
-if (typeof window !== 'undefined') window.__V201__ = { rigDraw, walkSheet, walkSheets, wearGet, gearDraw, heroView, HERO_SOCKETS, GEAR, W6_TYPES, W6_HOLD, RIG, PZ, BASIC, basicPose, poseSolve }; setTimeout(() => wearLoad('../art/pack35.js', () => Object.keys(window.EDU_QUEST_ASSETS).filter((k) => k.startsWith('sk_')).forEach((k) => h3dImage(k))), 1500); if (typeof window !== 'undefined') window.__V19__ = { openMini, playTransition, TR, TUNE, mgQuestion };
+if (typeof window !== 'undefined') window.__V201__ = { sideSheet, player: () => window.__OW_PLAYER__, rigDraw, walkSheet, walkSheets, wearGet, gearDraw, heroView, HERO_SOCKETS, GEAR, W6_TYPES, W6_HOLD, RIG, PZ, BASIC, basicPose, poseSolve }; setTimeout(() => wearLoad('../art/pack35.js', () => Object.keys(window.EDU_QUEST_ASSETS).filter((k) => k.startsWith('sk_')).forEach((k) => h3dImage(k))), 1500); if (typeof window !== 'undefined') window.__V19__ = { openMini, playTransition, TR, TUNE, mgQuestion };
 
 
 /* ==== v2.0.0 技能樹與招式演出 ====
@@ -23423,10 +23481,10 @@ function bootApp() {
     const make = (tab, html) => { const s = document.createElement('section'); s.className = 'ssm-section tune-panel'; s.dataset.tab = tab; s.innerHTML = html; card.before(s); return s; };
     modal.querySelectorAll(':scope > section, :scope > .ssm-status').forEach((e) => { e.dataset.tab = 'save'; });
     make('sound', `${row('mus', '音樂音量', 0, 100, 5, '拉到最左邊就只留音效。答題時音樂會自動變小聲。')}${row('sfx', '音效音量', 0, 100, 5, '招式、命中和按鈕的聲音。放開時會試播一聲。')}<label class="tune-chk"><input type="checkbox" id="tune-calm" /> 減少閃光和畫面震動</label>`);
-    const R = { heroMap: ['主角大小：地圖上', (v) => `${v}%`], heroFight: ['主角大小：戰鬥中', (v) => `${v}%`], speed: ['走路速度', (v) => v], count: ['每層怪物數量', (v) => `${v} 隻`], mobQ: ['一般怪物題數', (v) => `${v} 題`], midQ: ['小頭目題數', (v) => `${v} 題`], bossQ: ['大魔王題數', (v) => `${v} 題`], atk: ['怪物多久攻擊一次', (v) => (v ? `${v} 秒` : '不攻擊')] };
+    const R = { heroMap: ['主角大小：地圖上', (v) => `${v}%`], heroFight: ['主角大小：戰鬥中', (v) => `${v}%`], speed: ['走路速度', (v) => v], run: ['奔跑速度', (v) => v], count: ['每層怪物數量', (v) => `${v} 隻`], mobQ: ['一般怪物題數', (v) => `${v} 題`], midQ: ['小頭目題數', (v) => `${v} 題`], bossQ: ['大魔王題數', (v) => `${v} 題`], atk: ['怪物多久攻擊一次', (v) => (v ? `${v} 秒` : '不攻擊')] };
     const show = () => { Object.keys(R).forEach((k) => { const e = $(`#tune-${k}`); if (e) { e.value = t[k]; $(`#tune-${k}-v`).textContent = R[k][1](t[k]); } }); };
     if (IS_ADMIN) {
-      make('game', `${row('heroMap', R.heroMap[0], 70, 160, 5, '關掉設定就看得到新的大小。100% 是原本的大小。')}${row('heroFight', R.heroFight[0], 70, 150, 5, '絕招最大到 150%。答題畫面最大到 110%，再大會被血條擋住。')}${row('speed', R.speed[0], 40, 260, 10, '調整後馬上生效。')}${row('count', R.count[0], 5, 100, 5, '已經打倒的會保留。每打倒 3 隻玩一次小遊戲。')}${row('mobQ', R.mobQ[0], 1, 5, 1, '下一場戰鬥開始生效。')}${row('midQ', R.midQ[0], 1, 10, 1, '第一隻小頭目的最後一題是造句。')}${row('bossQ', R.bossQ[0], 1, 15, 1, '最後一題是造句或寫作。')}${row('atk', R.atk[0], 0, 60, 5, '要手寫的題目，等待時間會自動加長。拉到最左邊就不會主動攻擊。')}
+      make('game', `${row('heroMap', R.heroMap[0], 70, 160, 5, '關掉設定就看得到新的大小。100% 是原本的大小。')}${row('heroFight', R.heroFight[0], 70, 150, 5, '絕招最大到 150%。答題畫面最大到 110%，再大會被血條擋住。')}${row('speed', R.speed[0], 40, 160, 10, '點一下地面用走的。')}${row('run', R.run[0], 100, 320, 10, '連點兩下地面用跑的，搖桿推到底也是跑。')}${row('count', R.count[0], 5, 100, 5, '已經打倒的會保留。每打倒 3 隻玩一次小遊戲。')}${row('mobQ', R.mobQ[0], 1, 5, 1, '下一場戰鬥開始生效。')}${row('midQ', R.midQ[0], 1, 10, 1, '第一隻小頭目的最後一題是造句。')}${row('bossQ', R.bossQ[0], 1, 15, 1, '最後一題是造句或寫作。')}${row('atk', R.atk[0], 0, 60, 5, '要手寫的題目，等待時間會自動加長。拉到最左邊就不會主動攻擊。')}
         <div class="tune-act"><button type="button" class="btn-primary" id="tune-copy">複製設定</button><button type="button" class="btn-secondary" id="tune-save">存成這台的預設值</button><button type="button" class="btn-secondary" id="tune-def">恢復成預設值</button><button type="button" class="btn-secondary" id="tune-fac">改回原廠設定</button></div><p class="tune-now" id="tune-now" role="status"></p><textarea class="tune-code" id="tune-code" rows="3" readonly hidden aria-label="設定碼"></textarea>`);
       const sciR = SCI_ROUNDS(); const sciT = SCI_TYPES();
       make('kinds', `
